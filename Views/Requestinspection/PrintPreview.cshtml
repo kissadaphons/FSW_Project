@@ -1,0 +1,351 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ใบรับรองการแปรรูปสัตว์น้ำ</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Sarabun', 'TH Sarabun New', Arial, sans-serif;
+            font-size: 13px;
+            color: #000;
+            background: #fff;
+        }
+        .page {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 0 auto;
+            padding: 15mm 15mm 15mm 15mm;
+            background: #fff;
+        }
+        /* Header */
+        .doc-header {
+            text-align: center;
+            border-bottom: 2px solid #000;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+        }
+        .doc-header .doc-title {
+            font-size: 16px;
+            font-weight: bold;
+        }
+        .doc-header .doc-subtitle {
+            font-size: 13px;
+        }
+        .doc-no-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 12px;
+        }
+        /* Section */
+        .section-title {
+            background: #dce6f1;
+            font-weight: bold;
+            padding: 4px 8px;
+            margin: 10px 0 6px 0;
+            font-size: 12.5px;
+            border-left: 4px solid #1a73a7;
+        }
+        /* Field rows */
+        table.field-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.5px;
+            margin-bottom: 4px;
+        }
+        table.field-table td {
+            padding: 3px 6px;
+            vertical-align: top;
+        }
+        table.field-table td.lbl {
+            width: 38%;
+            color: #444;
+            white-space: nowrap;
+        }
+        table.field-table td.lbl::after { content: ':'; }
+        table.field-table td.val {
+            width: 62%;
+            font-weight: 500;
+            border-bottom: 1px dotted #aaa;
+        }
+        table.field-table td.lbl2 {
+            width: 25%;
+            color: #444;
+            white-space: nowrap;
+            padding-left: 12px;
+        }
+        table.field-table td.lbl2::after { content: ':'; }
+        table.field-table td.val2 {
+            width: 37%;
+            font-weight: 500;
+            border-bottom: 1px dotted #aaa;
+        }
+        /* Data table */
+        table.data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11.5px;
+            margin: 6px 0 10px 0;
+        }
+        table.data-table th {
+            background: #dce6f1;
+            border: 1px solid #aaa;
+            padding: 4px 6px;
+            text-align: center;
+        }
+        table.data-table td {
+            border: 1px solid #ccc;
+            padding: 3px 6px;
+            vertical-align: top;
+        }
+        table.data-table tr:nth-child(even) td { background: #f9fbfd; }
+        /* Signature */
+        .signature-row {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 24px;
+            gap: 20px;
+        }
+        .sig-box {
+            flex: 1;
+            text-align: center;
+            border-top: 1px solid #000;
+            padding-top: 6px;
+            font-size: 12px;
+        }
+        /* Print toolbar (hidden when printing) */
+        .print-toolbar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            background: #1a73a7;
+            color: #fff;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 9999;
+        }
+        .print-toolbar button {
+            background: #fff;
+            color: #1a73a7;
+            border: none;
+            padding: 5px 14px;
+            border-radius: 4px;
+            font-size: 13px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .print-toolbar .spacer { flex: 1; }
+        @@media print {
+            .print-toolbar { display: none; }
+            body { margin: 0; }
+            .page { width: 100%; padding: 10mm; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Print Toolbar (visible in browser only) -->
+    <div class="print-toolbar">
+        <span style="font-weight:bold;">&#128441; ตัวอย่างเอกสาร</span>
+        <div class="spacer"></div>
+        <button onclick="window.print()">&#128438; พิมพ์ / บันทึก PDF</button>
+        <button onclick="window.close()" style="background:#e74c3c;color:#fff;">&#10005; ปิด</button>
+    </div>
+
+    <div class="page" style="margin-top:42px;">
+
+        <!-- Header -->
+        <div class="doc-header">
+            <div class="doc-title">คำขอใบรับรองการแปรรูปสัตว์น้ำ</div>
+            <div class="doc-subtitle">Processing Statement — กรมประมง กระทรวงเกษตรและสหกรณ์</div>
+        </div>
+
+        <div class="doc-no-row">
+            <span><b>เลขที่คำขอ:</b> HC-TH-2569-00847</span>
+            <span><b>วันที่ออกเอกสาร:</b> 25/04/2569</span>
+            <span><b>สถานะ:</b> รอพิจารณา</span>
+        </div>
+
+        <!-- Section 1: รายละเอียดเอกสาร -->
+        <div class="section-title">&#9656; รายละเอียดประเภทเอกสาร</div>
+        <table class="field-table">
+            <tr>
+                <td class="lbl">ชื่อประเภทเอกสาร</td>
+                <td class="val">คำขอใบรับรองการแปรรูปสัตว์น้ำ</td>
+                <td class="lbl2">ตัวย่อเอกสาร</td>
+                <td class="val2">ใบรับรองการแปรรูปสัตว์น้ำ (Processing Statement)</td>
+            </tr>
+        </table>
+
+        <!-- Section 2: ผู้ผ่านพิธีการ -->
+        <div class="section-title">&#9656; ผู้ผ่านพิธีการ / ผู้รับมอบอำนาจ</div>
+        <table class="field-table">
+            <tr>
+                <td class="lbl">ผู้ผ่านพิธีการ</td>
+                <td class="val">บริษัท อินโนเวชั่นส์ โซลูชั่น แอนด์ เซอร์วิส จำกัด (สาขาสำนักงานใหญ่)</td>
+                <td class="lbl2">เลขประจำตัวผู้เสียภาษี</td>
+                <td class="val2">1113343546445645</td>
+            </tr>
+            <tr>
+                <td class="lbl">ผู้รับมอบอำนาจ</td>
+                <td class="val">นาย ชำนาญ หาญชำเรือง</td>
+                <td class="lbl2">เลขประจำตัวผู้เสียภาษี</td>
+                <td class="val2">121214343434454</td>
+            </tr>
+            <tr>
+                <td class="lbl">ที่อยู่ผู้ผ่านพิธีการ</td>
+                <td class="val" colspan="3">45 หมู่ 7 ตำบลน้ำย้อย อำเภอพรหมพิราม จังหวัดพิษณุโลก 65120</td>
+            </tr>
+        </table>
+
+        <!-- Section 3: ข้อมูลการแจ้งตรวจสินค้า -->
+        <div class="section-title">&#9656; ข้อมูลการแจ้งตรวจสินค้า</div>
+        <table class="field-table">
+            <tr>
+                <td class="lbl">ใบอนุญาตหรือใบรับรอง</td>
+                <td class="val" colspan="3">D01F03001 : ใบอนุญาตให้นำเข้าสัตว์น้ำหรือผลิตภัณฑ์สัตว์น้ำ</td>
+            </tr>
+            <tr>
+                <td class="lbl">เลขที่ใบอนุญาต</td>
+                <td class="val">HC-TH-2569-00847</td>
+                <td class="lbl2">วันที่ออกเอกสาร</td>
+                <td class="val2">25/04/2569</td>
+            </tr>
+            <tr>
+                <td class="lbl">หน่วยงานที่ตรวจปล่อย/อายัด/กักกัน</td>
+                <td class="val">ด่านตรวจสัตว์น้ำท่าอากาศยานสุวรรณภูมิ</td>
+                <td class="lbl2">ด่านศุลกากร</td>
+                <td class="val2">คลังสินค้า บ.การบินไทยจำกัด (มหาชน)</td>
+            </tr>
+            <tr>
+                <td class="lbl">วันที่นำเข้า/นำออก/นำผ่านจริง</td>
+                <td class="val">25/04/2569</td>
+                <td class="lbl2">วันที่นัดเปิดตรวจสอบสินค้า</td>
+                <td class="val2">25/04/2569</td>
+            </tr>
+            <tr>
+                <td class="lbl">ชื่อผู้ดำเนินพิธีการเปิดตรวจ</td>
+                <td class="val">นางสาวทดสอบ คอนเทนเนอร์ (รับมอบอำนาจ)</td>
+                <td class="lbl2">เลขประจำตัวประชาชน</td>
+                <td class="val2">1114063335401</td>
+            </tr>
+            <tr>
+                <td class="lbl">เบอร์โทรศัพท์</td>
+                <td class="val">08-3561-5689</td>
+                <td class="lbl2"></td>
+                <td class="val2"></td>
+            </tr>
+        </table>
+
+        <!-- Section 4: รายการข้อมูลการผลิต -->
+        <div class="section-title">&#9656; รายการข้อมูลการผลิต (RMBS1)</div>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th style="width:30px;">#</th>
+                    <th>เลขที่ RMBS1</th>
+                    <th>ประเภทสัตว์น้ำ</th>
+                    <th>ชื่อสัตว์น้ำ</th>
+                    <th style="width:90px;">วันที่นำเข้า</th>
+                    <th style="width:80px;">น้ำหนักรวม (กก.)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="text-center">1</td>
+                    <td>10604204211700000090</td>
+                    <td>สัตว์น้ำแช่แข็ง</td>
+                    <td>กุ้งแช่แข็ง</td>
+                    <td>01/01/2569</td>
+                    <td style="text-align:right;">1,500.000</td>
+                </tr>
+                <tr>
+                    <td class="text-center">2</td>
+                    <td>10604204211700000091</td>
+                    <td>สัตว์น้ำสด</td>
+                    <td>ปลาทูสด</td>
+                    <td>01/01/2569</td>
+                    <td style="text-align:right;">800.000</td>
+                </tr>
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="5" style="text-align:right;font-weight:bold;">รวมทั้งหมด</td>
+                    <td style="text-align:right;font-weight:bold;border:1px solid #aaa;">2,300.000</td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <!-- Section 5: หลักฐานประกอบ -->
+        <div class="section-title">&#9656; หลักฐานประกอบ</div>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th style="width:30px;">#</th>
+                    <th>หลักฐานประกอบ / ชื่อของ</th>
+                    <th style="width:130px;">เลขที่เอกสาร</th>
+                    <th style="width:100px;">วันที่ออก</th>
+                    <th style="width:100px;">วันหมดอายุ</th>
+                    <th style="width:120px;">ผู้ออกเอกสาร</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="text-center">1</td>
+                    <td>ชื่อ</td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td class="text-center">2</td>
+                    <td>ใบขนสินค้าออกจากสายเจ้าการส่งสินค้าจากประเทศต้นทาง</td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Signature -->
+        <div class="signature-row">
+            <div class="sig-box">
+                <div style="height:40px;"></div>
+                ลงชื่อ ....................................................
+                <div>( ผู้ยื่นคำขอ )</div>
+                <div>วันที่ ......./......./.........</div>
+            </div>
+            <div class="sig-box">
+                <div style="height:40px;"></div>
+                ลงชื่อ ....................................................
+                <div>( เจ้าหน้าที่ผู้รับคำขอ )</div>
+                <div>วันที่ ......./......./.........</div>
+            </div>
+            <div class="sig-box">
+                <div style="height:40px;"></div>
+                ลงชื่อ ....................................................
+                <div>( ผู้อนุมัติ )</div>
+                <div>วันที่ ......./......./.........</div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div style="text-align:center;margin-top:20px;font-size:11px;color:#666;border-top:1px solid #ccc;padding-top:6px;">
+            ระบบ FSW — กรมประมง &nbsp;|&nbsp; พิมพ์เมื่อ: <span id="printDate"></span>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('printDate').textContent = new Date().toLocaleDateString('th-TH', {
+            year: 'numeric', month: 'long', day: 'numeric'
+        });
+    </script>
+</body>
+</html>

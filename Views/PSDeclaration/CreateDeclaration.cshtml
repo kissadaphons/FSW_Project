@@ -1,0 +1,445 @@
+@{
+    ViewData["Title"] = "สร้างคำขอแจ้งตรวจสินค้า";
+}
+
+@section VendorStyles {
+    <link rel="stylesheet" href="~/vendor/libs/select2/select2.css" />
+    <link rel="stylesheet" href="~/vendor/libs/flatpickr/flatpickr.css" />
+}
+
+@section VendorScripts {
+    <script src="~/vendor/libs/select2/select2.js"></script>
+    <script src="~/vendor/libs/flatpickr/flatpickr.js"></script>
+}
+
+@* ************** Content ************** *@
+
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider: '>'; font-size: 0.75rem;">
+        <li class="breadcrumb-item">
+            <a href="@Url.Action("Index", "PSDeclaration")" class="text-primary fw-semibold">ขอใบรับรอง PS/Declaration</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a href="@Url.Action("SelectType", "PSDeclaration")" class="text-primary fw-semibold">เลือกประเภทใบรับรอง</a>
+        </li>
+        <li class="breadcrumb-item active text-secondary">คำขอแจ้งตรวจสินค้า</li>
+    </ol>
+</nav>
+
+<div class="card shadow-sm">
+    <!-- Card Header: Title + Action Buttons -->
+    <div class="card-header bg-label-primary d-flex align-items-center gap-2 py-3">
+        <h5 class="mb-0 fw-bold text-primary">สร้างคำขอแจ้งตรวจสินค้า</h5>
+        <div class="ms-3 d-flex gap-1">
+            <button type="button" class="btn btn-sm btn-outline-secondary" title="รีเฟรช">
+                <i class="ri ri-refresh-line"></i>
+            </button>
+            <button type="button" class="btn btn-sm btn-primary" title="บันทึก">
+                <i class="ri ri-save-line"></i>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" title="ย้อนกลับ"
+                onclick="history.back()">
+                <i class="ri ri-arrow-go-back-line"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="card-body p-0">
+        <form method="post" action="#">
+
+            <!-- ===== รายละเอียด ===== -->
+            <div class="table-section-header text-center bg-light border-bottom border-top fw-semibold py-2 small text-secondary">
+                รายละเอียด
+            </div>
+            <div class="table-responsive">
+                <table class="table table-bordered mb-0 small align-middle" style="table-layout:fixed;">
+                    <colgroup>
+                        <col style="width:20%">
+                        <col style="width:30%">
+                        <col style="width:20%">
+                        <col style="width:30%">
+                    </colgroup>
+                    <tbody>
+                        <tr>
+                            <td class="bg-light fw-semibold text-end pe-3">ชื่อประเภทเอกสาร:</td>
+                            <td>คำขอแจ้งตรวจสินค้า</td>
+                            <td class="bg-light fw-semibold text-end pe-3">ชื่อย่อเอกสาร:</td>
+                            <td>ค่าขอแจ้งตรวจสินค้า</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ===== ผู้ผ่านพิธีการ / ผู้รับมอบอำนาจ ===== -->
+            <div class="table-section-header text-center bg-label-secondary border-bottom fw-semibold py-2 small">
+                ผู้ผ่านพิธีการ/ผู้รับมอบอำนาจ
+            </div>
+            <div class="table-responsive">
+                <table class="table table-bordered mb-0 small align-middle" style="table-layout:fixed;">
+                    <colgroup>
+                        <col style="width:20%">
+                        <col style="width:30%">
+                        <col style="width:20%">
+                        <col style="width:30%">
+                    </colgroup>
+                    <tbody>
+                        <tr>
+                            <td class="bg-light fw-semibold text-end pe-3">
+                                ผู้ผ่านพิธีการ <span class="text-danger">*</span>:
+                            </td>
+                            <td>
+                                <input type="text" class="form-control form-control-sm"
+                                    id="brokerName" value="บริษัท คอนเทนเนอร์ทดสอบ จำกัด" readonly />
+                            </td>
+                            <td class="bg-light fw-semibold text-end pe-3">เลขประจำตัวผู้เสียภาษี:</td>
+                            <td>11506000057011</td>
+                        </tr>
+                        <tr>
+                            <td class="bg-light fw-semibold text-end pe-3">ผู้รับมอบอำนาจ:</td>
+                            <td>
+                                <input type="text" class="form-control form-control-sm"
+                                    id="authorizedName" value="นางสาวทดสอบ คอนเทนเนอร์" readonly />
+                            </td>
+                            <td class="bg-light fw-semibold text-end pe-3">เลขประจำตัวผู้เสียภาษี:</td>
+                            <td>1114063335401</td>
+                        </tr>
+                        <tr>
+                            <td class="bg-light fw-semibold text-end pe-3">ที่อยู่ผู้ผ่านพิธีการ:</td>
+                            <td colspan="3">46 ม.1 ทุ่งหวัง เมือง สงขลา 90000</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ===== ข้อมูลการแจ้งตรวจสินค้า ===== -->
+            <div class="table-section-header text-center bg-label-secondary border-bottom fw-semibold py-2 small">
+                ข้อมูลการแจ้งตรวจสินค้า
+            </div>
+            <div class="table-responsive">
+                <table class="table table-bordered mb-0 small align-middle" style="table-layout:fixed;">
+                    <colgroup>
+                        <col style="width:20%">
+                        <col style="width:30%">
+                        <col style="width:20%">
+                        <col style="width:30%">
+                    </colgroup>
+                    <tbody>
+                        <!-- Row 1: ใบอนุญาต dropdown -->
+                        <tr>
+                            <td class="bg-light fw-semibold text-end pe-3">
+                                ใบอนุญาตหรือใบรับรอง <span class="text-danger">*</span>:
+                            </td>
+                            <td colspan="3">
+                                <select id="selectLicense" class="select2 form-select form-select-sm" required>
+                                    <option value="">-- เลือก --</option>
+                                    <option value="DOF0103001" selected>
+                                        DOF0103001:ใบอนุญาตให้ป่าเข้าสัตว์น้ำหรือผลิตภัณฑ์สัตว์น้ำเพื่อ...
+                                    </option>
+                                </select>
+                            </td>
+                        </tr>
+
+                        <!-- Row 2: เลขที่ใบอนุญาต + วันที่ออกเอกสาร -->
+                        <tr>
+                            <td class="bg-light fw-semibold text-end pe-3">
+                                เลขที่ใบอนุญาต <span class="text-danger">*</span>:
+                            </td>
+                            <td>
+                                <div class="input-group input-group-sm">
+                                    <button type="button" class="btn btn-outline-secondary btn-sm" title="ค้นหา">
+                                        <i class="ri ri-search-line"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm" title="สแกน">
+                                        <i class="ri ri-barcode-line"></i>
+                                    </button>
+                                    <input type="text" class="form-control form-control-sm border-danger"
+                                        id="licenseNumber" value="11501100116200003" required />
+                                </div>
+                            </td>
+                            <td class="bg-light fw-semibold text-end pe-3">วันที่ออกเอกสาร:</td>
+                            <td>18 ธันวาคม 2562</td>
+                        </tr>
+
+                        <!-- Row 3: หน่วยงาน + ด่านศุลกากร -->
+                        <tr>
+                            <td class="bg-light fw-semibold text-end pe-3">หน่วยงานกำกวจสอบ/อำนาจ/กักกัน:</td>
+                            <td>ด่านตรวจสัตว์น้ำท่าอากาศยานสุวรรณภูมิ</td>
+                            <td class="bg-light fw-semibold text-end pe-3">ด่านศุลกากร:</td>
+                            <td>คลังสินค้า บ.การบิน ไทยจำกัด (มหาชน)</td>
+                        </tr>
+
+                        <!-- Row 4: วันที่นำเข้า + วันที่ปิดขบวน -->
+                        <tr>
+                            <td class="bg-light fw-semibold text-end pe-3">
+                                วันที่นำเข้า/ส่งออก/นำผ่านจริง <span class="text-danger">*</span>:
+                            </td>
+                            <td>
+                                <div class="input-group input-group-sm">
+                                    <input type="text" id="importDate"
+                                        class="form-control form-control-sm flatpickr-date border-danger"
+                                        placeholder="วว/ดด/ปปปป" value="02/01/2563" required />
+                                    <button type="button" class="btn btn-outline-secondary btn-sm" title="เลือกวันที่">
+                                        <i class="ri ri-calendar-line"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm" title="ล้าง">
+                                        <i class="ri ri-close-line"></i>
+                                    </button>
+                                </div>
+                            </td>
+                            <td class="bg-light fw-semibold text-end pe-3">
+                                วันที่และเวลาปิดขบวนเปิดตรวจสินค้า <span class="text-danger">*</span>:
+                            </td>
+                            <td>
+                                <div class="input-group input-group-sm">
+                                    <input type="text" id="inspectionDatetime"
+                                        class="form-control form-control-sm flatpickr-date border-danger"
+                                        placeholder="วว/ดด/ปปปป (HH:MM:SS)" value="02/01/2563 (11:20:00)" required />
+                                    <button type="button" class="btn btn-outline-secondary btn-sm" title="เลือกวันที่เวลา">
+                                        <i class="ri ri-calendar-line"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm" title="ล้าง">
+                                        <i class="ri ri-close-line"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- Row 5: ชื่อผู้ดำเนินพิธีการ + เลขบัตรประชาชน -->
+                        <tr>
+                            <td class="bg-light fw-semibold text-end pe-3">
+                                ชื่อผู้ดำเนินพิธีการเปิดตรวจสินค้า <span class="text-danger">*</span>:
+                            </td>
+                            <td>
+                                <div class="input-group input-group-sm">
+                                    <button type="button" class="btn btn-outline-secondary btn-sm" title="ค้นหา">
+                                        <i class="ri ri-search-line"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm" title="สแกน">
+                                        <i class="ri ri-barcode-line"></i>
+                                    </button>
+                                    <input type="text" class="form-control form-control-sm border-danger"
+                                        id="officerName"
+                                        value="นางสาวทดสอบ คอนเทนเนอร์ (รับมอบอำนาจ)" required />
+                                </div>
+                            </td>
+                            <td class="bg-light fw-semibold text-end pe-3">เลขประจำตัวประชาชน:</td>
+                            <td>1114063335401</td>
+                        </tr>
+
+                        <!-- Row 6: เบอร์โทรศัพท์ -->
+                        <tr>
+                            <td class="bg-light fw-semibold text-end pe-3">
+                                เบอร์โทรศัพท์ <span class="text-danger">*</span>:
+                            </td>
+                            <td>
+                                <input type="text" class="form-control form-control-sm border-danger"
+                                    id="phoneNumber" value="08-3561-5689" required />
+                            </td>
+                            <td colspan="2"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ===== Tabs: สถานที่เก็บ / หลักฐานประกอบ ===== -->
+            <div class="border-top mt-1">
+                <ul class="nav nav-tabs px-3 pt-2" id="bottomTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active small" id="tab-storage-tab" data-bs-toggle="tab"
+                            data-bs-target="#tab-storage" type="button" role="tab"
+                            aria-controls="tab-storage" aria-selected="true">
+                            สถานที่เก็บ/กระจายสินค้า
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link small" id="tab-evidence-tab" data-bs-toggle="tab"
+                            data-bs-target="#tab-evidence" type="button" role="tab"
+                            aria-controls="tab-evidence" aria-selected="false">
+                            หลักฐานประกอบ
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content px-3 pb-3">
+
+                    <!-- Tab 1: สถานที่เก็บ/กระจายสินค้า -->
+                    <div class="tab-pane fade show active pt-3" id="tab-storage" role="tabpanel"
+                        aria-labelledby="tab-storage-tab">
+
+                        <!-- Add / Remove buttons -->
+                        <div class="d-flex gap-1 mb-2">
+                            <button type="button" class="btn btn-sm btn-success" id="btnAddStorage" title="เพิ่มรายการ">
+                                <i class="ri ri-add-line"></i>
+                            </button>
+                            <button type="button" class="btn btn-sm btn-danger" id="btnRemoveStorage" title="ลบรายการที่เลือก">
+                                <i class="ri ri-subtract-line"></i>
+                            </button>
+                        </div>
+
+                        <!-- Storage Table -->
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-sm align-middle mb-0 small" id="storageTable">
+                                <thead class="text-center bg-light">
+                                    <tr>
+                                        <th style="width:2.5rem;">
+                                            <input type="checkbox" id="checkAll" class="form-check-input" />
+                                        </th>
+                                        <th>ชื่อสถานที่เก็บสินค้า</th>
+                                        <th>ที่อยู่สถานที่เก็บสินค้า</th>
+                                        <th style="width:22%;">หมายเลขรถขนส่ง/เลขทะเบียนรถยนต์ในประเทศ</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="storageTbody">
+                                    <tr>
+                                        <td class="text-center">
+                                            <input type="checkbox" class="form-check-input row-check" />
+                                        </td>
+                                        <td>
+                                            <textarea class="form-control form-control-sm border-danger"
+                                                rows="2">สถานกักกันทดสอบ 1</textarea>
+                                        </td>
+                                        <td>
+                                            <textarea class="form-control form-control-sm border-danger"
+                                                rows="2">12 อาคารทดสอบ ขอม 8 ตำบลบางตลาด อำเภอปากเกร็ด นนทบุรี 11120</textarea>
+                                        </td>
+                                        <td>
+                                            <input type="text"
+                                                class="form-control form-control-sm border-danger"
+                                                value="กก 2345 กทม" />
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <!-- /Tab 1 -->
+
+                    <!-- Tab 2: หลักฐานประกอบ -->
+                    <div class="tab-pane fade pt-3" id="tab-evidence" role="tabpanel"
+                        aria-labelledby="tab-evidence-tab">
+                        <div class="d-flex gap-1 mb-2">
+                            <button type="button" class="btn btn-sm btn-success" id="btnAddEvidence" title="เพิ่มหลักฐาน">
+                                <i class="ri ri-add-line"></i>
+                            </button>
+                            <button type="button" class="btn btn-sm btn-danger" id="btnRemoveEvidence" title="ลบหลักฐานที่เลือก">
+                                <i class="ri ri-subtract-line"></i>
+                            </button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-sm align-middle mb-0 small" id="evidenceTable">
+                                <thead class="text-center bg-light">
+                                    <tr>
+                                        <th style="width:2.5rem;">
+                                            <input type="checkbox" id="checkAllEvidence" class="form-check-input" />
+                                        </th>
+                                        <th>ชื่อเอกสาร/หลักฐาน</th>
+                                        <th>เลขที่เอกสาร</th>
+                                        <th>หมายเหตุ</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="evidenceTbody">
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted py-3">
+                                            <i class="ri ri-inbox-line me-1"></i> ไม่มีข้อมูล
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <!-- /Tab 2 -->
+
+                </div>
+            </div>
+            <!-- /Tabs -->
+
+        </form>
+    </div>
+</div>
+
+@section PageScripts {
+<script>
+    // ── Select2 init ──
+    $(document).ready(function () {
+        $('#selectLicense').select2({
+            dropdownParent: $('#selectLicense').parent(),
+            width: '100%'
+        });
+
+        // ── Flatpickr: date only ──
+        flatpickr('#importDate', {
+            dateFormat: 'd/m/Y',
+            allowInput: true,
+            locale: { firstDayOfWeek: 1 }
+        });
+
+        // ── Flatpickr: date + time ──
+        flatpickr('#inspectionDatetime', {
+            enableTime: true,
+            enableSeconds: true,
+            dateFormat: 'd/m/Y (H:i:S)',
+            allowInput: true,
+            locale: { firstDayOfWeek: 1 }
+        });
+
+        // ── Check All for storage table ──
+        $('#checkAll').on('change', function () {
+            $('#storageTbody .row-check').prop('checked', $(this).is(':checked'));
+        });
+
+        // ── Check All for evidence table ──
+        $('#checkAllEvidence').on('change', function () {
+            $('#evidenceTbody .row-check-ev').prop('checked', $(this).is(':checked'));
+        });
+
+        // ── Add storage row ──
+        $('#btnAddStorage').on('click', function () {
+            const row = `
+                <tr>
+                    <td class="text-center"><input type="checkbox" class="form-check-input row-check" /></td>
+                    <td><textarea class="form-control form-control-sm border-danger" rows="2"></textarea></td>
+                    <td><textarea class="form-control form-control-sm border-danger" rows="2"></textarea></td>
+                    <td><input type="text" class="form-control form-control-sm border-danger" /></td>
+                </tr>`;
+            const tbody = $('#storageTbody');
+            if (tbody.find('td[colspan]').length) tbody.empty();
+            tbody.append(row);
+        });
+
+        // ── Remove checked storage rows ──
+        $('#btnRemoveStorage').on('click', function () {
+            $('#storageTbody .row-check:checked').closest('tr').remove();
+            if ($('#storageTbody tr').length === 0) {
+                $('#storageTbody').append(
+                    '<tr><td colspan="4" class="text-center text-muted py-3"><i class="ri ri-inbox-line me-1"></i> ไม่มีข้อมูล</td></tr>'
+                );
+            }
+        });
+
+        // ── Add evidence row ──
+        $('#btnAddEvidence').on('click', function () {
+            const row = `
+                <tr>
+                    <td class="text-center"><input type="checkbox" class="form-check-input row-check-ev" /></td>
+                    <td><input type="text" class="form-control form-control-sm" /></td>
+                    <td><input type="text" class="form-control form-control-sm" /></td>
+                    <td><input type="text" class="form-control form-control-sm" /></td>
+                </tr>`;
+            const tbody = $('#evidenceTbody');
+            if (tbody.find('td[colspan]').length) tbody.empty();
+            tbody.append(row);
+        });
+
+        // ── Remove checked evidence rows ──
+        $('#btnRemoveEvidence').on('click', function () {
+            $('#evidenceTbody .row-check-ev:checked').closest('tr').remove();
+            if ($('#evidenceTbody tr').length === 0) {
+                $('#evidenceTbody').append(
+                    '<tr><td colspan="4" class="text-center text-muted py-3"><i class="ri ri-inbox-line me-1"></i> ไม่มีข้อมูล</td></tr>'
+                );
+            }
+        });
+    });
+</script>
+}

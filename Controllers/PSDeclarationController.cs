@@ -32,4 +32,9 @@ public class PSDeclarationController : Controller
     return View();
   }
 
+  public IActionResult CreatePreProcessing()
+  {
+    return View();
+  }
+
 }

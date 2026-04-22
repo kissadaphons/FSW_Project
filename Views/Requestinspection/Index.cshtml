@@ -1,0 +1,529 @@
+@{
+
+    
+    var requests = new[]
+        {
+        
+        new
+        {
+            RowNo = 1,
+            CertificateKey = "declaration",
+            CertificateName = "20010211431020800",
+            HealthCertificateNumber = "02/01/2569",
+            HsCode = "02/01/2569",
+            Country = "11023392332",
+            FisheryProducts = "ใบอนุญาติให้นำเข้าสัตว์น้ำหรือผลิตภัณฑ์สัตว์น้ำ",
+            Establishment = "113454676794857547",
+            DraftedAt = "innovation solution",
+            Company = "เรือทองสำเภาเกล้า",
+            StatusClass = "bg-label-success",
+            
+            SignatureStatusClass = "bg-label-success",
+            DetailUrl = Url.Action("CreateDeclaration", "PSDeclaration"),
+            AllowClone = true,
+            AllowEdit = true,
+            AllowCancel = true,
+            AllowSubmit = true,
+            AllowDelete = true
+        }
+    };
+
+    
+
+    var totalRequestCount = requests.Length;
+    var declarationCount = requests.Count(r => r.CertificateKey == "declaration");
+    var processingCount = requests.Count(r => r.CertificateKey == "processing");
+}
+
+@section VendorStyles {
+    <link rel="stylesheet" href="~/vendor/libs/flatpickr/flatpickr.css" />
+}
+
+@section PageStyles {
+    <style>
+        .request-table-compact {
+            font-size: 0.78rem;
+        }
+
+        .request-table-compact th,
+        .request-table-compact td {
+            padding: 0.45rem 0.5rem;
+            vertical-align: middle;
+            line-height: 1.3;
+        }
+
+        .request-table-compact th,
+        .request-table-compact td {
+            white-space: normal;
+            word-break: break-word;
+        }
+
+        .request-table-compact thead th {
+            white-space: normal;
+            word-break: keep-all;
+            overflow-wrap: normal;
+        }
+
+        .request-table-compact .badge {
+            font-size: 0.68rem;
+        }
+
+        .request-table-compact .btn.btn-sm {
+            --bs-btn-padding-y: 0.14rem;
+            --bs-btn-padding-x: 0.3rem;
+        }
+
+        .request-table-compact .btn-icon {
+            width: 1.65rem;
+            height: 1.65rem;
+        }
+
+        .request-table-compact .signature-indicator {
+            font-size: 0.68rem;
+        }
+
+        .request-table-compact .signature-indicator .badge {
+            width: 1.2rem;
+            height: 1.2rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+
+        .request-table-compact .signature-indicator i {
+            font-size: 0.72rem;
+        }
+
+        .filter-action-buttons .btn-square {
+            width: 48px;
+            height: 48px;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+}
+
+@section VendorScripts {
+    <script src="~/vendor/libs/flatpickr/flatpickr.js"></script>
+}
+
+@section PageScripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var fromInput = document.getElementById('filterDraftDateFrom');
+            var toInput = document.getElementById('filterDraftDateTo');
+
+            if (fromInput) {
+                flatpickr(fromInput, {
+                    dateFormat: 'd/m/Y',
+                    allowInput: true
+                });
+            }
+
+            if (toInput) {
+                flatpickr(toInput, {
+                    dateFormat: 'd/m/Y',
+                    allowInput: true
+                });
+            }
+
+            if (window.bootstrap && bootstrap.Tooltip) {
+                document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (element) {
+                    new bootstrap.Tooltip(element);
+                });
+            }
+
+            function parseDateInput(value, endOfDay) {
+                if (!value) {
+                    return null;
+                }
+
+                var parts = value.split('/');
+                if (parts.length !== 3) {
+                    return null;
+                }
+
+                var day = parseInt(parts[0], 10);
+                var month = parseInt(parts[1], 10) - 1;
+                var year = parseInt(parts[2], 10);
+                var hours = endOfDay ? 23 : 0;
+                var minutes = endOfDay ? 59 : 0;
+                var seconds = endOfDay ? 59 : 0;
+                var parsed = new Date(year, month, day, hours, minutes, seconds);
+
+                return Number.isNaN(parsed.getTime()) ? null : parsed;
+            }
+
+            function filterRows() {
+                var certificate = (document.getElementById('filterCertificate').value || '').trim();
+                var fromDate = parseDateInput(document.getElementById('filterDraftDateFrom').value, false);
+                var toDate = parseDateInput(document.getElementById('filterDraftDateTo').value, true);
+                var rows = document.querySelectorAll('#requestTableBody tr[data-certificate]');
+                var visibleCount = 0;
+
+                rows.forEach(function (row) {
+                    var rowCertificate = row.dataset.certificate || '';
+                    var rowDraftDate = new Date(row.dataset.draftDate || '');
+                    var certificateMatch = !certificate || rowCertificate === certificate;
+                    var fromMatch = !fromDate || rowDraftDate >= fromDate;
+                    var toMatch = !toDate || rowDraftDate <= toDate;
+                    var isVisible = certificateMatch && fromMatch && toMatch;
+
+                    row.classList.toggle('d-none', !isVisible);
+                    if (isVisible) {
+                        visibleCount += 1;
+                    }
+                });
+
+                document.getElementById('requestTableEmpty').classList.toggle('d-none', visibleCount !== 0);
+            }
+
+            document.getElementById('btnSearchRequests').addEventListener('click', filterRows);
+            document.getElementById('filterCertificate').addEventListener('change', filterRows);
+            document.getElementById('filterDraftDateFrom').addEventListener('change', filterRows);
+            document.getElementById('filterDraftDateTo').addEventListener('change', filterRows);
+            document.querySelectorAll('#filterCertificate, #filterDraftDateFrom, #filterDraftDateTo').forEach(function (element) {
+                element.addEventListener('keydown', function (event) {
+                    if (event.key === 'Enter') {
+                        event.preventDefault();
+                        filterRows();
+                    }
+                });
+            });
+            document.getElementById('btnResetRequests').addEventListener('click', function () {
+                document.getElementById('filterCertificate').value = '';
+                document.getElementById('filterDraftDateFrom').value = '';
+                document.getElementById('filterDraftDateTo').value = '';
+                filterRows();
+            });
+        });
+    </script>
+}
+
+@* ************** Content ************** *@
+<h4 class="mb-1">รายการขอแจ้งตรวจสินค้า</h4>
+
+
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb" class="mb-6">
+    <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider: '>'; font-size: 0.75rem;">
+        
+    </ol>
+</nav>
+
+<div class="row mb-6 g-6">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div class="content-left">
+                        <h5 id="summaryCard1Value" class="mb-1">@totalRequestCount</h5>
+                        <small id="summaryCard1Label">คำขอทั้งหมด</small>
+                    </div>
+                    <span id="summaryCard1Badge" class="badge bg-label-primary rounded-circle p-2">
+                        <i id="summaryCard1Icon" class="icon-base ri ri-list-check-3 icon-24px"></i>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div class="content-left">
+                        <h5 id="summaryCard2Value" class="mb-1">@processingCount</h5>
+                        <small id="summaryCard2Label">ใบรับรองการแปรรูปสัตว์น้ำ</small>
+                    </div>
+                    <span id="summaryCard2Badge" class="badge bg-label-warning rounded-circle p-2">
+                        <i id="summaryCard2Icon" class="icon-base ri ri-settings-3-line icon-24px"></i>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div class="content-left">
+                        <h5 id="summaryCard3Value" class="mb-1">@declarationCount</h5>
+                        <small id="summaryCard3Label">ใบรับรองสัตว์น้ำไม่แปรรูป</small>
+                    </div>
+                    <span id="summaryCard3Badge" class="badge bg-label-info rounded-circle p-2">
+                        <i id="summaryCard3Icon" class="icon-base ri ri-leaf-line icon-24px"></i>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div class="content-left">
+                        @* <h5 id="summaryCard4Value" class="mb-1">@submittedCount</h5> *@
+                        <small id="summaryCard4Label">คำขอที่ยื่นแล้ว</small>
+                    </div>
+                    <span id="summaryCard4Badge" class="badge bg-label-success rounded-circle p-2">
+                        <i id="summaryCard4Icon" class="icon-base ri ri-check-double-line icon-24px"></i>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header py-2">
+        <h6 class="card-title mb-0"><i class="ri ri-search-line me-1"></i>ค้นหารายการคำขอใบรับรอง</h6>
+    </div>
+    <div class="card-body py-3">
+        <div class="row g-2 align-items-center mb-2">
+            <label class="col-md-3 col-form-label col-form-label-sm text-md-end">ผู้ประกอบการ</label>
+            <div class="col-md-9">
+                <input type="text" id="filterOperator" class="form-control form-control-sm"
+                       placeholder="ชื่อผู้ประกอบการ" />
+            </div>
+        </div>
+        <div class="row g-2 align-items-center mb-2">
+            <label class="col-md-3 col-form-label col-form-label-sm text-md-end">เลขประจำตัวผู้เสียภาษี /
+                เลขที่เอกสาร</label>
+                <div class="col-md-9">
+                    <input type="text" id="filterTaxId" class="form-control form-control-sm"
+                           placeholder="เลขประจำตัวผู้เสียภาษี / เลขที่เอกสาร" />
+                </div>
+            </div>
+            <div class="row g-2 align-items-center mb-2">
+                <label class="col-md-3 col-form-label col-form-label-sm text-md-end">ประเภทใบมอบฉันทะหรือใบรับรอง</label>
+                <div class="col-md-9">
+                    <div class="input-group input-group-sm">
+                        <select id="filterCertificate" class="form-select form-select-sm">
+                            <option value="">--- เลือกประเภทเอกสาร ---</option>
+                            <option value="declaration">ใบรับรองสัตว์น้ำไม่แปรรูป (Declaration)</option>
+                            <option value="processing">ใบรับรองการแปรรูปสัตว์น้ำ (Processing Statement)</option>
+                        </select>
+                        <button type="button" class="btn btn-outline-secondary btn-sm px-2" title="ล้าง"><i
+                            class="ri ri-close-line"></i></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="row g-2 align-items-center mb-2">
+                    <label class="col-md-3 col-form-label col-form-label-sm text-md-end">เลขที่ใบมอบฉันทะหรือใบรับรอง</label>
+                    <div class="col-md-9">
+                        <input type="text" id="filterCertNo" class="form-control form-control-sm"
+                               placeholder="เลขที่ใบมอบฉันทะหรือใบรับรอง" />
+                    </div>
+                </div>
+                <div class="row g-2 align-items-center mb-2">
+                    <label class="col-md-3 col-form-label col-form-label-sm text-md-end">เลขที่ทะเบียนสินค้าจรดสินค้า</label>
+                    <div class="col-md-9">
+                        <input type="text" id="filterRegNo" class="form-control form-control-sm"
+                               placeholder="เลขที่ทะเบียนสินค้าจรดสินค้า" />
+                    </div>
+                </div>
+                <div class="row g-2 align-items-center mb-2">
+                    <label class="col-md-3 col-form-label col-form-label-sm text-md-end">สถานะการดำเนินการ</label>
+                    <div class="col-md-9">
+                        <div class="input-group input-group-sm">
+                            <select id="filterStatus" class="form-select form-select-sm">
+                                <option value="">--- เลือกข้อมูล ---</option>
+                            </select>
+                            <button type="button" class="btn btn-outline-secondary btn-sm px-2" title="ล้าง"><i
+                                class="ri ri-close-line"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row g-2 align-items-center mb-2">
+                        <label class="col-md-3 col-form-label col-form-label-sm text-md-end">วันที่นำเข้า / ส่งออก /
+                            นำเข้าจริง</label>
+                            <div class="col-md-9">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="input-group input-group-sm" style="max-width:160px;">
+                                        <input type="text" id="filterImportDateFrom" class="form-control form-control-sm flatpickr-date"
+                                               placeholder="วว/ดด/ปปปป" />
+                                        <span class="input-group-text px-2"><i class="ri ri-calendar-line"></i></span>
+                                    </div>
+                                    <span class="text-muted small">ถึงวันที่</span>
+                                    <div class="input-group input-group-sm" style="max-width:160px;">
+                                        <input type="text" id="filterImportDateTo" class="form-control form-control-sm flatpickr-date"
+                                               placeholder="วว/ดด/ปปปป" />
+                                        <span class="input-group-text px-2"><i class="ri ri-calendar-line"></i></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row g-2 align-items-center mb-2">
+                            <label class="col-md-3 col-form-label col-form-label-sm text-md-end">วันที่และเวลาของบรรจุภัณฑ์</label>
+                            <div class="col-md-9">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="input-group input-group-sm" style="max-width:160px;">
+                                        <input type="text" id="filterPackDateFrom" class="form-control form-control-sm flatpickr-date"
+                                               placeholder="วว/ดด/ปปปป" />
+                                        <span class="input-group-text px-2"><i class="ri ri-calendar-line"></i></span>
+                                    </div>
+                                    <span class="text-muted small">ถึงวันที่</span>
+                                    <div class="input-group input-group-sm" style="max-width:160px;">
+                                        <input type="text" id="filterPackDateTo" class="form-control form-control-sm flatpickr-date"
+                                               placeholder="วว/ดด/ปปปป" />
+                                        <span class="input-group-text px-2"><i class="ri ri-calendar-line"></i></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row g-2 align-items-center mb-2">
+                            <label class="col-md-3 col-form-label col-form-label-sm text-md-end">วันที่บันทึกรายการ</label>
+                            <div class="col-md-9">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="input-group input-group-sm" style="max-width:160px;">
+                                        <input type="text" id="filterDraftDateFrom" class="form-control form-control-sm flatpickr-date"
+                                               placeholder="วว/ดด/ปปปป" />
+                                        <span class="input-group-text px-2"><i class="ri ri-calendar-line"></i></span>
+                                    </div>
+                                    <span class="text-muted small">ถึงวันที่</span>
+                                    <div class="input-group input-group-sm" style="max-width:160px;">
+                                        <input type="text" id="filterDraftDateTo" class="form-control form-control-sm flatpickr-date"
+                                               placeholder="วว/ดด/ปปปป" />
+                                        <span class="input-group-text px-2"><i class="ri ri-calendar-line"></i></span>
+                                    </div>
+                                    <button type="button" id="btnSearchRequests" class="btn btn-sm btn-primary px-2" title="ค้นหา">
+                                        <i class="ri ri-search-line"></i>
+                                    </button>
+                                    <button type="button" id="btnResetRequests" class="btn btn-sm btn-outline-secondary px-2"
+                                            title="ล้างเงื่อนไข">
+                                        <i class="ri ri-refresh-line"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+                        <div>
+                            <h5 class="card-title mb-1">รายการคำขอใบรับรอง</h5>
+                            <p class="text-muted small mb-0">แสดงข้อมูลตามใบรับรอง เลข Health Certificate และสถานะคำขอ</p>
+                        </div>
+        
+                        <div class="d-flex align-items-center gap-2">
+                            <a href="@Url.Action("CreateRequestinspection", "Requestinspection")" class="btn btn-primary btn-sm">
+                                <i class="align-items-right ri ri-add-line me-1"></i> สร้างคำขอ
+                            </a>
+                        </div>
+                    </div>
+            
+                    <div class="nav-align-top nav-tabs-shadow mb-4">
+                        <ul class="nav nav-tabs" role="tablist">
+                            <li class="nav-item">
+                                <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab"
+                                        data-bs-target="#tab-detail" aria-controls="tab-detail" aria-selected="true">
+                                    <i class="ri ri-file-list-2-line me-1"></i> สัตว์น้ำ (1)
+                                </button>
+                            </li>
+                            <li class="nav-item">
+                                <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#tab-production"
+                                        aria-controls="tab-production" aria-selected="false">
+                                    <i class="ri ri-list-check-3 me-1"></i> วัตถุอันตราย (0)
+                                </button>
+                            </li>
+                            <li class="nav-item">
+                                <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#tab-evidence"
+                                        aria-controls="tab-evidence" aria-selected="false">
+                                    <i class="ri ri-folder-open-line me-1"></i> อาหารสัตว์ (0)
+                                </button>
+                            </li>
+                            <li class="nav-item">
+                                <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#tab-evidence"
+                                        aria-controls="tab-evidence" aria-selected="false">
+                                    <i class="ri ri-folder-open-line me-1"></i> ผลิตภัณฑ์ (0)
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="tab-content">
+                
+                        <div class="table-responsive p-1">
+                            <table class="table table-bordered align-middle mb-0 request-table-compact">
+                                <thead class="text-center">
+                                    <tr>
+                                        <th style="width: 56px;">#</th>
+                                        <th>เลขที่คำขอแจ้งตรวจสินค้า</th>
+                                        <th>วันที่นำเข้า/ส่งออก/นำผ่านจริง</th>
+                                        <th>วันและเวลาขอตรวจปล่อย</th>
+                                        <th>เลขที่ใบแจ้งตรวจสินค้า</th>
+                                        <th>ใบอนุญาติหรือใบรับรอง</th>
+                                        <th>เลขที่ใบอนุญาติหรือใบรับรอง</th>
+                                        <th>ผู้ประกอบการ</th>
+                                        <th></th>
+                    
+                                    </tr>
+                                </thead>
+                                <tbody id="requestTableBody">
+                                    @foreach (var request in requests)
+                                    {
+                                        <tr data-certificate="@request.CertificateKey">
+                                            <td class="text-center text-muted">@request.RowNo</td>
+                                            <td>
+                                                @request.CertificateName
+                                                <div>
+                                                </td>
+                                                <td class="text-center">@request.HealthCertificateNumber</td>
+                                                <td class="text-center">@request.HsCode</td>
+                                                <td class="text-center">
+                                                    <a href="@Url.Action("WatchRequestinspection", "Requestinspection")">@request.Country</a>
+                                                </td>
+                                                <td>@request.FisheryProducts</td>
+                                                <td>@request.Establishment</td>
+                                                <td>@request.Company</td>
+
+                        
+                                                <td>
+                                                    <div class="d-flex flex-wrap gap-1 justify-content-center">
+                                                        <a href="@request.DetailUrl" class="btn btn-sm btn-icon btn-outline-info"
+                                                               title="รายละเอียดข้อมูล" data-bs-toggle="tooltip" data-bs-placement="top"
+                                                               aria-label="รายละเอียดข้อมูล">
+                                                            <i class="ri ri-eye-line text-info"></i>
+                                                        </a>
+                                                        @if (request.AllowClone)
+                                                        {
+                                    
+                                                        }
+                                                        @if (request.AllowEdit)
+                                                        {
+                                                            <a href="@request.DetailUrl" class="btn btn-sm btn-icon btn-outline-warning"
+                                                                   title="แก้ไขคำขอ" data-bs-toggle="tooltip" data-bs-placement="top"
+                                                                   aria-label="แก้ไขคำขอ">
+                                                                <i class="ri ri-pencil-line text-warning"></i>
+                                                            </a>
+                                                        }
+                                
+                                                        @if (request.AllowSubmit)
+                                                        {
+                                                            <button type="button" class="btn btn-sm btn-icon btn-outline-success" title="ส่งคำขอ"
+                                                                    data-bs-toggle="tooltip" data-bs-placement="top" aria-label="ส่งคำขอ">
+                                                                <i class="ri ri-send-plane-line text-success"></i>
+                                                            </button>
+                                                        }
+                                                        @if (request.AllowDelete)
+                                                        {
+                                                            <button type="button" class="btn btn-sm btn-icon btn-outline-danger" title="ลบคำขอ"
+                                                                    data-bs-toggle="tooltip" data-bs-placement="top" aria-label="ลบคำขอ">
+                                                                <i class="ri ri-delete-bin-line text-danger"></i>
+                                                            </button>
+                                                        }
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        }
+                                        <tr id="requestTableEmpty" class="d-none">
+                                            <td colspan="10" class="text-center text-muted py-4">ไม่พบข้อมูลตามเงื่อนไขที่ค้นหา</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
