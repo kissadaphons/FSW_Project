@@ -77,14 +77,14 @@
       <span class="menu-header-text" data-i18n="เจ้าหน้าที่">เจ้าหน้าที่</span>
     </li>
 
-    <li class='menu-item@(currentPage.StartsWith("/Requestinspection") ? " active open" : "")'>
+    <li class='menu-item@(currentPage.StartsWith("/Admin") ? " active open" : "")'>
       <a href="javascript:void(0);" class="menu-link menu-toggle">
         <i class="menu-icon icon-base ri ri-file-list-2-line"></i>
         <div data-i18n="ขอใบอนุญาติและใบรับรอง">ขอใบอนุญาติและใบรับรอง</div>
       </a>
       <ul class="menu-sub">
-        <li class='menu-item@(currentPage == "/Requestinspection/Index" ? " active" : "")'>
-          <a asp-controller="Requestinspection" asp-action="Index" class="menu-link">
+        <li class='menu-item@(currentPage == "/Admin/Index" ? " active" : "")'>
+          <a asp-controller="Admin" asp-action="Index" class="menu-link">
             <div data-i18n="ขอแจ้งตรวจสินค้า">ขอแจ้งตรวจสินค้า</div>
           </a>
         </li>
