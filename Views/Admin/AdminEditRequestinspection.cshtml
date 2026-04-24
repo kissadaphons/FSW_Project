@@ -1,0 +1,288 @@
+﻿@{
+    ViewData["Title"] = "แก้ไขคำขอแจ้งตรวจสินค้า";
+}
+
+@section VendorStyles {
+<link rel="stylesheet" href="~/vendor/libs/select2/select2.css" />
+<link rel="stylesheet" href="~/vendor/libs/flatpickr/flatpickr.css" />
+}
+
+@section VendorScripts {
+<script src="~/vendor/libs/select2/select2.js"></script>
+<script src="~/vendor/libs/flatpickr/flatpickr.js"></script>
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <h4 class="mb-1">แก้ไขคำขอแจ้งตรวจสินค้า</h4>
+    <p class="mb-1 text-muted">INS-2026-00018</p>
+
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider: '>'; font-size:0.75rem;">
+            <li class="breadcrumb-item">
+                <a asp-controller="Admin" asp-action="Index1" class="text-primary fw-semibold">พิจารณาอนุมัติคำขอแจ้งตรวจสินค้า</a>
+            </li>
+            <li class="breadcrumb-item active text-secondary">แก้ไขคำขอ INS-2026-00018</li>
+        </ol>
+    </nav>
+
+    <!-- แจ้งเตือนสาเหตุการแก้ไข -->
+    <div class="alert alert-warning d-flex align-items-start gap-2 mb-4" role="alert">
+        <i class="ri ri-edit-circle-line fs-5 mt-1 flex-shrink-0 text-warning"></i>
+        <div class="small">
+            <strong>เหตุผลที่ต้องแก้ไข (จากเจ้าหน้าที่):</strong><br/>
+            กรุณาแก้ไขหมายเลขตู้คอนเทนเนอร์ให้ตรงกับใบขนสินค้า และแนบ Bill of Lading ให้ครบถ้วน
+        </div>
+    </div>
+
+    <!-- Card 1: ข้อมูลใบอนุญาต (แสดงอย่างเดียว) -->
+    <div class="card mb-4">
+        <div class="card-header d-flex align-items-center gap-2">
+            <i class="ri ri-file-paper-2-line text-primary fs-5"></i>
+            <h5 class="mb-0">ข้อมูลใบอนุญาต</h5>
+            <span class="badge bg-label-secondary ms-auto">ไม่สามารถแก้ไขได้</span>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <div class="text-muted small">เลขที่ใบอนุญาต</div>
+                    <div class="fw-semibold">IMP-2026-00022</div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-muted small">รูปแบบพิธีการ</div>
+                    <div><span class="badge bg-label-primary">นำเข้า</span></div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-muted small">ชื่อสินค้า</div>
+                    <div class="fw-semibold">FROZEN SQUID</div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-muted small">ประเทศต้นทาง</div>
+                    <div>ญี่ปุ่น</div>
+                </div>
+                <div class="col-md-6">
+                    <div class="text-muted small">ชื่อผู้ประกอบการ</div>
+                    <div>บริษัท ซีฟู้ด เอ็กซ์ปอร์ต จำกัด</div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-muted small">ช่องทาง</div>
+                    <div>เรือบรรทุกตู้คอนเทนเนอร์</div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-muted small">ท่าเทียบเรือ / ด่าน</div>
+                    <div>ท่าเรือแหลมฉบัง</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 2: ข้อมูลการแจ้งตรวจ (แก้ไขได้) -->
+    <div class="card mb-4">
+        <div class="card-header d-flex align-items-center gap-2">
+            <i class="ri ri-calendar-check-line text-primary fs-5"></i>
+            <h5 class="mb-0">ข้อมูลการแจ้งตรวจสินค้า</h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" id="inspectDate" class="form-control flatpickr-date" value="23/04/2569 10:30" />
+                        <label for="inspectDate">วันที่และเวลาที่นัดตรวจ <span class="text-danger">*</span></label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" id="inspectOfficer" class="form-control" value="นายสมชาย รักษ์ทะเล" />
+                        <label for="inspectOfficer">ผู้นำตรวจ <span class="text-danger">*</span></label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" id="inspectTel" class="form-control" value="081-234-5678" />
+                        <label for="inspectTel">เบอร์โทรติดต่อผู้นำตรวจ <span class="text-danger">*</span></label>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" id="storageLocation" class="form-control" value="คลังสินค้า A ท่าเรือแหลมฉบัง" />
+                        <label for="storageLocation">สถานที่เก็บสินค้า <span class="text-danger">*</span></label>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" id="vehicleNo" class="form-control" value="" placeholder="หมายเลขยานพาหนะ" />
+                        <label for="vehicleNo">หมายเลขยานพาหนะ</label>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-floating form-floating-outline">
+                        <input type="number" id="actualQty" class="form-control" value="15000" />
+                        <label for="actualQty">ปริมาณจริง (กก.) <span class="text-danger">*</span></label>
+                    </div>
+                </div>
+
+                <!-- หมายเลขตู้คอนเทนเนอร์ (แก้ไขได้ ข้อ 3) -->
+                <div class="col-12">
+                    <label class="form-label small fw-semibold">หมายเลขตู้คอนเทนเนอร์ (แก้ไข/เพิ่ม/ลบได้)</label>
+                    <div id="containerList">
+                        <div class="input-group mb-2">
+                            <input type="text" class="form-control" value="ABCU1234567" />
+                            <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeContainer(this)">
+                                <i class="ri ri-delete-bin-line"></i>
+                            </button>
+                        </div>
+                        <div class="input-group mb-2">
+                            <input type="text" class="form-control" value="ABCU7654321" />
+                            <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeContainer(this)">
+                                <i class="ri ri-delete-bin-line"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="addContainer()">
+                        <i class="ri ri-add-line me-1"></i>เพิ่มหมายเลขตู้
+                    </button>
+                </div>
+
+                <div class="col-12">
+                    <div class="form-floating form-floating-outline">
+                        <textarea id="remarkNote" class="form-control" style="height:80px" placeholder="หมายเหตุ"></textarea>
+                        <label for="remarkNote">หมายเหตุ</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 3: เอกสารประกอบ -->
+    <div class="card mb-4">
+        <div class="card-header d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-2">
+                <i class="ri ri-folder-open-line text-primary fs-5"></i>
+                <h5 class="mb-0">เอกสารประกอบ</h5>
+            </div>
+            <button type="button" class="btn btn-outline-primary btn-sm" onclick="addDocRow()">
+                <i class="ri ri-add-line me-1"></i>เพิ่มเอกสาร
+            </button>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered mb-0" id="docTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width:28%">ประเภทเอกสาร</th>
+                            <th style="width:22%">เลขที่เอกสาร</th>
+                            <th style="width:14%">ประเทศผู้ออก</th>
+                            <th style="width:14%" class="text-center">ไฟล์ปัจจุบัน</th>
+                            <th style="width:14%">แนบไฟล์ใหม่</th>
+                            <th style="width:8%" class="text-center">ลบ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>EU Catch Certificate</td>
+                            <td><input type="text" class="form-control form-control-sm" value="EU-CC-2026-00123" /></td>
+                            <td><input type="text" class="form-control form-control-sm" value="ญี่ปุ่น" /></td>
+                            <td class="text-center"><a href="#" class="small"><i class="ri ri-file-pdf-line text-danger"></i> ดูไฟล์</a></td>
+                            <td><input type="file" class="form-control form-control-sm" /></td>
+                            <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger" onclick="removeDocRow(this)"><i class="ri ri-delete-bin-line"></i></button></td>
+                        </tr>
+                        <tr>
+                            <td>Health Certificate</td>
+                            <td><input type="text" class="form-control form-control-sm" value="HC-JP-2026-0456" /></td>
+                            <td><input type="text" class="form-control form-control-sm" value="ญี่ปุ่น" /></td>
+                            <td class="text-center"><a href="#" class="small"><i class="ri ri-file-pdf-line text-danger"></i> ดูไฟล์</a></td>
+                            <td><input type="file" class="form-control form-control-sm" /></td>
+                            <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger" onclick="removeDocRow(this)"><i class="ri ri-delete-bin-line"></i></button></td>
+                        </tr>
+                        <tr class="table-warning">
+                            <td>
+                                <select class="form-select form-select-sm">
+                                    <option>EU Catch Certificate</option>
+                                    <option>Health Certificate</option>
+                                    <option>Invoice</option>
+                                    <option selected>Bill of Lading</option>
+                                    <option>ATIGA e-Form D</option>
+                                    <option>อื่นๆ</option>
+                                </select>
+                            </td>
+                            <td><input type="text" class="form-control form-control-sm" placeholder="เลขที่เอกสาร" /></td>
+                            <td><input type="text" class="form-control form-control-sm" placeholder="ประเทศ" /></td>
+                            <td class="text-center text-muted small">ยังไม่มีไฟล์</td>
+                            <td><input type="file" class="form-control form-control-sm" /></td>
+                            <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger" onclick="removeDocRow(this)"><i class="ri ri-delete-bin-line"></i></button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 4: เหตุผลการแก้ไข -->
+    <div class="card mb-4">
+        <div class="card-header d-flex align-items-center gap-2">
+            <i class="ri ri-history-line text-primary fs-5"></i>
+            <h5 class="mb-0">บันทึกการแก้ไข</h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-12">
+                    <div class="form-floating form-floating-outline">
+                        <textarea id="editReason" class="form-control" style="height:80px" placeholder="เหตุผล"></textarea>
+                        <label for="editReason">สรุปรายการที่แก้ไข / เหตุผลการแก้ไข <span class="text-danger">*</span></label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="d-flex gap-2 justify-content-end mb-4 flex-wrap">
+        <a asp-controller="Admin" asp-action="Index1" class="btn btn-outline-secondary">
+            <i class="ri ri-arrow-left-line me-1"></i>ยกเลิก
+        </a>
+        <button type="button" class="btn btn-outline-primary">
+            <i class="ri ri-save-line me-1"></i>บันทึกร่าง
+        </button>
+        <button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#modalConfirmEdit">
+            <i class="ri ri-send-plane-line me-1"></i>บันทึกและยื่นคำขอที่แก้ไขแล้ว
+        </button>
+    </div>
+
+</div>
+
+<!-- Modal ยืนยันบันทึก -->
+<div class="modal fade" id="modalConfirmEdit" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="ri ri-question-line me-1 text-warning"></i>ยืนยันการบันทึกและยื่นคำขอ</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>ต้องการบันทึกการแก้ไขและยื่นคำขอ <strong>INS-2026-00018</strong> กลับไปให้เจ้าหน้าที่พิจารณาใช่หรือไม่?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-warning">ยืนยันบันทึกและยื่น</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+<script>
+    flatpickr('#inspectDate', { enableTime: true, dateFormat: 'd/m/Y H:i', locale: 'th', time_24hr: true });
+
+    function addContainer() {
+        var row = '<div class="input-group mb-2"><input type="text" class="form-control" placeholder="หมายเลขตู้ เช่น ABCU1234567" /><button type="button" class="btn btn-outline-danger btn-sm" onclick="removeContainer(this)"><i class="ri ri-delete-bin-line"></i></button></div>';
+        document.getElementById('containerList').insertAdjacentHTML('beforeend', row);
+    }
+    function removeContainer(btn) { btn.closest('.input-group').remove(); }
+
+    function addDocRow() {
+        var row = '<tr><td><select class="form-select form-select-sm"><option>EU Catch Certificate</option><option>Health Certificate</option><option>Invoice</option><option>Bill of Lading</option><option>ATIGA e-Form D</option><option>อื่นๆ</option></select></td><td><input type="text" class="form-control form-control-sm" placeholder="เลขที่เอกสาร" /></td><td><input type="text" class="form-control form-control-sm" placeholder="ประเทศ" /></td><td class="text-center text-muted small">ยังไม่มีไฟล์</td><td><input type="file" class="form-control form-control-sm" /></td><td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger" onclick="removeDocRow(this)"><i class="ri ri-delete-bin-line"></i></button></td></tr>';
+        document.querySelector('#docTable tbody').insertAdjacentHTML('beforeend', row);
+    }
+    function removeDocRow(btn) { btn.closest('tr').remove(); }
+</script>
+}

@@ -1,0 +1,333 @@
+@{
+    ViewData["Title"] = "การประเมินความเสี่ยงในการพิจารณาเปิดตรวจสินค้า (ผู้ดูแลระบบ)";
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-1">การประเมินความเสี่ยงในการพิจารณาเปิดตรวจสินค้า</h4>
+            <small class="text-muted">กำหนดปัจจัยความเสี่ยง อัตราการเปิดตรวจ การสุ่มตัวอย่าง และฐานข้อมูลผู้ประกอบการ</small>
+        </div>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addOpenRiskModal">
+            <i class="ri-add-line me-1"></i> เพิ่มปัจจัยความเสี่ยง
+        </button>
+    </div>
+
+    <ul class="nav nav-tabs mb-4" role="tablist">
+        <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#tab-risk-db">ฐานข้อมูลปัจจัยความเสี่ยง</a></li>
+        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-inspection-rate">อัตราการเปิดตรวจ</a></li>
+        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-sample-rate">อัตราการสุ่มตัวอย่าง</a></li>
+        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-good-operator">ผู้ประกอบการที่ให้ความร่วมมือดี</a></li>
+        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-bad-operator">ผู้ประกอบการที่ไม่ให้ความร่วมมือ</a></li>
+        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-strict-control">ข้อสังเกต/ควบคุมเข้มงวด</a></li>
+    </ul>
+
+    <div class="tab-content">
+
+        <!-- Tab 1: ฐานข้อมูลปัจจัยความเสี่ยง -->
+        <div class="tab-pane fade show active" id="tab-risk-db">
+            <div class="card mb-3">
+                <div class="card-body py-3">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-2">
+                            <label class="form-label mb-1">ประเภทปัจจัย</label>
+                            <select class="form-select form-select-sm">
+                                <option value="">-- ทั้งหมด --</option>
+                                <option>Single Factor</option>
+                                <option>Multi-Factor</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label mb-1">รูปแบบพิธีการ</label>
+                            <select class="form-select form-select-sm">
+                                <option value="">-- ทั้งหมด --</option>
+                                <option>นำเข้า</option><option>ส่งออก</option><option>นำผ่าน</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label mb-1">หน่วยงาน</label>
+                            <select class="form-select form-select-sm"><option value="">-- ทั้งหมด --</option></select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label mb-1">สถานะ</label>
+                            <select class="form-select form-select-sm">
+                                <option value="">-- ทั้งหมด --</option>
+                                <option>ใช้งาน</option><option>ระงับ</option><option>ยกเลิก</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button class="btn btn-sm btn-outline-success w-100">
+                                <i class="ri-file-excel-2-line me-1"></i>Import
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-datatable table-responsive pt-0">
+                    <table class="table table-bordered" style="font-size:0.82rem;">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="text-center" style="width:50px;">#</th>
+                                <th>ชื่อปัจจัยความเสี่ยง</th>
+                                <th style="width:120px;" class="text-center">ประเภทปัจจัย</th>
+                                <th style="width:100px;" class="text-center">ระดับความเสี่ยง</th>
+                                <th>รูปแบบพิธีการ</th>
+                                <th>ช่องทางการนำเข้า/ส่งออก</th>
+                                <th style="width:60px;" class="text-center">ลำดับ</th>
+                                <th style="width:90px;" class="text-center">สถานะ</th>
+                                <th style="width:130px;" class="text-center">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody><tr><td class="text-center text-muted" colspan="9">ไม่พบข้อมูล</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: อัตราการเปิดตรวจ -->
+        <div class="tab-pane fade" id="tab-inspection-rate">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0">กำหนดอัตราการเปิดตรวจตามระดับความเสี่ยง</h6>
+                    <button class="btn btn-sm btn-primary">
+                        <i class="ri-add-line me-1"></i>เพิ่ม
+                    </button>
+                </div>
+                <div class="card-datatable table-responsive pt-0">
+                    <table class="table table-bordered" style="font-size:0.82rem;">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="text-center" style="width:50px;">#</th>
+                                <th>หน่วยงาน</th>
+                                <th>รูปแบบพิธีการ</th>
+                                <th>ช่องทาง</th>
+                                <th>ระดับความเสี่ยง</th>
+                                <th style="width:100px;" class="text-center">อัตรา (%)</th>
+                                <th style="width:90px;" class="text-center">สถานะ</th>
+                                <th style="width:110px;" class="text-center">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody><tr><td class="text-center text-muted" colspan="8">ไม่พบข้อมูล</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 3: อัตราการสุ่มตัวอย่าง -->
+        <div class="tab-pane fade" id="tab-sample-rate">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0">กำหนดอัตราการสุ่มตัวอย่าง</h6>
+                    <button class="btn btn-sm btn-primary"><i class="ri-add-line me-1"></i>เพิ่ม</button>
+                </div>
+                <div class="card-datatable table-responsive pt-0">
+                    <table class="table table-bordered" style="font-size:0.82rem;">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="text-center" style="width:50px;">#</th>
+                                <th>หน่วยงาน</th>
+                                <th>ชนิดสัตว์น้ำ</th>
+                                <th>ช่องทางการนำเข้า</th>
+                                <th>แผนการสุ่มประจำปี</th>
+                                <th style="width:100px;" class="text-center">อัตรา (%)</th>
+                                <th style="width:90px;" class="text-center">สถานะ</th>
+                                <th style="width:110px;" class="text-center">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody><tr><td class="text-center text-muted" colspan="8">ไม่พบข้อมูล</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 4: ผู้ประกอบการที่ให้ความร่วมมือดี -->
+        <div class="tab-pane fade" id="tab-good-operator">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0">ฐานข้อมูลผู้ประกอบการที่ให้ความร่วมมือดี</h6>
+                    <button class="btn btn-sm btn-primary"><i class="ri-add-line me-1"></i>เพิ่ม</button>
+                </div>
+                <div class="card-datatable table-responsive pt-0">
+                    <table class="table table-bordered" style="font-size:0.82rem;">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="text-center" style="width:50px;">#</th>
+                                <th>รหัสผู้ประกอบการ</th>
+                                <th>ชื่อผู้ประกอบการ</th>
+                                <th>เงื่อนไขยกเว้น</th>
+                                <th style="width:120px;" class="text-center">วันที่มีผล</th>
+                                <th style="width:90px;" class="text-center">สถานะ</th>
+                                <th style="width:110px;" class="text-center">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody><tr><td class="text-center text-muted" colspan="7">ไม่พบข้อมูล</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 5: ผู้ประกอบการที่ไม่ให้ความร่วมมือ -->
+        <div class="tab-pane fade" id="tab-bad-operator">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0">ฐานข้อมูลผู้ประกอบการที่ไม่ให้ความร่วมมือ</h6>
+                    <button class="btn btn-sm btn-primary"><i class="ri-add-line me-1"></i>เพิ่ม</button>
+                </div>
+                <div class="card-datatable table-responsive pt-0">
+                    <table class="table table-bordered" style="font-size:0.82rem;">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="text-center" style="width:50px;">#</th>
+                                <th>รหัสผู้ประกอบการ</th>
+                                <th>ชื่อผู้ประกอบการ</th>
+                                <th>เงื่อนไขการเปิดตรวจ</th>
+                                <th style="width:120px;" class="text-center">วันที่มีผล</th>
+                                <th style="width:90px;" class="text-center">สถานะ</th>
+                                <th style="width:110px;" class="text-center">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody><tr><td class="text-center text-muted" colspan="7">ไม่พบข้อมูล</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 6: ข้อสังเกต/ควบคุมเข้มงวด -->
+        <div class="tab-pane fade" id="tab-strict-control">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0">ฐานข้อมูลข้อสังเกตและการควบคุมเข้มงวด</h6>
+                    <button class="btn btn-sm btn-primary"><i class="ri-add-line me-1"></i>เพิ่ม</button>
+                </div>
+                <div class="card-datatable table-responsive pt-0">
+                    <table class="table table-bordered" style="font-size:0.82rem;">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="text-center" style="width:50px;">#</th>
+                                <th>รายการข้อสังเกต</th>
+                                <th>มาตรการควบคุม</th>
+                                <th>เงื่อนไขที่กำหนด</th>
+                                <th style="width:90px;" class="text-center">สถานะ</th>
+                                <th style="width:110px;" class="text-center">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody><tr><td class="text-center text-muted" colspan="6">ไม่พบข้อมูล</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Add/Edit Risk Factor Modal -->
+<div class="modal fade" id="addOpenRiskModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">เพิ่ม/แก้ไขปัจจัยความเสี่ยง (เปิดตรวจสินค้า)</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label">ชื่อปัจจัยความเสี่ยง <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="openRiskName" required />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">ประเภทปัจจัย</label>
+                        <select class="form-select" id="openFactorType">
+                            <option value="single">Single Factor</option>
+                            <option value="multi">Multi-Factor</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">ระดับความเสี่ยง</label>
+                        <select class="form-select" id="openRiskLevel">
+                            <option value="">-- เลือก --</option>
+                            <option value="high">สูง</option>
+                            <option value="medium">ปานกลาง</option>
+                            <option value="low">ต่ำ</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">รูปแบบพิธีการ</label>
+                        <select class="form-select" id="openProcessMode">
+                            <option value="">-- ทั้งหมด --</option>
+                            <option>นำเข้า</option><option>ส่งออก</option><option>นำผ่าน</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">หน่วยงาน</label>
+                        <select class="form-select" id="openAgencyRef">
+                            <option value="">-- ทุกหน่วยงาน --</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">ช่องทางการนำเข้า/ส่งออก/นำผ่าน</label>
+                        <div class="row g-2">
+                            @foreach (var ch in new[]{"เรือประมงไทย","เรือประมงต่างประเทศ","เรือขนถ่ายสัตว์น้ำไทย","เรือขนถ่ายสัตว์น้ำต่างประเทศ","เรือบรรทุกตู้คอนเทนเนอร์","รถบรรทุก","เครื่องบิน","รถไฟ","รถเข็น","ติดตัว","อื่นๆ"})
+                            {
+                                <div class="col-md-3 col-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" value="@ch" />
+                                        <label class="form-check-label">@ch</label>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">ลำดับการตรวจสอบ</label>
+                        <input type="number" class="form-control" id="openRiskOrder" min="1" />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">วันที่เริ่มมีผล</label>
+                        <input type="date" class="form-control" id="openRiskEffStart" />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">วันที่สิ้นสุด</label>
+                        <input type="date" class="form-control" id="openRiskEffEnd" />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">สถานะ</label>
+                        <select class="form-select" id="openRiskStatus">
+                            <option value="active">ใช้งาน</option>
+                            <option value="suspended">ระงับ</option>
+                            <option value="cancelled">ยกเลิก</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="openHasWs" />
+                            <label class="form-check-label" for="openHasWs">มี Web Service สำหรับเชื่อมโยงข้อมูล</label>
+                        </div>
+                        <div id="openWsUrlGroup" class="mt-2" style="display:none;">
+                            <input type="url" class="form-control" id="openWsUrl" placeholder="URL ของ Web Service" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-primary" onclick="saveOpenRisk()">
+                    <i class="ri-save-line me-1"></i>บันทึก
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+    <script>
+        document.getElementById('openHasWs').addEventListener('change', function () {
+            document.getElementById('openWsUrlGroup').style.display = this.checked ? '' : 'none';
+        });
+        function saveOpenRisk() {
+            // TODO: AJAX save
+            bootstrap.Modal.getInstance(document.getElementById('addOpenRiskModal')).hide();
+        }
+    </script>
+}

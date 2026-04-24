@@ -1,0 +1,168 @@
+@{
+    ViewData["Title"] = "สร้างหนังสือกำกับสัตว์น้ำนำเข้า (IMD)";
+}
+
+@section PageStyles {
+    <style>
+        .step-badge { width:28px; height:28px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:0.78rem; font-weight:700; }
+    </style>
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <div class="mb-4">
+        <h4 class="fw-bold mb-1">สร้างหนังสือกำกับสัตว์น้ำนำเข้า (IMD)</h4>
+        <small class="text-muted">ค้นหา พรีวิว และจัดพิมพ์หนังสือกำกับสัตว์น้ำนำเข้า</small>
+    </div>
+
+    <form id="imdForm">
+
+        <!-- Section 1: ข้อมูลใบอนุญาตอ้างอิง -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h6 class="mb-0"><span class="step-badge bg-primary text-white me-2">1</span>ข้อมูลใบอนุญาตนำเข้าอ้างอิง</h6>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">เลขที่ใบอนุญาตนำเข้า <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="refLicenseNo" placeholder="เลขที่ใบอนุญาต" required />
+                            <button type="button" class="btn btn-outline-primary" onclick="loadLicenseData()">ดึงข้อมูล</button>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">ผู้นำเข้า</label>
+                        <input type="text" class="form-control bg-light" id="imdImporterName" readonly />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">วันที่ออกใบอนุญาต</label>
+                        <input type="text" class="form-control bg-light" id="imdLicenseDate" readonly />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 2: ข้อมูลสินค้า -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0"><span class="step-badge bg-primary text-white me-2">2</span>รายการสินค้า</h6>
+                <button type="button" class="btn btn-sm btn-outline-primary" onclick="addImdRow()">
+                    <i class="ri-add-line me-1"></i>เพิ่มรายการ
+                </button>
+            </div>
+            <div class="card-datatable table-responsive pt-0">
+                <table class="table table-bordered" style="font-size:0.82rem;" id="imdGoodsTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="text-center" style="width:40px;">#</th>
+                            <th>ชนิดสัตว์น้ำ</th>
+                            <th>HS Code</th>
+                            <th class="text-end" style="width:120px;">น้ำหนัก (กก.)</th>
+                            <th class="text-end" style="width:120px;">น้ำหนักสุทธิ (กก.)</th>
+                            <th>แหล่งที่มา</th>
+                            <th style="width:60px;" class="text-center">ลบ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="imdGoodsBody">
+                        <tr id="imdNoData"><td class="text-center text-muted" colspan="7">ยังไม่มีรายการ</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Section 3: การขายสัตว์น้ำ -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0"><span class="step-badge bg-primary text-white me-2">3</span>การขายสัตว์น้ำ</h6>
+                <button type="button" class="btn btn-sm btn-outline-primary" onclick="addSaleRow()">
+                    <i class="ri-add-line me-1"></i>เพิ่มรายการขาย
+                </button>
+            </div>
+            <div class="card-datatable table-responsive pt-0">
+                <table class="table table-bordered" style="font-size:0.82rem;" id="saleTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="text-center" style="width:40px;">#</th>
+                            <th>ประเภทผู้ซื้อ</th>
+                            <th>ชื่อผู้ซื้อ</th>
+                            <th>ชนิดสัตว์น้ำ</th>
+                            <th class="text-end" style="width:120px;">น้ำหนัก (กก.)</th>
+                            <th style="width:120px;" class="text-center">วันที่ขาย</th>
+                            <th style="width:60px;" class="text-center">ลบ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="saleTableBody">
+                        <tr id="saleNoData"><td class="text-center text-muted" colspan="7">ยังไม่มีรายการขาย</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer">
+                <div class="alert alert-info py-2 mb-0 small">
+                    <i class="ri-information-line me-1"></i>
+                    ผู้ซื้อที่เป็นโรงงานจะสามารถขายต่อผ่าน RMBS1 และนำรายการมาปรับปรุงใน IMD/IMPD ได้
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="d-flex gap-2 justify-content-end">
+            <a asp-controller="AquaticTradeImd" asp-action="Index" class="btn btn-outline-secondary">
+                <i class="ri-arrow-left-line me-1"></i>ย้อนกลับ
+            </a>
+            <button type="button" class="btn btn-outline-info" onclick="previewPdf()">
+                <i class="ri-file-pdf-line me-1"></i>พรีวิว PDF
+            </button>
+            <button type="button" class="btn btn-outline-primary" onclick="saveDraftImd()">
+                <i class="ri-draft-line me-1"></i>บันทึกร่าง
+            </button>
+            <button type="submit" class="btn btn-primary">
+                <i class="ri-save-line me-1"></i>บันทึก IMD
+            </button>
+        </div>
+    </form>
+</div>
+
+@section PageScripts {
+    <script>
+        let imdRowCount = 0;
+        let saleRowCount = 0;
+
+        function loadLicenseData() { /* TODO: AJAX load */ }
+
+        function addImdRow() {
+            const tbody = document.getElementById('imdGoodsBody');
+            const nd = document.getElementById('imdNoData');
+            if (nd) nd.remove();
+            imdRowCount++;
+            tbody.insertAdjacentHTML('beforeend', `<tr>
+                <td class="text-center">${imdRowCount}</td>
+                <td><input class="form-control form-control-sm" placeholder="ชนิดสัตว์น้ำ" /></td>
+                <td><input class="form-control form-control-sm" placeholder="HS Code" /></td>
+                <td><input type="number" class="form-control form-control-sm text-end" placeholder="0.00" /></td>
+                <td><input type="number" class="form-control form-control-sm text-end" placeholder="0.00" /></td>
+                <td><input class="form-control form-control-sm" placeholder="แหล่งที่มา" /></td>
+                <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('tr').remove()"><i class="ri-delete-bin-line"></i></button></td>
+            </tr>`);
+        }
+
+        function addSaleRow() {
+            const tbody = document.getElementById('saleTableBody');
+            const nd = document.getElementById('saleNoData');
+            if (nd) nd.remove();
+            saleRowCount++;
+            tbody.insertAdjacentHTML('beforeend', `<tr>
+                <td class="text-center">${saleRowCount}</td>
+                <td><select class="form-select form-select-sm"><option>ในระบบ</option><option>นอกระบบ</option></select></td>
+                <td><input class="form-control form-control-sm" placeholder="ชื่อผู้ซื้อ" /></td>
+                <td><input class="form-control form-control-sm" placeholder="ชนิดสัตว์น้ำ" /></td>
+                <td><input type="number" class="form-control form-control-sm text-end" placeholder="0.00" /></td>
+                <td><input type="date" class="form-control form-control-sm" /></td>
+                <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('tr').remove()"><i class="ri-delete-bin-line"></i></button></td>
+            </tr>`);
+        }
+
+        function previewPdf() { /* TODO: generate PDF preview */ }
+        function saveDraftImd() { /* TODO: AJAX save draft */ }
+    </script>
+}

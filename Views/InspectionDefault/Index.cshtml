@@ -1,0 +1,208 @@
+@{
+    ViewData["Title"] = "กำหนดค่าเริ่มต้นการแจ้งตรวจสินค้า";
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <h4 class="fw-bold mb-1">กำหนดค่าเริ่มต้นการแจ้งตรวจสินค้า</h4>
+    <small class="text-muted d-block mb-4">กำหนดรายการตรวจวิเคราะห์ รูปแบบการอนุมัติ และการเชื่อมโยงข้อมูลใบขนสินค้า</small>
+
+    <ul class="nav nav-tabs mb-4" role="tablist">
+        <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#tab-analysis-list">รายการตรวจวิเคราะห์</a></li>
+        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-approval-mode">รูปแบบการอนุมัติ</a></li>
+        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-linkage-status">สถานะการเชื่อมโยง</a></li>
+    </ul>
+
+    <div class="tab-content">
+
+        <!-- Tab 1: รายการตรวจวิเคราะห์ -->
+        <div class="tab-pane fade show active" id="tab-analysis-list">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0">รายการตรวจวิเคราะห์โรค / ตรวจวิเคราะห์สารตกค้าง</h6>
+                    <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addAnalysisItemModal">
+                        <i class="ri-add-line me-1"></i>เพิ่ม
+                    </button>
+                </div>
+                <div class="card-datatable table-responsive pt-0">
+                    <table class="table table-bordered" style="font-size:0.82rem;">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="text-center" style="width:50px;">#</th>
+                                <th>รายการตรวจวิเคราะห์</th>
+                                <th>ประเภท</th>
+                                <th>กลุ่มสัตว์น้ำ</th>
+                                <th>ชนิดสัตว์น้ำ</th>
+                                <th>พิกัดสินค้า</th>
+                                <th class="text-center" style="width:90px;">สถานะ</th>
+                                <th class="text-center" style="width:110px;">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody><tr><td class="text-center text-muted" colspan="8">ไม่พบข้อมูล</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: รูปแบบการอนุมัติ -->
+        <div class="tab-pane fade" id="tab-approval-mode">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="fw-semibold mb-3">รูปแบบการอนุมัติคำขอแจ้งตรวจสินค้า</h6>
+                    <div class="row g-3">
+                        <div class="col-md-5">
+                            <label class="form-label">หน่วยงาน</label>
+                            <select class="form-select" id="approvalAgency">
+                                <option value="">-- เลือกหน่วยงาน --</option>
+                            </select>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label">รูปแบบการอนุมัติ</label>
+                            <select class="form-select" id="approvalMode">
+                                <option value="manual">เจ้าหน้าที่อนุมัติเอง</option>
+                                <option value="auto">อนุมัติแบบอัตโนมัติ</option>
+                                <option value="semi">อนุมัติแบบกึ่งอัตโนมัติ</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button class="btn btn-primary w-100">
+                                <i class="ri-save-line me-1"></i>บันทึก
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 3: สถานะการเชื่อมโยง -->
+        <div class="tab-pane fade" id="tab-linkage-status">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0">สถานะการเชื่อมโยงข้อมูล</h6>
+                    <button class="btn btn-sm btn-outline-primary">
+                        <i class="ri-refresh-line me-1"></i>รีเฟรช
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-center p-3 border rounded">
+                                <div class="flex-shrink-0 me-3">
+                                    <span class="badge bg-label-success p-2"><i class="ri-building-line" style="font-size:1.3rem;"></i></span>
+                                </div>
+                                <div>
+                                    <div class="fw-semibold">ใบขนสินค้า (กรมศุลกากร)</div>
+                                    <small class="text-muted" id="customsStatus">ตรวจสอบ...</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-center p-3 border rounded">
+                                <div class="flex-shrink-0 me-3">
+                                    <span class="badge bg-label-info p-2"><i class="ri-global-line" style="font-size:1.3rem;"></i></span>
+                                </div>
+                                <div>
+                                    <div class="fw-semibold">ATIGA e-Form D</div>
+                                    <small class="text-muted" id="atiigaStatus">ตรวจสอบ...</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-center p-3 border rounded">
+                                <div class="flex-shrink-0 me-3">
+                                    <span class="badge bg-label-warning p-2"><i class="ri-exchange-line" style="font-size:1.3rem;"></i></span>
+                                </div>
+                                <div>
+                                    <div class="fw-semibold">THAI NSW</div>
+                                    <small class="text-muted" id="nswStatus">ตรวจสอบ...</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <h6 class="fw-semibold mb-2">บันทึกการเชื่อมโยง</h6>
+                        <table class="table table-sm table-bordered" style="font-size:0.82rem;">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>วันที่/เวลา</th>
+                                    <th>ระบบ</th>
+                                    <th>สถานะ</th>
+                                    <th>สาเหตุ</th>
+                                    <th class="text-center" style="width:110px;">ดำเนินการ</th>
+                                </tr>
+                            </thead>
+                            <tbody><tr><td class="text-center text-muted" colspan="5">ไม่พบข้อมูล</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Add Analysis Item Modal -->
+<div class="modal fade" id="addAnalysisItemModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">เพิ่ม/แก้ไขรายการตรวจวิเคราะห์</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label">รายการตรวจวิเคราะห์ <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="analysisItemName" required />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">ประเภท <span class="text-danger">*</span></label>
+                        <select class="form-select" id="analysisType" required>
+                            <option value="">-- เลือก --</option>
+                            <option value="disease">ตรวจวิเคราะห์โรค</option>
+                            <option value="residue">ตรวจวิเคราะห์สารตกค้าง</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">กลุ่มสัตว์น้ำ</label>
+                        <select class="form-select" id="animalGroup">
+                            <option value="">-- ทั้งหมด --</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">ชนิดสัตว์น้ำ</label>
+                        <select class="form-select" id="animalSpecies">
+                            <option value="">-- ทั้งหมด --</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">พิกัดสินค้าประมง</label>
+                        <input type="text" class="form-control" id="hscode" placeholder="HS Code" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">สถานะ</label>
+                        <select class="form-select" id="analysisItemStatus">
+                            <option value="active">ใช้งาน</option>
+                            <option value="cancelled">ยกเลิก</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-primary" onclick="saveAnalysisItem()">
+                    <i class="ri-save-line me-1"></i>บันทึก
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+    <script>
+        function saveAnalysisItem() {
+            // TODO: AJAX save
+            bootstrap.Modal.getInstance(document.getElementById('addAnalysisItemModal')).hide();
+        }
+    </script>
+}

@@ -1,0 +1,247 @@
+@{
+    ViewData["Title"] = "บันทึกเอกสารประกอบการขอใบอนุญาตนำเข้า นำผ่าน ส่งออก";
+}
+
+@section PageStyles {
+    <style>
+        .doc-table { font-size: 0.82rem; }
+        .doc-table th, .doc-table td { padding: 0.5rem 0.6rem; vertical-align: middle; }
+        .link-status-badge { font-size: 0.7rem; padding: 2px 7px; border-radius: 20px; }
+    </style>
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+        <div>
+            <h4 class="mb-0">บันทึกเอกสารประกอบการขอใบอนุญาต</h4>
+            <p class="text-muted small mb-0">ค้นหา แสดง และจัดการเอกสารประกอบการอนุญาตนำเข้า นำผ่าน ส่งออก</p>
+        </div>
+    </div>
+
+    <!-- Search Section -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h6 class="mb-0"><i class="ri-search-line me-2 text-primary"></i>ค้นหาเอกสาร</h6>
+        </div>
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label mb-1">เลขที่คำขออนุญาต</label>
+                    <input type="text" class="form-control form-control-sm" id="searchRequestNo" placeholder="เลขที่คำขอ..." />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label mb-1">เลขที่ใบอนุญาต</label>
+                    <input type="text" class="form-control form-control-sm" id="searchLicenseNo" placeholder="เลขที่ใบอนุญาต..." />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label mb-1">ประเภทเอกสาร</label>
+                    <select class="form-select form-select-sm" id="searchDocType">
+                        <option value="">-- ทั้งหมด --</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label mb-1">แหล่งที่มา</label>
+                    <select class="form-select form-select-sm" id="searchDocSource">
+                        <option value="">-- ทั้งหมด --</option>
+                        <option value="nsw">THAI NSW</option>
+                        <option value="manual">แนบเอง</option>
+                        <option value="atiga">ATIGA e-Form D</option>
+                        <option value="pi">เลขที่ PI (ระบบเรือ)</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label mb-1">เลขที่ Notification (เรือต่างประเทศ)</label>
+                    <input type="text" class="form-control form-control-sm" id="searchNotificationNo" placeholder="Notification No..." />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label mb-1">เลขที่ PI (เรือประมงไทย)</label>
+                    <input type="text" class="form-control form-control-sm" id="searchPiNo" placeholder="PI No..." />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label mb-1">เลขที่ Stowage Plan</label>
+                    <input type="text" class="form-control form-control-sm" id="searchStowagePlan" placeholder="Stowage Plan No..." />
+                </div>
+                <div class="col-md-3 d-flex gap-2 align-items-end">
+                    <button type="button" class="btn btn-primary btn-sm flex-grow-1" onclick="searchDocs()">
+                        <i class="ri-search-line me-1"></i>ค้นหา
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearSearch()">
+                        <i class="ri-refresh-line"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results -->
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h6 class="mb-0">รายการเอกสารประกอบ</h6>
+            <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addDocModal">
+                <i class="ri-add-line me-1"></i>เพิ่มเอกสาร
+            </button>
+        </div>
+        <div class="card-datatable table-responsive pt-0">
+            <table class="table table-bordered doc-table" id="docTable">
+                <thead class="table-light">
+                    <tr>
+                        <th class="text-center" style="width:50px;">#</th>
+                        <th>เลขที่คำขอ / ใบอนุญาต</th>
+                        <th>ประเภทเอกสาร</th>
+                        <th>เลขที่เอกสาร</th>
+                        <th>หน่วยงานผู้ออก</th>
+                        <th style="width:100px;" class="text-center">แหล่งที่มา</th>
+                        <th style="width:100px;" class="text-center">สถานะเชื่อมโยง</th>
+                        <th style="width:120px;" class="text-center">วันที่บันทึก</th>
+                        <th style="width:120px;" class="text-center">จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td class="text-center text-muted" colspan="9">กรุณาค้นหาเพื่อแสดงข้อมูล</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add Document Modal -->
+<div class="modal fade" id="addDocModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">เพิ่ม/แก้ไขเอกสารประกอบการขออนุญาต</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-5">
+                        <label class="form-label">เลขที่คำขออนุญาต <span class="text-danger">*</span></label>
+                        <div class="input-group input-group-sm">
+                            <input type="text" class="form-control" id="docRequestNo" required placeholder="เลขที่คำขอ" />
+                            <button class="btn btn-outline-primary" type="button">ค้นหา</button>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">ประเภทเอกสาร <span class="text-danger">*</span></label>
+                        <select class="form-select form-select-sm" id="docType" required>
+                            <option value="">-- เลือกประเภทเอกสาร --</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">แหล่งที่มาของเอกสาร</label>
+                        <select class="form-select form-select-sm" id="docSource" onchange="toggleDocSource(this.value)">
+                            <option value="manual">แนบเอง</option>
+                            <option value="nsw">THAI NSW</option>
+                            <option value="atiga">ATIGA e-Form D</option>
+                            <option value="notification">Notification (เรือต่างประเทศ)</option>
+                            <option value="stowage">Stowage Plan</option>
+                            <option value="pi">PI (ระบบควบคุมเรือประมง)</option>
+                        </select>
+                    </div>
+
+                    <!-- NSW fields -->
+                    <div class="col-md-5" id="docNswGroup" style="display:none;">
+                        <label class="form-label">เลขที่เอกสาร (NSW)</label>
+                        <div class="input-group input-group-sm">
+                            <input type="text" class="form-control" id="docNswNo" placeholder="เลขที่เอกสาร NSW" />
+                            <button class="btn btn-outline-info" type="button">ดึงข้อมูล</button>
+                        </div>
+                    </div>
+
+                    <!-- Notification fields -->
+                    <div class="col-md-5" id="docNotifGroup" style="display:none;">
+                        <label class="form-label">เลขที่ Notification</label>
+                        <div class="input-group input-group-sm">
+                            <input type="text" class="form-control" id="docNotifNo" placeholder="Notification No." />
+                            <button class="btn btn-outline-info" type="button">ดึงข้อมูล</button>
+                        </div>
+                    </div>
+
+                    <!-- Stowage Plan fields -->
+                    <div class="col-md-5" id="docStowageGroup" style="display:none;">
+                        <label class="form-label">เลขที่ผังเรือ (Stowage Plan)</label>
+                        <div class="input-group input-group-sm">
+                            <input type="text" class="form-control" id="docStowageNo" placeholder="Stowage Plan No." />
+                            <button class="btn btn-outline-info" type="button">ดึงข้อมูล</button>
+                        </div>
+                    </div>
+
+                    <!-- PI fields -->
+                    <div class="col-md-5" id="docPiGroup" style="display:none;">
+                        <label class="form-label">เลขที่ PI (ระบบควบคุมการเข้าออกเรือประมง)</label>
+                        <div class="input-group input-group-sm">
+                            <input type="text" class="form-control" id="docPiNo" placeholder="PI No." />
+                            <button class="btn btn-outline-info" type="button">เชื่อมโยงข้อมูล</button>
+                        </div>
+                    </div>
+
+                    <div class="col-md-5">
+                        <label class="form-label">เลขที่เอกสาร</label>
+                        <input type="text" class="form-control form-control-sm" id="docNo" placeholder="เลขที่เอกสาร" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">หน่วยงานผู้ออกเอกสาร</label>
+                        <select class="form-select form-select-sm" id="issuingOrg">
+                            <option value="">-- เลือกหน่วยงาน --</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">วันที่ออกเอกสาร</label>
+                        <input type="date" class="form-control form-control-sm" id="docIssueDate" />
+                    </div>
+
+                    <!-- ATIGA fields -->
+                    <div class="col-12" id="docAtigaGroup" style="display:none;">
+                        <div class="alert alert-info py-2 mb-0">
+                            <i class="ri-information-line me-1"></i>
+                            ระบบจะเชื่อมโยงข้อมูล ATIGA e-Form D ผ่าน THAI NSW หรือจากหน่วยงานผู้ออกเอกสาร/ประเทศต้นทางโดยอัตโนมัติ
+                        </div>
+                    </div>
+
+                    <div class="col-12" id="docFileGroup">
+                        <label class="form-label">แนบไฟล์เอกสาร</label>
+                        <input type="file" class="form-control form-control-sm" id="docFile" accept=".pdf,.jpg,.jpeg,.png" />
+                        <small class="text-muted">รองรับ PDF, JPG, PNG (สูงสุด 10 MB)</small>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">หมายเหตุ</label>
+                        <textarea class="form-control form-control-sm" id="docRemark" rows="2"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-primary" onclick="saveDoc()">
+                    <i class="ri-save-line me-1"></i>บันทึก
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+    <script>
+        function toggleDocSource(val) {
+            const groups = ['nsw','Notif','Stowage','Pi','Atiga','File'];
+            groups.forEach(g => {
+                const el = document.getElementById('doc' + g.charAt(0).toUpperCase() + g.slice(1) + 'Group');
+                if (el) el.style.display = 'none';
+            });
+            const map = { nsw: 'docNswGroup', notification: 'docNotifGroup', stowage: 'docStowageGroup', pi: 'docPiGroup', atiga: 'docAtigaGroup' };
+            if (map[val]) document.getElementById(map[val]).style.display = '';
+            if (val !== 'atiga') {
+                const fg = document.getElementById('docFileGroup');
+                if (fg) fg.style.display = '';
+            }
+        }
+        function searchDocs() { /* TODO */ }
+        function clearSearch() {
+            ['searchRequestNo','searchLicenseNo','searchNotificationNo','searchPiNo','searchStowagePlan'].forEach(id => document.getElementById(id).value = '');
+            ['searchDocType','searchDocSource'].forEach(id => document.getElementById(id).value = '');
+        }
+        function saveDoc() {
+            bootstrap.Modal.getInstance(document.getElementById('addDocModal')).hide();
+        }
+    </script>
+}

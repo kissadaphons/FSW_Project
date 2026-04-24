@@ -1,0 +1,288 @@
+@{
+    ViewData["Title"] = "ยื่นคำขอปลดล็อคจากการประเมินความเสี่ยง";
+}
+
+@section VendorStyles {
+    <link rel="stylesheet" href="~/vendor/libs/select2/select2.css" />
+    <link rel="stylesheet" href="~/vendor/libs/flatpickr/flatpickr.css" />
+}
+
+@section VendorScripts {
+    <script src="~/vendor/libs/select2/select2.js"></script>
+    <script src="~/vendor/libs/flatpickr/flatpickr.js"></script>
+}
+
+<h4 class="mb-1">ยื่นคำขอปลดล็อค</h4>
+<p class="mb-1">ยื่นคำขอปลดล็อคสถานะจากการประเมินความเสี่ยง พร้อมแนบหลักฐานประกอบ</p>
+
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider: '>'; font-size: 0.75rem;">
+        <li class="breadcrumb-item">
+            <a href="@Url.Action("Index", "RiskAssessment")" class="text-primary fw-semibold">การประเมินความเสี่ยงตามมาตรการของประเทศคู่ค้า</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a href="@Url.Action("Detail", "RiskAssessment")" class="text-primary fw-semibold">RA-2026-00003</a>
+        </li>
+        <li class="breadcrumb-item active text-secondary">ยื่นคำขอปลดล็อค</li>
+    </ol>
+</nav>
+
+<!-- Info Banner -->
+<div class="alert alert-danger d-flex align-items-start gap-3 mb-4 py-3">
+    <i class="ri ri-lock-fill fs-3 flex-shrink-0 mt-1"></i>
+    <div>
+        <div class="fw-bold mb-1">รายการที่ถูกล็อค: RA-2026-00003</div>
+        <table class="table table-sm table-borderless mb-0 small">
+            <tr><td class="text-muted pe-3">สินค้า:</td><td>FROZEN SQUID</td></tr>
+            <tr><td class="text-muted pe-3">ประเทศคู่ค้า:</td><td>สหรัฐอเมริกา</td></tr>
+            <tr><td class="text-muted pe-3">มาตรการ:</td><td>FDA FSMA Rule 2021</td></tr>
+            <tr><td class="text-muted pe-3">ระดับความเสี่ยง:</td><td><span class="badge bg-label-danger">สูง (85/100)</span></td></tr>
+            <tr><td class="text-muted pe-3">สาเหตุ:</td><td>พบสารตกค้างเกินมาตรฐาน FDA FSMA Rule 2021 Section 302</td></tr>
+        </table>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <form method="post" action="#">
+
+            <!-- Accordion: รายละเอียดคำขอปลดล็อค -->
+            <div class="accordion accordion-custom-button mb-4">
+                <div class="accordion-item active">
+                    <h2 class="accordion-header">
+                        <button type="button" class="accordion-button" data-bs-toggle="collapse"
+                            data-bs-target="#collapseUnlock" aria-expanded="true">
+                            <i class="icon-base ri ri-lock-unlock-line me-2"></i>
+                            รายละเอียดคำขอปลดล็อค
+                        </button>
+                    </h2>
+                    <div id="collapseUnlock" class="accordion-collapse collapse show">
+                        <div class="accordion-body p-0">
+                            <div class="p-4">
+                                <div class="row g-4">
+                                    <div class="col-md-6">
+                                        <div class="form-floating form-floating-outline">
+                                            <input type="text" class="form-control bg-light"
+                                                value="(ระบบออกให้อัตโนมัติ)" readonly />
+                                            <label>เลขที่คำขอปลดล็อค</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-floating form-floating-outline">
+                                            <input type="text" id="unlockDate" class="form-control flatpickr-date"
+                                                placeholder="วว/ดด/ปปปป" value="23/04/2569" />
+                                            <label for="unlockDate">วันที่ยื่นคำขอ <span class="text-danger">●</span></label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-floating form-floating-outline">
+                                            <select id="selectUnlockReason" class="select2 form-select" required>
+                                                <option value="">-- เลือกเหตุผล --</option>
+                                                <option value="retest">ผลการทดสอบใหม่แสดงว่าไม่เกินมาตรฐาน</option>
+                                                <option value="wrong">ผลการประเมินไม่ถูกต้อง / ข้อมูลคลาดเคลื่อน</option>
+                                                <option value="exemption">ได้รับการยกเว้นตามข้อตกลงทวิภาคี</option>
+                                                <option value="other">อื่นๆ</option>
+                                            </select>
+                                            <label for="selectUnlockReason">เหตุผลการขอปลดล็อค <span class="text-danger">●</span></label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-floating form-floating-outline">
+                                            <input type="text" id="referenceNo" class="form-control"
+                                                placeholder="เลขที่อ้างอิง" />
+                                            <label for="referenceNo">เลขที่อ้างอิง (เช่น เลขที่ผลทดสอบ)</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">รายละเอียดเพิ่มเติม <span class="text-danger">*</span></label>
+                                        <textarea id="unlockDetail" class="form-control" rows="4"
+                                            placeholder="อธิบายเหตุผลและแสดงหลักฐานที่พิสูจน์ว่าสินค้าดังกล่าวไม่มีความเสี่ยงตามมาตรการของประเทศคู่ค้า..."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Accordion: เอกสาร/หลักฐานประกอบ -->
+            <div class="accordion accordion-custom-button mb-4">
+                <div class="accordion-item active">
+                    <h2 class="accordion-header">
+                        <button type="button" class="accordion-button" data-bs-toggle="collapse"
+                            data-bs-target="#collapseEvidence" aria-expanded="true">
+                            <i class="icon-base ri ri-folder-open-line me-2"></i>
+                            เอกสาร/หลักฐานแสดงว่าสินค้าไม่มีความเสี่ยง
+                        </button>
+                    </h2>
+                    <div id="collapseEvidence" class="accordion-collapse collapse show">
+                        <div class="accordion-body p-0">
+                            <div class="p-4">
+                                <div class="table-responsive mb-3">
+                                    <table class="table table-bordered align-middle small">
+                                        <thead class="table-light text-center">
+                                            <tr>
+                                                <th style="width:2rem;">#</th>
+                                                <th>ประเภทเอกสาร</th>
+                                                <th>ชื่อไฟล์ / ลิงก์</th>
+                                                <th>หมายเหตุ</th>
+                                                <th style="width:80px">จัดการ</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="evidenceTableBody">
+                                            <tr id="evidenceEmpty">
+                                                <td colspan="5" class="text-center text-muted py-4">
+                                                    <i class="ri ri-inbox-line fs-3 d-block mb-1"></i>
+                                                    ยังไม่ได้แนบหลักฐาน
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div class="card border">
+                                    <div class="card-body">
+                                        <div class="row g-3 align-items-end">
+                                            <div class="col-md-3">
+                                                <label class="form-label">ประเภทเอกสาร <span class="text-danger">*</span></label>
+                                                <select id="selectEvidenceType" class="select2 form-select">
+                                                    <option value="">-- เลือก --</option>
+                                                    <option value="cert">ใบรับรองการวิเคราะห์ (CoA)</option>
+                                                    <option value="health">ใบรับรองสุขอนามัย (HC)</option>
+                                                    <option value="test">ผลการทดสอบจากห้องปฏิบัติการ</option>
+                                                    <option value="audit">รายงานการตรวจประเมิน</option>
+                                                    <option value="treaty">เอกสารข้อตกลงทวิภาคี</option>
+                                                    <option value="other">อื่นๆ</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label class="form-label">ไฟล์แนบ</label>
+                                                <input type="file" id="evidenceFile" class="form-control" accept=".pdf,.jpg,.jpeg,.png,.xlsx" />
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label class="form-label">หมายเหตุ</label>
+                                                <input type="text" id="evidenceRemark" class="form-control" placeholder="อธิบายเพิ่มเติม..." />
+                                            </div>
+                                            <div class="col-md-2">
+                                                <button type="button" id="btnAddEvidence" class="btn btn-outline-primary w-100">
+                                                    <i class="ri ri-upload-line me-1"></i>เพิ่ม
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Accordion: ลงลายมือชื่ออิเล็กทรอนิกส์ -->
+            <div class="accordion accordion-custom-button mb-4">
+                <div class="accordion-item active">
+                    <h2 class="accordion-header">
+                        <button type="button" class="accordion-button" data-bs-toggle="collapse"
+                            data-bs-target="#collapseSign" aria-expanded="true">
+                            <i class="icon-base ri ri-pen-nib-line me-2"></i>
+                            ลงลายมือชื่ออิเล็กทรอนิกส์
+                        </button>
+                    </h2>
+                    <div id="collapseSign" class="accordion-collapse collapse show">
+                        <div class="accordion-body p-0">
+                            <div class="p-4">
+                                <div class="row g-4 align-items-center">
+                                    <div class="col-md-4">
+                                        <div class="form-floating form-floating-outline">
+                                            <input type="text" class="form-control bg-light"
+                                                value="นาย ชำนาญ หาญชำเรือง" readonly />
+                                            <label>ผู้ลงลายมือชื่อ</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-floating form-floating-outline">
+                                            <input type="text" class="form-control bg-light"
+                                                value="นักวิชาการประมงชำนาญการ" readonly />
+                                            <label>ตำแหน่ง</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-floating form-floating-outline">
+                                            <input type="password" id="eSignPin" class="form-control"
+                                                placeholder="PIN 6 หลัก" maxlength="6" />
+                                            <label for="eSignPin">รหัสยืนยัน (PIN) <span class="text-danger">●</span></label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="alert alert-info py-2 mt-3 small mb-0">
+                                    <i class="ri ri-information-line me-1"></i>
+                                    การลงลายมือชื่ออิเล็กทรอนิกส์มีผลทางกฎหมายเทียบเท่าลายมือชื่อจริง
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex justify-content-end gap-2 mb-6">
+                <a href="@Url.Action("Detail", "RiskAssessment")" class="btn btn-outline-secondary">
+                    <i class="ri ri-arrow-left-line me-1"></i>ยกเลิก
+                </a>
+                <button type="button" class="btn btn-outline-primary" id="btnSaveDraft">
+                    <i class="ri ri-save-line me-1"></i>บันทึกร่าง
+                </button>
+                <button type="submit" class="btn btn-danger" id="btnSubmitUnlock">
+                    <i class="ri ri-lock-unlock-line me-1"></i>ยื่นคำขอปลดล็อค
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+@section PageScripts {
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.jQuery && $.fn.select2) {
+        $('.select2').select2({ width: '100%' });
+    }
+    document.querySelectorAll('.flatpickr-date').forEach(function (el) {
+        flatpickr(el, { dateFormat: 'd/m/Y', allowInput: true });
+    });
+
+    var evidenceRows = [];
+    document.getElementById('btnAddEvidence').addEventListener('click', function () {
+        var type     = document.getElementById('selectEvidenceType');
+        var file     = document.getElementById('evidenceFile');
+        var remark   = document.getElementById('evidenceRemark').value.trim();
+        var typeText = type.options[type.selectedIndex]?.text || '';
+
+        if (!type.value)         { alert('กรุณาเลือกประเภทเอกสาร'); return; }
+        if (!file.files.length)  { alert('กรุณาเลือกไฟล์'); return; }
+
+        var name = file.files[0].name;
+        var tbody = document.getElementById('evidenceTableBody');
+        var empty = document.getElementById('evidenceEmpty');
+        if (empty) empty.remove();
+
+        evidenceRows.push({ type: typeText, name: name, remark: remark });
+        var no = evidenceRows.length;
+        var tr = document.createElement('tr');
+        tr.innerHTML =
+            '<td class="text-center text-muted">' + no + '</td>' +
+            '<td>' + typeText + '</td>' +
+            '<td class="text-primary">' + name + '</td>' +
+            '<td>' + (remark || '-') + '</td>' +
+            '<td class="text-center"><button type="button" class="btn btn-sm btn-icon btn-outline-danger" onclick="this.closest(\'tr\').remove()">' +
+            '<i class="ri ri-delete-bin-line text-danger"></i></button></td>';
+        tbody.appendChild(tr);
+
+        type.value = '';
+        file.value = '';
+        document.getElementById('evidenceRemark').value = '';
+        if (window.jQuery) { $(type).trigger('change'); }
+    });
+});
+</script>
+}

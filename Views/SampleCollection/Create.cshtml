@@ -1,0 +1,328 @@
+﻿@{
+    ViewData["Title"] = "สร้างรายการเก็บตัวอย่างสินค้า";
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <h4 class="mb-1">สร้างรายการเก็บตัวอย่างสินค้า</h4>
+    <p class="mb-1 text-muted">บันทึกการเก็บตัวอย่างสินค้าเพื่อตรวจวิเคราะห์</p>
+
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider: '>'; font-size:0.75rem;">
+            <li class="breadcrumb-item">
+                <a asp-controller="SampleCollection" asp-action="Index" class="text-primary fw-semibold">การเก็บตัวอย่างสินค้า</a>
+            </li>
+            <li class="breadcrumb-item active text-secondary">สร้างรายการใหม่</li>
+        </ol>
+    </nav>
+
+    <form method="post" action="#">
+
+        <!-- ข้อมูลใบอนุญาต/คำขอแจ้งตรวจ -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="ri ri-file-list-2-line me-2"></i>ข้อมูลใบอนุญาต / คำขอแจ้งตรวจ</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <select id="licenseNo" class="form-select select2">
+                                <option value="">-- เลือกเลขที่ใบอนุญาต --</option>
+                                <option value="IMP-2026-00022">IMP-2026-00022</option>
+                                <option value="IMP-2026-00023">IMP-2026-00023</option>
+                                <option value="IMP-2026-00025">IMP-2026-00025</option>
+                            </select>
+                            <label for="licenseNo">เลขที่ใบอนุญาต <span class="text-danger">*</span></label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <input type="text" id="operationType" class="form-control bg-light" value="นำเข้า" readonly />
+                            <label for="operationType">ประเภทการดำเนินการ</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <input type="text" id="productName" class="form-control bg-light" value="FROZEN SQUID" readonly />
+                            <label for="productName">ชื่อสินค้า</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <input type="text" id="importerName" class="form-control bg-light" value="บริษัท ซีฟู้ด เอ็กซ์ปอร์ต จำกัด" readonly />
+                            <label for="importerName">ชื่อผู้ประกอบการ</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <input type="text" id="originCountry" class="form-control bg-light" value="ญี่ปุ่น" readonly />
+                            <label for="originCountry">ประเทศต้นทาง</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <input type="text" id="qty" class="form-control bg-light" value="5,000 กก." readonly />
+                            <label for="qty">ปริมาณ</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ประเภทการเก็บตัวอย่าง -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="ri ri-test-tube-line me-2"></i>ประเภทการเก็บตัวอย่าง</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">เลือกประเภทการตรวจวิเคราะห์ <span class="text-danger">*</span></label>
+                        <div class="d-flex flex-wrap gap-3 mt-1">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="chkPhysical" value="physical" />
+                                <label class="form-check-label" for="chkPhysical">
+                                    <span class="badge bg-label-info me-1">กายภาพ</span> ตรวจกายภาพ
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="chkSpecies" value="species" />
+                                <label class="form-check-label" for="chkSpecies">
+                                    <span class="badge bg-label-primary me-1">ชนิดพันธุ์</span> ตรวจชนิดพันธุ์
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="chkResidue" value="residue" />
+                                <label class="form-check-label" for="chkResidue">
+                                    <span class="badge bg-label-warning me-1">สารตกค้าง</span> ตรวจสารตกค้าง
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="chkDisease" value="disease"
+                                    onchange="toggleDiseaseSection(this.checked)" />
+                                <label class="form-check-label" for="chkDisease">
+                                    <span class="badge bg-label-danger me-1">โรคสัตว์น้ำ</span> ตรวจโรคสัตว์น้ำ
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ส่วนโรคสัตว์น้ำ (แสดงเมื่อเลือก) -->
+                <div id="diseaseSectionWrapper" class="d-none mt-3">
+                    <hr />
+                    <h6 class="mb-3 text-danger"><i class="ri ri-virus-line me-1"></i>ข้อมูลการตรวจโรคสัตว์น้ำ</h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="form-floating form-floating-outline">
+                                <select id="samplingAgency" class="form-select select2">
+                                    <option value="">-- เลือกหน่วยงานเก็บตัวอย่าง --</option>
+                                    <option>กองวิจัยและพัฒนาสุขภาพสัตว์น้ำ</option>
+                                    <option>ศูนย์วิจัยและพัฒนาการเพาะเลี้ยงสัตว์น้ำ</option>
+                                    <option>กรมปศุสัตว์</option>
+                                    <option>กรมวิทยาศาสตร์การแพทย์</option>
+                                </select>
+                                <label for="samplingAgency">หน่วยงานเก็บตัวอย่าง <span class="text-danger">*</span></label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-floating form-floating-outline">
+                                <select id="analysisAgency" class="form-select select2">
+                                    <option value="">-- เลือกหน่วยงานตรวจวิเคราะห์ --</option>
+                                    <option>กองวิจัยและพัฒนาสุขภาพสัตว์น้ำ</option>
+                                    <option>ศูนย์วิจัยและพัฒนาการเพาะเลี้ยงสัตว์น้ำ</option>
+                                    <option>กรมปศุสัตว์</option>
+                                    <option>กรมวิทยาศาสตร์การแพทย์</option>
+                                    <option>ห้องปฏิบัติการเอกชน</option>
+                                </select>
+                                <label for="analysisAgency">หน่วยงานตรวจวิเคราะห์ <span class="text-danger">*</span></label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">โรคที่ตรวจ</label>
+                            <div class="d-flex flex-wrap gap-2">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="d1" />
+                                    <label class="form-check-label" for="d1">WSSV (White Spot Syndrome Virus)</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="d2" />
+                                    <label class="form-check-label" for="d2">EHP (Enterocytozoon hepatopenaei)</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="d3" />
+                                    <label class="form-check-label" for="d3">IHHNV (Infectious Hypodermal Haematopoietic Necrosis Virus)</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="d4" />
+                                    <label class="form-check-label" for="d4">โรคอื่นๆ ตามที่กรมประมงกำหนด</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- รายละเอียดการเก็บตัวอย่าง -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="ri ri-clipboard-line me-2"></i>รายละเอียดการเก็บตัวอย่าง</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <input type="date" id="sampleDate" class="form-control" />
+                            <label for="sampleDate">วันที่เก็บตัวอย่าง <span class="text-danger">*</span></label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <input type="text" id="sampleQty" class="form-control" placeholder="เช่น 500 กรัม" />
+                            <label for="sampleQty">ปริมาณตัวอย่างที่เก็บ <span class="text-danger">*</span></label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <input type="text" id="sampleLocation" class="form-control" placeholder="สถานที่เก็บตัวอย่าง" />
+                            <label for="sampleLocation">สถานที่เก็บตัวอย่าง</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-floating form-floating-outline">
+                            <input type="text" id="collectorName" class="form-control" placeholder="ชื่อผู้เก็บตัวอย่าง" />
+                            <label for="collectorName">ผู้เก็บตัวอย่าง <span class="text-danger">*</span></label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-floating form-floating-outline">
+                            <input type="text" id="collectorPosition" class="form-control" placeholder="ตำแหน่ง" />
+                            <label for="collectorPosition">ตำแหน่ง</label>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-floating form-floating-outline">
+                            <textarea id="sampleRemark" class="form-control" style="height:80px" placeholder="หมายเหตุ"></textarea>
+                            <label for="sampleRemark">หมายเหตุ / รายละเอียดเพิ่มเติม</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- เอกสารแนบ -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="ri ri-folder-open-line me-2"></i>เอกสารแนบ</h5>
+                <button type="button" id="btnAddDoc" class="btn btn-sm btn-outline-primary">
+                    <i class="ri ri-add-line me-1"></i>เพิ่มเอกสาร
+                </button>
+            </div>
+            <div class="card-body">
+                <div id="docList">
+                    <div class="row g-2 mb-2 doc-row">
+                        <div class="col-md-4">
+                            <select class="form-select form-select-sm">
+                                <option value="">-- ประเภทเอกสาร --</option>
+                                <option>ใบบันทึกการเก็บตัวอย่าง</option>
+                                <option>ภาพถ่ายตัวอย่าง</option>
+                                <option>แบบฟอร์มนำส่งตัวอย่าง</option>
+                                <option>อื่นๆ</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <input type="file" class="form-control form-control-sm" accept=".pdf,.jpg,.png" />
+                        </div>
+                        <div class="col-md-2">
+                            <button type="button" class="btn btn-sm btn-outline-danger w-100 btn-remove-doc">
+                                <i class="ri ri-delete-bin-line"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ลงลายมือชื่ออิเล็กทรอนิกส์ -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="ri ri-pen-nib-line me-2"></i>ลงลายมือชื่ออิเล็กทรอนิกส์</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <input type="text" id="signerName" class="form-control bg-light" value="นายชำนาญ หาญชำเรือง" readonly />
+                            <label for="signerName">ชื่อผู้ลงนาม</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <input type="text" id="signerPosition" class="form-control bg-light" value="นักวิชาการประมงชำนาญการ" readonly />
+                            <label for="signerPosition">ตำแหน่ง</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <input type="password" id="pinCode" class="form-control" placeholder="กรอก PIN 6 หลัก" maxlength="6" />
+                            <label for="pinCode">รหัส PIN</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="d-flex gap-2 justify-content-end mb-4">
+            <a asp-controller="SampleCollection" asp-action="Index" class="btn btn-outline-secondary">
+                <i class="ri ri-arrow-left-line me-1"></i>ย้อนกลับ
+            </a>
+            <button type="submit" name="action" value="draft" class="btn btn-outline-primary">
+                <i class="ri ri-save-line me-1"></i>บันทึกร่าง
+            </button>
+            <button type="submit" name="action" value="submit" class="btn btn-primary">
+                <i class="ri ri-send-plane-line me-1"></i>บันทึกและลงนาม
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+@section VendorStyles {
+<link rel="stylesheet" href="~/vendor/libs/select2/select2.css" />
+}
+
+@section VendorScripts {
+<script src="~/vendor/libs/select2/select2.js"></script>
+}
+
+@section PageScripts {
+<script>
+function toggleDiseaseSection(show) {
+    var el = document.getElementById('diseaseSectionWrapper');
+    if (show) { el.classList.remove('d-none'); } else { el.classList.add('d-none'); }
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.$ && $.fn.select2) {
+        $('.select2').select2({ width: '100%', dropdownParent: $('body') });
+    }
+
+    document.getElementById('btnAddDoc').addEventListener('click', function () {
+        var clone = document.querySelector('.doc-row').cloneNode(true);
+        clone.querySelector('select').value = '';
+        clone.querySelector('input[type=file]').value = '';
+        clone.querySelector('.btn-remove-doc').addEventListener('click', function () { clone.remove(); });
+        document.getElementById('docList').appendChild(clone);
+    });
+    document.querySelectorAll('.btn-remove-doc').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            if (document.querySelectorAll('.doc-row').length > 1) btn.closest('.doc-row').remove();
+        });
+    });
+});
+</script>
+}

@@ -1,0 +1,172 @@
+@{
+    ViewData["Title"] = "การออกใบอนุญาตนำเข้า นำผ่าน ส่งออกสินค้าประมง";
+}
+
+@section PageStyles {
+    <style>
+        .import-license-table {
+            font-size: 0.82rem;
+        }
+
+        .import-license-table th,
+        .import-license-table td {
+            padding: 0.5rem 0.6rem;
+            vertical-align: middle;
+        }
+    </style>
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <h4 class="fw-bold py-3 mb-4">
+        <span class="text-muted fw-light"></span>
+        การออกใบอนุญาตนำเข้า นำผ่าน ส่งออกสินค้าประมง
+    </h4>
+
+    <!-- Filter Card -->
+    <div class="card mb-4">
+        <div class="card-header d-flex align-items-center">
+            <h5 class="mb-0"><i class="ri ri-search-line me-2"></i>ค้นหา</h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">เลขที่ใบอนุญาต</label>
+                    <input type="text" id="filterLicenseNo" class="form-control" placeholder="ระบุเลขที่ใบอนุญาต" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">ประเภทการดำเนินการ</label>
+                    <select id="filterOperationType" class="form-select">
+                        <option value="">-- ทั้งหมด --</option>
+                        <option value="import">นำเข้า</option>
+                        <option value="transit">นำผ่าน</option>
+                        <option value="export">ส่งออก</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">วันที่ยื่นคำขอ (ตั้งแต่)</label>
+                    <input type="text" id="filterDateFrom" class="form-control flatpickr-input" placeholder="วว/ดด/ปปปป" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">วันที่ยื่นคำขอ (ถึง)</label>
+                    <input type="text" id="filterDateTo" class="form-control flatpickr-input" placeholder="วว/ดด/ปปปป" />
+                </div>
+            </div>
+            <div class="row mt-3">
+                <div class="col-12 d-flex gap-2">
+                    <button type="button" id="btnSearch" class="btn btn-primary">
+                        <i class="ri ri-search-line me-1"></i>ค้นหา
+                    </button>
+                    <button type="button" id="btnReset" class="btn btn-outline-secondary">
+                        <i class="ri ri-refresh-line me-1"></i>ล้างค่า
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table Card -->
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">รายการใบอนุญาตนำเข้า นำผ่าน ส่งออกสินค้าประมง</h5>
+            <a asp-controller="ImportLicense" asp-action="Create" class="btn btn-primary btn-sm">
+                <i class="ri ri-add-line me-1"></i>ออกใบอนุญาต
+            </a>
+        </div>
+        <div class="card-datatable table-responsive">
+            <table class="table table-bordered import-license-table">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width:50px">ลำดับ</th>
+                        <th>เลขที่ใบอนุญาต</th>
+                        <th>ประเภท</th>
+                        <th>ชื่อผู้ยื่นคำขอ</th>
+                        <th>ชนิดสินค้า</th>
+                        <th>ประเทศต้นทาง/ปลายทาง</th>
+                        <th>วันที่ยื่น</th>
+                        <th>สถานะ</th>
+                        <th style="width:100px">จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody id="licenseTableBody">
+                    <tr>
+                        <td>1</td>
+                        <td>IMP-2026-00001</td>
+                        <td><span class="badge bg-label-info">นำเข้า</span></td>
+                        <td>บริษัท อินโนเวชั่นส์ โซลูชั่น แอนด์ เซอร์วิส จำกัด</td>
+                        <td>TUNA FREEZE DRIED</td>
+                        <td>ญี่ปุ่น</td>
+                        <td>18/04/2569</td>
+                        <td><span class="badge bg-label-success">อนุมัติแล้ว</span></td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <a href="#" class="btn btn-icon btn-sm btn-outline-primary"
+                                   data-bs-toggle="tooltip" title="ดูรายละเอียด">
+                                    <i class="ri ri-eye-line"></i>
+                                </a>
+                                <a href="#" class="btn btn-icon btn-sm btn-outline-warning"
+                                   data-bs-toggle="tooltip" title="แก้ไข">
+                                    <i class="ri ri-pencil-line"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>EXP-2026-00002</td>
+                        <td><span class="badge bg-label-primary">ส่งออก</span></td>
+                        <td>บริษัท อินโนเวชั่นส์ โซลูชั่น แอนด์ เซอร์วิส จำกัด</td>
+                        <td>FROZEN SHRIMP</td>
+                        <td>สหรัฐอเมริกา</td>
+                        <td>20/04/2569</td>
+                        <td><span class="badge bg-label-warning">รออนุมัติ</span></td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <a href="#" class="btn btn-icon btn-sm btn-outline-primary"
+                                   data-bs-toggle="tooltip" title="ดูรายละเอียด">
+                                    <i class="ri ri-eye-line"></i>
+                                </a>
+                                <a href="#" class="btn btn-icon btn-sm btn-outline-warning"
+                                   data-bs-toggle="tooltip" title="แก้ไข">
+                                    <i class="ri ri-pencil-line"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <div id="licenseTableEmpty" class="text-center py-4 d-none text-muted">
+                <i class="ri ri-inbox-line fs-3 d-block mb-2"></i>
+                ไม่พบข้อมูล
+            </div>
+        </div>
+    </div>
+
+</div>
+
+@section VendorScripts {
+    <script src="~/vendor/libs/flatpickr/flatpickr.js"></script>
+}
+
+@section PageScripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.flatpickr-input').forEach(function (el) {
+                flatpickr(el, { dateFormat: 'd/m/Y', allowInput: true });
+            });
+
+            if (window.bootstrap && bootstrap.Tooltip) {
+                document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (el) {
+                    new bootstrap.Tooltip(el);
+                });
+            }
+
+            document.getElementById('btnReset').addEventListener('click', function () {
+                document.getElementById('filterLicenseNo').value = '';
+                document.getElementById('filterOperationType').value = '';
+                document.getElementById('filterDateFrom').value = '';
+                document.getElementById('filterDateTo').value = '';
+            });
+        });
+    </script>
+}

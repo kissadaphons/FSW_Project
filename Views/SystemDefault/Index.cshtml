@@ -1,0 +1,271 @@
+@{
+    ViewData["Title"] = "กำหนดค่าเริ่มต้นระบบ";
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <h4 class="fw-bold mb-1">กำหนดค่าเริ่มต้นระบบ</h4>
+    <small class="text-muted d-block mb-4">ปรับปรุงค่าตั้งต้นสำหรับกระบวนการต่างๆ ในระบบ</small>
+
+    <!-- Nav Tabs -->
+    <ul class="nav nav-tabs mb-4" id="sysDefaultTabs" role="tablist">
+        <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#tab-fiscal">ปีงบประมาณ/ปีประมง</a></li>
+        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-units">หน่วยนับ</a></li>
+        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-linkage">เชื่อมโยงหน่วยงาน</a></li>
+        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-fishing">แหล่งทำการประมง</a></li>
+        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-tools">เครื่องมือประมง</a></li>
+        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-cert">ใบรับรองจับสัตว์น้ำ</a></li>
+        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-facility">สถานที่/ฟาร์ม</a></li>
+    </ul>
+
+    <div class="tab-content">
+
+        <!-- Tab 1: ปีงบประมาณ/ปีประมง -->
+        <div class="tab-pane fade show active" id="tab-fiscal">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0">ปีงบประมาณ และปีประมง</h6>
+                    <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addFiscalModal">
+                        <i class="ri-add-line me-1"></i>เพิ่ม
+                    </button>
+                </div>
+                <div class="card-datatable table-responsive pt-0">
+                    <table class="table table-bordered" style="font-size:0.82rem;">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="text-center" style="width:50px;">#</th>
+                                <th>ประเภท</th>
+                                <th>ค่า (พ.ศ.)</th>
+                                <th class="text-center" style="width:90px;">สถานะ</th>
+                                <th class="text-center" style="width:110px;">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody><tr><td class="text-center text-muted" colspan="5">ไม่พบข้อมูล</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: หน่วยนับ -->
+        <div class="tab-pane fade" id="tab-units">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0">หน่วยนับขนาดบรรจุ และหน่วยนับสำหรับการตรวจวิเคราะห์</h6>
+                    <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addUnitModal">
+                        <i class="ri-add-line me-1"></i>เพิ่ม
+                    </button>
+                </div>
+                <div class="card-datatable table-responsive pt-0">
+                    <table class="table table-bordered" style="font-size:0.82rem;">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="text-center" style="width:50px;">#</th>
+                                <th>ประเภทหน่วยนับ</th>
+                                <th>ชื่อหน่วยนับ</th>
+                                <th>ตัวย่อ</th>
+                                <th class="text-center" style="width:90px;">สถานะ</th>
+                                <th class="text-center" style="width:110px;">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody><tr><td class="text-center text-muted" colspan="6">ไม่พบข้อมูล</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 3: เชื่อมโยงหน่วยงาน -->
+        <div class="tab-pane fade" id="tab-linkage">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0">รายการเชื่อมโยงหน่วยงาน (กรมศุลกากร)</h6>
+                    <button class="btn btn-sm btn-primary">
+                        <i class="ri-add-line me-1"></i>เพิ่ม
+                    </button>
+                </div>
+                <div class="card-datatable table-responsive pt-0">
+                    <table class="table table-bordered" style="font-size:0.82rem;">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="text-center" style="width:50px;">#</th>
+                                <th>รหัสหน่วยงาน</th>
+                                <th>ชื่อหน่วยงาน</th>
+                                <th>Endpoint URL</th>
+                                <th class="text-center" style="width:90px;">สถานะ</th>
+                                <th class="text-center" style="width:110px;">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody><tr><td class="text-center text-muted" colspan="6">ไม่พบข้อมูล</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 4: แหล่งทำการประมง -->
+        <div class="tab-pane fade" id="tab-fishing">
+            <div class="row g-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0">แหล่งทำการประมงย่อย/พื้นที่เพาะเลี้ยงหลัก (EEZ/FAO)</h6>
+                            <button class="btn btn-sm btn-primary"><i class="ri-add-line me-1"></i>เพิ่ม</button>
+                        </div>
+                        <div class="card-datatable table-responsive pt-0">
+                            <table class="table table-bordered" style="font-size:0.82rem;">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="text-center" style="width:50px;">#</th>
+                                        <th>รหัส</th><th>ชื่อ (ไทย)</th><th>ชื่อ (อังกฤษ)</th>
+                                        <th class="text-center" style="width:90px;">สถานะ</th>
+                                        <th class="text-center" style="width:110px;">จัดการ</th>
+                                    </tr>
+                                </thead>
+                                <tbody><tr><td class="text-center text-muted" colspan="6">ไม่พบข้อมูล</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0">แหล่งทำการประมงย่อย/พื้นที่เพาะเลี้ยงย่อย (EEZ/FAO)</h6>
+                            <button class="btn btn-sm btn-primary"><i class="ri-add-line me-1"></i>เพิ่ม</button>
+                        </div>
+                        <div class="card-datatable table-responsive pt-0">
+                            <table class="table table-bordered" style="font-size:0.82rem;">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="text-center" style="width:50px;">#</th>
+                                        <th>รหัส</th><th>ชื่อ (ไทย)</th><th>ชื่อ (อังกฤษ)</th><th>แหล่งหลัก</th>
+                                        <th class="text-center" style="width:90px;">สถานะ</th>
+                                        <th class="text-center" style="width:110px;">จัดการ</th>
+                                    </tr>
+                                </thead>
+                                <tbody><tr><td class="text-center text-muted" colspan="7">ไม่พบข้อมูล</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 5: เครื่องมือประมง -->
+        <div class="tab-pane fade" id="tab-tools">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0">เครื่องมือทำการประมง</h6>
+                    <button class="btn btn-sm btn-primary"><i class="ri-add-line me-1"></i>เพิ่ม</button>
+                </div>
+                <div class="card-datatable table-responsive pt-0">
+                    <table class="table table-bordered" style="font-size:0.82rem;">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="text-center" style="width:50px;">#</th>
+                                <th>รหัส</th><th>ชื่อเครื่องมือ (ไทย)</th><th>ชื่อเครื่องมือ (อังกฤษ)</th>
+                                <th class="text-center" style="width:90px;">สถานะ</th>
+                                <th class="text-center" style="width:110px;">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody><tr><td class="text-center text-muted" colspan="6">ไม่พบข้อมูล</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 6: ใบรับรองจับสัตว์น้ำ -->
+        <div class="tab-pane fade" id="tab-cert">
+            <div class="row g-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0">ประเทศที่มีการรับรองในการออกใบรับรองการจับสัตว์น้ำ</h6>
+                            <button class="btn btn-sm btn-primary"><i class="ri-add-line me-1"></i>เพิ่ม</button>
+                        </div>
+                        <div class="card-datatable table-responsive pt-0">
+                            <table class="table table-bordered" style="font-size:0.82rem;">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="text-center" style="width:50px;">#</th>
+                                        <th>รหัสประเทศ</th><th>ชื่อประเทศ</th>
+                                        <th class="text-center" style="width:90px;">สถานะ</th>
+                                        <th class="text-center" style="width:110px;">จัดการ</th>
+                                    </tr>
+                                </thead>
+                                <tbody><tr><td class="text-center text-muted" colspan="5">ไม่พบข้อมูล</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0">หน่วยงานที่มีการรับรองในการออกใบรับรองการจับสัตว์น้ำ</h6>
+                            <button class="btn btn-sm btn-primary"><i class="ri-add-line me-1"></i>เพิ่ม</button>
+                        </div>
+                        <div class="card-datatable table-responsive pt-0">
+                            <table class="table table-bordered" style="font-size:0.82rem;">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="text-center" style="width:50px;">#</th>
+                                        <th>รหัสหน่วยงาน</th><th>ชื่อหน่วยงาน</th><th>ประเทศ</th>
+                                        <th class="text-center" style="width:90px;">สถานะ</th>
+                                        <th class="text-center" style="width:110px;">จัดการ</th>
+                                    </tr>
+                                </thead>
+                                <tbody><tr><td class="text-center text-muted" colspan="6">ไม่พบข้อมูล</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 7: สถานที่/ฟาร์ม -->
+        <div class="tab-pane fade" id="tab-facility">
+            <div class="row g-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0">รายชื่อสถานบรรจุสินค้าเพื่อการส่งออก</h6>
+                            <button class="btn btn-sm btn-primary"><i class="ri-add-line me-1"></i>เพิ่ม</button>
+                        </div>
+                        <div class="card-datatable table-responsive pt-0">
+                            <table class="table table-bordered" style="font-size:0.82rem;">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="text-center" style="width:50px;">#</th>
+                                        <th>รหัส</th><th>ชื่อสถานบรรจุ</th><th>ที่ตั้ง</th>
+                                        <th class="text-center" style="width:90px;">สถานะ</th>
+                                        <th class="text-center" style="width:110px;">จัดการ</th>
+                                    </tr>
+                                </thead>
+                                <tbody><tr><td class="text-center text-muted" colspan="6">ไม่พบข้อมูล</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0">รายชื่อฟาร์มสัตว์น้ำเพื่อการส่งออก</h6>
+                            <button class="btn btn-sm btn-primary"><i class="ri-add-line me-1"></i>เพิ่ม</button>
+                        </div>
+                        <div class="card-datatable table-responsive pt-0">
+                            <table class="table table-bordered" style="font-size:0.82rem;">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="text-center" style="width:50px;">#</th>
+                                        <th>รหัส</th><th>ชื่อฟาร์ม</th><th>ที่ตั้ง</th><th>เจ้าของ</th>
+                                        <th class="text-center" style="width:90px;">สถานะ</th>
+                                        <th class="text-center" style="width:110px;">จัดการ</th>
+                                    </tr>
+                                </thead>
+                                <tbody><tr><td class="text-center text-muted" colspan="7">ไม่พบข้อมูล</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- end tab-content -->
+</div>

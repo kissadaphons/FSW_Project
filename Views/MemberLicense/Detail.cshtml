@@ -1,0 +1,315 @@
+﻿@{
+    ViewData["Title"] = "รายละเอียดคำขอใบอนุญาต";
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <h4 class="mb-1">รายละเอียดคำขอใบอนุญาต</h4>
+    <p class="mb-1 text-muted">REQ-2026-00045 / ยังไม่ออกใบอนุญาต</p>
+
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider: '>'; font-size:0.75rem;">
+            <li class="breadcrumb-item">
+                <a asp-controller="MemberLicense" asp-action="Index" class="text-primary fw-semibold">คำขอใบอนุญาต</a>
+            </li>
+            <li class="breadcrumb-item active text-secondary">REQ-2026-00045</li>
+        </ol>
+    </nav>
+
+    <!-- Status Banner -->
+    <div class="alert alert-warning d-flex align-items-center justify-content-between mb-4 py-3" role="alert">
+        <div class="d-flex align-items-center gap-2">
+            <i class="ri ri-edit-circle-line fs-5"></i>
+            <div>
+                <div class="fw-bold">สถานะ: แจ้งแก้ไข</div>
+                <div class="small">เจ้าหน้าที่แจ้งแก้ไขเมื่อ 22/04/2569 14:20 น. — <strong>กรุณาแก้ไขและยื่นคำขอใหม่ภายใน 5 วันทำการ</strong></div>
+            </div>
+        </div>
+        <a asp-controller="MemberLicense" asp-action="Edit" class="btn btn-warning btn-sm">
+            <i class="ri ri-edit-line me-1"></i>แก้ไขและยื่นใหม่
+        </a>
+    </div>
+
+    <!-- รายละเอียดการแจ้งแก้ไข (req 1.1.6) -->
+    <div class="card border-warning mb-4">
+        <div class="card-header bg-label-warning">
+            <h6 class="mb-0 text-warning"><i class="ri ri-information-line me-1"></i>รายละเอียดการแจ้งแก้ไขจากเจ้าหน้าที่</h6>
+        </div>
+        <div class="card-body small">
+            กรุณาแก้ไขหมายเลขตู้คอนเทนเนอร์ให้ตรงกับใบขนสินค้า และแนบ Bill of Lading ให้ครบถ้วน
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <ul class="nav nav-tabs nav-fill mb-0 card-header-tabs" role="tablist">
+        <li class="nav-item">
+            <a class="nav-link active" data-bs-toggle="tab" href="#tabRequest" role="tab">
+                <i class="ri ri-file-list-2-line me-1"></i>ข้อมูลคำขอ
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" href="#tabDocs" role="tab">
+                <i class="ri ri-folder-open-line me-1"></i>เอกสารประกอบ
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" href="#tabFee" role="tab">
+                <i class="ri ri-bank-card-line me-1"></i>ค่าธรรมเนียม
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" href="#tabHistory" role="tab">
+                <i class="ri ri-history-line me-1"></i>ประวัติการดำเนินการ
+            </a>
+        </li>
+    </ul>
+
+    <div class="tab-content card mb-4" style="border-top-left-radius:0; border-top-right-radius:0;">
+        <div class="card-body">
+
+            <!-- Tab ข้อมูลคำขอ -->
+            <div class="tab-pane fade show active" id="tabRequest" role="tabpanel">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <div class="text-muted small">เลขที่คำขอ</div>
+                        <div class="fw-semibold">REQ-2026-00045</div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-muted small">รูปแบบพิธีการ</div>
+                        <div><span class="badge bg-label-primary">นำเข้า</span></div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-muted small">วันที่ยื่นคำขอ</div>
+                        <div>22/04/2569</div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-muted small">สถานะ</div>
+                        <div><span class="badge bg-warning">แจ้งแก้ไข</span></div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="text-muted small">ชื่อผู้ประกอบการ</div>
+                        <div>บริษัท ซีฟู้ด เอ็กซ์ปอร์ต จำกัด</div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-muted small">เลขทะเบียนนิติบุคคล</div>
+                        <div>0105560012345</div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-muted small">เลขที่ใบอนุญาต</div>
+                        <div class="text-muted">— ยังไม่ออก</div>
+                    </div>
+                    <div class="col-12"><hr class="my-1" /></div>
+                    <div class="col-md-4">
+                        <div class="text-muted small">ชื่อสินค้า</div>
+                        <div class="fw-semibold">FROZEN SQUID</div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="text-muted small">HS Code</div>
+                        <div>0307.43.10</div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="text-muted small">สภาพสินค้า</div>
+                        <div>แช่แข็ง</div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="text-muted small">ปริมาณ</div>
+                        <div class="fw-semibold">15,000 กก.</div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="text-muted small">หีบห่อ</div>
+                        <div>—</div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-muted small">ประเทศต้นทาง</div>
+                        <div>ญี่ปุ่น</div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-muted small">ประเทศปลายทาง</div>
+                        <div>ไทย</div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-muted small">ช่องทาง</div>
+                        <div>เรือบรรทุกตู้คอนเทนเนอร์</div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-muted small">ท่าเทียบเรือ / ด่าน</div>
+                        <div>ท่าเรือแหลมฉบัง</div>
+                    </div>
+
+                    <!-- ข้อมูลความเสี่ยงประเทศคู่ค้า (req 1.1.20) -->
+                    <div class="col-12">
+                        <div class="border rounded p-3 bg-label-warning">
+                            <div class="small fw-semibold mb-1"><i class="ri ri-alert-line text-warning me-1"></i>ข้อมูลความเสี่ยงตามมาตรการประเทศคู่ค้า</div>
+                            <div class="small">ญี่ปุ่น: ตรวจสอบ Cadmium ≤0.1 ppm สำหรับปลาหมึก — <span class="badge bg-warning">มีความเสี่ยงบางส่วน</span></div>
+                        </div>
+                    </div>
+
+                    <!-- QR Code (req 1.1.27) -->
+                    <div class="col-12">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="border rounded p-2" style="width:80px; height:80px; background:#f5f5f5; display:flex; align-items:center; justify-content:center;">
+                                <i class="ri ri-qr-code-line fs-1 text-muted"></i>
+                            </div>
+                            <div class="small text-muted">QR Code สำหรับตรวจสอบความถูกต้องของใบอนุญาต<br/>(จะแสดงเมื่อออกใบอนุญาตแล้ว)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab เอกสารประกอบ -->
+            <div class="tab-pane fade" id="tabDocs" role="tabpanel">
+                <table class="table table-sm table-bordered mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>ประเภทเอกสาร</th>
+                            <th>เลขที่เอกสาร</th>
+                            <th>ประเทศผู้ออก</th>
+                            <th class="text-center">ไฟล์</th>
+                            <th class="text-center">สถานะ NSW</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td>EU Catch Certificate</td>
+                            <td>EU-CC-2026-00123</td>
+                            <td>ญี่ปุ่น</td>
+                            <td class="text-center"><a href="#"><i class="ri ri-file-pdf-line text-danger"></i></a></td>
+                            <td class="text-center"><span class="badge bg-label-success">เชื่อมโยงแล้ว</span></td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>Health Certificate</td>
+                            <td>HC-JP-2026-0456</td>
+                            <td>ญี่ปุ่น</td>
+                            <td class="text-center"><a href="#"><i class="ri ri-file-pdf-line text-danger"></i></a></td>
+                            <td class="text-center"><span class="badge bg-label-success">เชื่อมโยงแล้ว</span></td>
+                        </tr>
+                        <tr class="table-warning">
+                            <td>3</td>
+                            <td>Bill of Lading</td>
+                            <td class="text-danger">— ยังไม่แนบ</td>
+                            <td>—</td>
+                            <td class="text-center text-muted small">ยังไม่มีไฟล์</td>
+                            <td class="text-center"><span class="badge bg-label-danger">ต้องแนบ</span></td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td>ATIGA e-Form D</td>
+                            <td>—</td>
+                            <td>—</td>
+                            <td class="text-center text-muted small">—</td>
+                            <td class="text-center"><span class="badge bg-label-secondary">ไม่มี NSW</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Tab ค่าธรรมเนียม (req 1.1.14) -->
+            <div class="tab-pane fade" id="tabFee" role="tabpanel">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="border rounded p-3 text-center">
+                            <div class="text-muted small mb-1">ค่าธรรมเนียมที่ต้องชำระ</div>
+                            <div class="fw-bold fs-4 text-primary">300 บาท</div>
+                            <div class="text-muted small">อัตราปกติ นำเข้า ≤ 20,000 กก.</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="border rounded p-3 text-center">
+                            <div class="text-muted small mb-1">สถานะการชำระ</div>
+                            <span class="badge bg-label-secondary fs-6 px-3">รอพิจารณา</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="border rounded p-3 text-center">
+                            <div class="text-muted small mb-1">ช่องทางชำระ</div>
+                            <div class="small text-muted">e-Payment ธนาคาร<br/>(จะเปิดหลังอนุมัติ)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab ประวัติ (req 1.1.8) -->
+            <div class="tab-pane fade" id="tabHistory" role="tabpanel">
+                <ul class="timeline ms-1">
+                    <li class="timeline-item timeline-item-transparent">
+                        <span class="timeline-point timeline-point-warning"></span>
+                        <div class="timeline-event">
+                            <div class="timeline-header">
+                                <h6 class="mb-0">แจ้งแก้ไข</h6>
+                                <small class="text-muted">22/04/2569 14:20 น.</small>
+                            </div>
+                            <p class="mt-1 mb-0 text-muted small">เจ้าหน้าที่แจ้งแก้ไข — กรุณาแก้ไขหมายเลขตู้คอนเทนเนอร์และแนบ Bill of Lading</p>
+                        </div>
+                    </li>
+                    <li class="timeline-item timeline-item-transparent">
+                        <span class="timeline-point timeline-point-primary"></span>
+                        <div class="timeline-event">
+                            <div class="timeline-header">
+                                <h6 class="mb-0">รับคำขอแล้ว</h6>
+                                <small class="text-muted">22/04/2569 09:15 น.</small>
+                            </div>
+                            <p class="mt-1 mb-0 text-muted small">ระบบรับคำขอใบอนุญาต REQ-2026-00045 เรียบร้อยแล้ว</p>
+                        </div>
+                    </li>
+                    <li class="timeline-item timeline-item-transparent pb-0">
+                        <span class="timeline-point timeline-point-secondary"></span>
+                        <div class="timeline-event">
+                            <div class="timeline-header">
+                                <h6 class="mb-0">ยื่นคำขอ</h6>
+                                <small class="text-muted">22/04/2569 08:55 น.</small>
+                            </div>
+                            <p class="mt-1 mb-0 text-muted small">บริษัท ซีฟู้ด เอ็กซ์ปอร์ต จำกัด ยื่นคำขอใบอนุญาตนำเข้า FROZEN SQUID (ญี่ปุ่น)</p>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="d-flex gap-2 justify-content-end mb-4 flex-wrap">
+        <a asp-controller="MemberLicense" asp-action="Index" class="btn btn-outline-secondary">
+            <i class="ri ri-arrow-left-line me-1"></i>กลับรายการ
+        </a>
+        <button type="button" class="btn btn-outline-info" onclick="alert('พรีวิว PDF')">
+            <i class="ri ri-file-pdf-line me-1"></i>พรีวิว / พิมพ์ PDF
+        </button>
+        <button type="button" class="btn btn-outline-primary" onclick="alert('คัดลอกเป็นร่างใหม่')">
+            <i class="ri ri-file-copy-line me-1"></i>คัดลอก (Save As)
+        </button>
+        <a asp-controller="MemberLicense" asp-action="Edit" class="btn btn-warning">
+            <i class="ri ri-edit-line me-1"></i>แก้ไขและยื่นใหม่
+        </a>
+        <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalCancel">
+            <i class="ri ri-close-circle-line me-1"></i>ยกเลิกคำขอ
+        </button>
+    </div>
+
+</div>
+
+<!-- Modal ยกเลิก (req 1.1.7) -->
+<div class="modal fade" id="modalCancel" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-danger"><i class="ri ri-close-circle-line me-1"></i>ยกเลิกคำขอ</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>กรุณาระบุเหตุผลการยกเลิกคำขอ <strong>REQ-2026-00045</strong></p>
+                <div class="form-floating form-floating-outline">
+                    <textarea id="cancelReason" class="form-control" style="height:90px" placeholder="เหตุผล"></textarea>
+                    <label for="cancelReason">เหตุผลการยกเลิก <span class="text-danger">*</span></label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ปิด</button>
+                <button type="button" class="btn btn-danger">ยืนยันยกเลิก</button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,184 @@
+@{
+    ViewData["Title"] = "บันทึกใบอนุญาต (บันทึกภายหลัง)";
+}
+
+@section PageStyles {
+    <style>
+        .step-badge {
+            width: 28px; height: 28px; border-radius: 50%;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 0.78rem; font-weight: 700;
+        }
+        .required-mark { color: #dc3545; }
+    </style>
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <div class="mb-4">
+        <h4 class="fw-bold mb-1">บันทึกใบอนุญาต (บันทึกภายหลัง)</h4>
+        <small class="text-muted">กรอกข้อมูลใบอนุญาตนำเข้า นำผ่าน ส่งออก กรณีระบบขัดข้องหรือไม่สามารถยื่นออนไลน์ได้</small>
+    </div>
+
+    <form id="licenseRecordForm">
+
+        <!-- Section 1: ข้อมูลทั่วไป -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h6 class="mb-0"><span class="step-badge bg-primary text-white me-2">1</span>ข้อมูลทั่วไป</h6>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">รูปแบบการผ่านพิธีการ <span class="required-mark">*</span></label>
+                        <select class="form-select" id="processMode" required>
+                            <option value="">-- เลือก --</option>
+                            <option>นำเข้า</option>
+                            <option>นำผ่าน</option>
+                            <option>ส่งออก</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">ประเภทคำขออนุญาต <span class="required-mark">*</span></label>
+                        <select class="form-select" id="licenseType" required>
+                            <option value="">-- เลือกประเภท --</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">เลขที่ใบอนุญาต (กรณีทราบแล้ว)</label>
+                        <input type="text" class="form-control" id="licenseNo" placeholder="เลขที่ใบอนุญาต" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">วันที่ออกใบอนุญาต</label>
+                        <input type="date" class="form-control" id="issueDate" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">วันที่หมดอายุ</label>
+                        <input type="date" class="form-control" id="expireDate" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">ด่าน/หน่วยงานที่ออก <span class="required-mark">*</span></label>
+                        <select class="form-select" id="issuingAgency" required>
+                            <option value="">-- เลือกด่าน/หน่วยงาน --</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 2: ข้อมูลผู้ประกอบการ -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h6 class="mb-0"><span class="step-badge bg-primary text-white me-2">2</span>ข้อมูลผู้ประกอบการ</h6>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">ชื่อผู้ประกอบการ/ตัวแทน <span class="required-mark">*</span></label>
+                        <input type="text" class="form-control" id="operatorName" required />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">เลขทะเบียน <span class="required-mark">*</span></label>
+                        <input type="text" class="form-control" id="registrationNo" required />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">โทรศัพท์</label>
+                        <input type="tel" class="form-control" id="phone" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 3: ข้อมูลสินค้า -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0"><span class="step-badge bg-primary text-white me-2">3</span>รายการสินค้า</h6>
+                <button type="button" class="btn btn-sm btn-outline-primary" onclick="addGoodsRow()">
+                    <i class="ri-add-line me-1"></i>เพิ่มรายการ
+                </button>
+            </div>
+            <div class="card-datatable table-responsive pt-0">
+                <table class="table table-bordered" style="font-size:0.82rem;" id="goodsTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="text-center" style="width:40px;">#</th>
+                            <th>ชนิดสัตว์น้ำ</th>
+                            <th>พิกัดสินค้า (HS Code)</th>
+                            <th style="width:120px;" class="text-center">ปริมาณ</th>
+                            <th style="width:100px;" class="text-center">หน่วยนับ</th>
+                            <th style="width:120px;" class="text-center">น้ำหนัก (กก.)</th>
+                            <th style="width:60px;" class="text-center">ลบ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="goodsTableBody">
+                        <tr id="goodsNoData">
+                            <td class="text-center text-muted" colspan="7">ยังไม่มีรายการสินค้า</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Section 4: เอกสารประกอบ -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h6 class="mb-0"><span class="step-badge bg-primary text-white me-2">4</span>เอกสารประกอบ</h6>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label">แนบสำเนาใบอนุญาต (ถ้ามี)</label>
+                        <input type="file" class="form-control" id="licenseFileCopy" accept=".pdf,.jpg,.jpeg,.png" />
+                        <small class="text-muted">รองรับ PDF, JPG, PNG (สูงสุด 10 MB)</small>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">หมายเหตุ / สาเหตุที่บันทึกภายหลัง <span class="required-mark">*</span></label>
+                        <textarea class="form-control" id="remark" rows="3" placeholder="ระบุเหตุผลที่ไม่สามารถยื่นผ่านระบบได้..." required></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="d-flex gap-2 justify-content-end">
+            <a asp-controller="LicenseRecord" asp-action="Index" class="btn btn-outline-secondary">
+                <i class="ri-arrow-left-line me-1"></i>ย้อนกลับ
+            </a>
+            <button type="button" class="btn btn-outline-primary" onclick="saveDraft()">
+                <i class="ri-draft-line me-1"></i>บันทึกร่าง
+            </button>
+            <button type="submit" class="btn btn-primary">
+                <i class="ri-send-plane-line me-1"></i>บันทึกและยื่น
+            </button>
+        </div>
+
+    </form>
+</div>
+
+@section PageScripts {
+    <script>
+        let goodsRowCount = 0;
+
+        function addGoodsRow() {
+            const tbody = document.getElementById('goodsTableBody');
+            const noData = document.getElementById('goodsNoData');
+            if (noData) noData.remove();
+            goodsRowCount++;
+            const row = `<tr>
+                <td class="text-center">${goodsRowCount}</td>
+                <td><input type="text" class="form-control form-control-sm" placeholder="ชนิดสัตว์น้ำ" /></td>
+                <td><input type="text" class="form-control form-control-sm" placeholder="HS Code" /></td>
+                <td><input type="number" class="form-control form-control-sm text-end" placeholder="0" /></td>
+                <td><select class="form-select form-select-sm"><option>กก.</option><option>ตัน</option></select></td>
+                <td><input type="number" class="form-control form-control-sm text-end" placeholder="0.00" /></td>
+                <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('tr').remove()"><i class="ri-delete-bin-line"></i></button></td>
+            </tr>`;
+            tbody.insertAdjacentHTML('beforeend', row);
+        }
+
+        function saveDraft() {
+            // TODO: AJAX save draft
+            alert('บันทึกร่างเรียบร้อย');
+        }
+    </script>
+}

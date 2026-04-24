@@ -1,0 +1,284 @@
+@{
+    ViewData["Title"] = "กำหนดค่าการตรวจวิเคราะห์";
+
+    var parameters = new[]
+    {
+        new { No=1,  ParamCode="P001", ParamNameTH="โรคปลวกน้ำขาว (WSSV)",         ParamNameEN="White Spot Syndrome Virus",   Category="โรคสัตว์น้ำ",   Unit="Pass/Fail",  Standard="Not Detected",       StandardNum=(string?)null, Method="PCR",          Active=true  },
+        new { No=2,  ParamCode="P002", ParamNameTH="โรคตายด่วน (EMS/AHPND)",        ParamNameEN="Early Mortality Syndrome",    Category="โรคสัตว์น้ำ",   Unit="Pass/Fail",  Standard="Not Detected",       StandardNum=(string?)null, Method="PCR",          Active=true  },
+        new { No=3,  ParamCode="P003", ParamNameTH="คลอแรมเฟนิคอล",                 ParamNameEN="Chloramphenicol",             Category="สารตกค้าง",    Unit="µg/kg",     Standard="≤ 0.3",              StandardNum="0.3",         Method="LC-MS/MS",     Active=true  },
+        new { No=4,  ParamCode="P004", ParamNameTH="ไนโตรฟิวแรน (AMOZ)",            ParamNameEN="Nitrofuran (AMOZ)",           Category="สารตกค้าง",    Unit="µg/kg",     Standard="≤ 1.0",              StandardNum="1.0",         Method="LC-MS/MS",     Active=true  },
+        new { No=5,  ParamCode="P005", ParamNameTH="เตตราไซคลิน",                   ParamNameEN="Tetracycline",                Category="สารตกค้าง",    Unit="µg/kg",     Standard="≤ 100",              StandardNum="100",         Method="HPLC",         Active=true  },
+        new { No=6,  ParamCode="P006", ParamNameTH="ซัลโฟนาไมด์",                   ParamNameEN="Sulfonamide",                 Category="สารตกค้าง",    Unit="µg/kg",     Standard="≤ 100",              StandardNum="100",         Method="HPLC",         Active=true  },
+        new { No=7,  ParamCode="P007", ParamNameTH="สารหนู (Arsenic)",               ParamNameEN="Arsenic",                     Category="โลหะหนัก",     Unit="mg/kg",     Standard="≤ 2.0",              StandardNum="2.0",         Method="ICP-MS",       Active=true  },
+        new { No=8,  ParamCode="P008", ParamNameTH="ปรอท (Mercury)",                 ParamNameEN="Mercury",                     Category="โลหะหนัก",     Unit="mg/kg",     Standard="≤ 0.5",              StandardNum="0.5",         Method="CV-AAS",       Active=false },
+        new { No=9,  ParamCode="P009", ParamNameTH="แคดเมียม (Cadmium)",             ParamNameEN="Cadmium",                     Category="โลหะหนัก",     Unit="mg/kg",     Standard="≤ 0.05",             StandardNum="0.05",        Method="ICP-MS",       Active=true  },
+        new { No=10, ParamCode="P010", ParamNameTH="จำนวนแบคทีเรียรวม (TPC)",       ParamNameEN="Total Plate Count",           Category="จุลชีววิทยา", Unit="CFU/g",     Standard="≤ 100,000",          StandardNum="100000",      Method="ISO 4833",     Active=true  },
+    };
+
+    var categories = parameters.Select(p => p.Category).Distinct().ToArray();
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <h4 class="fw-bold py-3 mb-4">กำหนดค่าการตรวจวิเคราะห์</h4>
+    <p class="text-muted mb-4">กำหนดค่าพารามิเตอร์ มาตรฐาน และหน่วยนับในการตรวจวิเคราะห์ผ่านระบบฐานข้อมูลโรคสัตว์น้ำและสารตกค้าง</p>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card text-center h-100">
+                <div class="card-body py-3">
+                    <div class="text-muted small mb-1">พารามิเตอร์ทั้งหมด</div>
+                    <div class="fw-bold fs-4">@parameters.Length</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card text-center h-100 border-success">
+                <div class="card-body py-3">
+                    <div class="text-success small mb-1"><i class="ri ri-checkbox-circle-line me-1"></i>ใช้งาน</div>
+                    <div class="fw-bold fs-4 text-success">@parameters.Count(p => p.Active)</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card text-center h-100 border-secondary">
+                <div class="card-body py-3">
+                    <div class="text-secondary small mb-1"><i class="ri ri-forbid-line me-1"></i>ปิดใช้งาน</div>
+                    <div class="fw-bold fs-4 text-secondary">@parameters.Count(p => !p.Active)</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card text-center h-100 border-primary">
+                <div class="card-body py-3">
+                    <div class="text-primary small mb-1"><i class="ri ri-folder-2-line me-1"></i>กลุ่มพารามิเตอร์</div>
+                    <div class="fw-bold fs-4 text-primary">@categories.Length</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter + Action -->
+    <div class="card mb-4">
+        <div class="card-header d-flex align-items-center">
+            <h5 class="mb-0"><i class="ri ri-search-line me-2"></i>ค้นหา</h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">รหัสพารามิเตอร์ / ชื่อ</label>
+                    <input type="text" id="filterParam" class="form-control" placeholder="ระบุรหัสหรือชื่อ" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">กลุ่ม / ประเภท</label>
+                    <select id="filterCategory" class="form-select">
+                        <option value="">-- ทั้งหมด --</option>
+                        @foreach (var cat in categories)
+                        {
+                            <option value="@cat">@cat</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">สถานะ</label>
+                    <select id="filterActive" class="form-select">
+                        <option value="">-- ทั้งหมด --</option>
+                        <option value="true">ใช้งาน</option>
+                        <option value="false">ปิดใช้งาน</option>
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex align-items-end gap-2">
+                    <button type="button" id="btnSearch" class="btn btn-primary">
+                        <i class="ri ri-search-line me-1"></i>ค้นหา
+                    </button>
+                    <button type="button" id="btnReset" class="btn btn-outline-secondary">
+                        <i class="ri ri-refresh-line me-1"></i>ล้างค่า
+                    </button>
+                    <a asp-controller="AnalysisConfig" asp-action="Create" class="btn btn-success ms-auto">
+                        <i class="ri ri-add-circle-line me-1"></i>เพิ่มพารามิเตอร์
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabs by category -->
+    <div class="card">
+        <div class="card-header p-0">
+            <ul class="nav nav-tabs card-header-tabs px-3 pt-2" role="tablist" id="categoryTabs">
+                <li class="nav-item">
+                    <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabAll" role="tab">
+                        ทั้งหมด <span class="badge bg-primary ms-1">@parameters.Length</span>
+                    </button>
+                </li>
+                @foreach (var cat in categories)
+                {
+                    var tabId = "tab" + cat.Replace(" ", "").Replace("(", "").Replace(")", "");
+                    var count = parameters.Count(p => p.Category == cat);
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#@tabId" role="tab">
+                            @cat <span class="badge bg-label-secondary ms-1">@count</span>
+                        </button>
+                    </li>
+                }
+            </ul>
+        </div>
+        <div class="tab-content">
+            <!-- Tab: ทั้งหมด -->
+            <div class="tab-pane fade show active" id="tabAll" role="tabpanel">
+                @{ await Html.RenderPartialAsync("_AnalysisParamTable", parameters); }
+            </div>
+            @foreach (var cat in categories)
+            {
+                var tabId = "tab" + cat.Replace(" ", "").Replace("(", "").Replace(")", "");
+                <div class="tab-pane fade" id="@tabId" role="tabpanel">
+                    @{ await Html.RenderPartialAsync("_AnalysisParamTable", parameters.Where(p => p.Category == cat).ToArray()); }
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Inline table (no partial needed for mockup) -->
+    <div class="card mt-4">
+        <div class="card-header">
+            <h5 class="mb-0">รายการพารามิเตอร์การตรวจวิเคราะห์ทั้งหมด</h5>
+        </div>
+        <div class="card-datatable table-responsive">
+            <table class="table table-bordered ac-table">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width:40px" class="text-center">ลำดับ</th>
+                        <th style="width:80px">รหัส</th>
+                        <th>ชื่อพารามิเตอร์ (ไทย)</th>
+                        <th>ชื่อพารามิเตอร์ (อังกฤษ)</th>
+                        <th class="text-center">กลุ่ม</th>
+                        <!-- req (3): หน่วยนับ -->
+                        <th class="text-center">หน่วยนับ</th>
+                        <!-- req (2): ค่ามาตรฐาน -->
+                        <th class="text-center">ค่ามาตรฐาน</th>
+                        <th>วิธีทดสอบ</th>
+                        <th class="text-center">สถานะ</th>
+                        <th style="width:100px" class="text-center">จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody id="acTableBody">
+                    @foreach (var p in parameters)
+                    {
+                        <tr data-param="@p.ParamCode.ToLower() @p.ParamNameTH.ToLower()"
+                            data-category="@p.Category"
+                            data-active="@p.Active.ToString().ToLower()">
+                            <td class="text-center">@p.No</td>
+                            <td><span class="badge bg-label-secondary">@p.ParamCode</span></td>
+                            <td class="fw-semibold">@p.ParamNameTH</td>
+                            <td class="text-muted small">@p.ParamNameEN</td>
+                            <td class="text-center">
+                                @{
+                                    var catClass = p.Category switch {
+                                        "โรคสัตว์น้ำ"   => "bg-label-danger",
+                                        "สารตกค้าง"     => "bg-label-warning",
+                                        "โลหะหนัก"      => "bg-label-dark",
+                                        "จุลชีววิทยา"   => "bg-label-info",
+                                        _               => "bg-label-secondary"
+                                    };
+                                }
+                                <span class="badge @catClass">@p.Category</span>
+                            </td>
+                            <td class="text-center fw-semibold">@p.Unit</td>
+                            <td class="text-center">
+                                <span class="badge bg-label-primary">@p.Standard</span>
+                                @if (p.StandardNum != null)
+                                { <small class="text-muted d-block">@p.StandardNum @p.Unit</small> }
+                            </td>
+                            <td class="small">@p.Method</td>
+                            <td class="text-center">
+                                @if (p.Active)
+                                { <span class="badge bg-label-success">ใช้งาน</span> }
+                                else
+                                { <span class="badge bg-label-secondary">ปิดใช้งาน</span> }
+                            </td>
+                            <td class="text-center">
+                                <div class="d-flex gap-1 justify-content-center">
+                                    <a asp-controller="AnalysisConfig" asp-action="Edit"
+                                       class="btn btn-icon btn-sm btn-outline-primary"
+                                       data-bs-toggle="tooltip" title="แก้ไข">
+                                        <i class="ri ri-edit-line"></i>
+                                    </a>
+                                    <button type="button"
+                                            class="btn btn-icon btn-sm @(p.Active ? "btn-outline-secondary" : "btn-outline-success") btn-toggle-active"
+                                            data-code="@p.ParamCode"
+                                            data-active="@p.Active.ToString().ToLower()"
+                                            data-bs-toggle="tooltip"
+                                            title="@(p.Active ? "ปิดใช้งาน" : "เปิดใช้งาน")">
+                                        <i class="ri @(p.Active ? "ri-forbid-line" : "ri-checkbox-circle-line")"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <div id="acTableEmpty" class="text-center py-4 d-none text-muted">
+                <i class="ri ri-inbox-line fs-3 d-block mb-2"></i>ไม่พบข้อมูล
+            </div>
+        </div>
+    </div>
+
+</div>
+
+@section PageStyles {
+<style>
+    .ac-table { font-size: 0.82rem; }
+    .ac-table th, .ac-table td { padding: 0.45rem 0.6rem; vertical-align: middle; }
+    .ac-table .btn-icon { width: 1.7rem; height: 1.7rem; }
+</style>
+}
+
+@section PageScripts {
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.bootstrap && bootstrap.Tooltip) {
+        document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));
+    }
+
+    function applyFilter() {
+        var param    = (document.getElementById('filterParam').value    || '').toLowerCase().trim();
+        var category = (document.getElementById('filterCategory').value || '').trim();
+        var active   = (document.getElementById('filterActive').value   || '').trim();
+        var rows     = document.querySelectorAll('#acTableBody tr');
+        var visible  = 0;
+        rows.forEach(function (row) {
+            var match = true;
+            if (param    && !(row.dataset.param    || '').includes(param)) match = false;
+            if (category && row.dataset.category !== category)             match = false;
+            if (active   && row.dataset.active   !== active)               match = false;
+            row.classList.toggle('d-none', !match);
+            if (match) visible++;
+        });
+        document.getElementById('acTableEmpty').classList.toggle('d-none', visible !== 0);
+    }
+
+    document.getElementById('btnSearch').addEventListener('click', applyFilter);
+    ['filterParam','filterCategory','filterActive'].forEach(function (id) {
+        var el = document.getElementById(id);
+        el.addEventListener('change', applyFilter);
+        el.addEventListener('keydown', function (e) { if (e.key === 'Enter') applyFilter(); });
+    });
+    document.getElementById('btnReset').addEventListener('click', function () {
+        ['filterParam','filterCategory','filterActive'].forEach(id => document.getElementById(id).value = '');
+        applyFilter();
+    });
+
+    document.querySelectorAll('.btn-toggle-active').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var code   = this.dataset.code;
+            var active = this.dataset.active === 'true';
+            var action = active ? 'ปิดใช้งาน' : 'เปิดใช้งาน';
+            if (confirm('ยืนยัน' + action + 'พารามิเตอร์ ' + code + '?')) {
+                alert(action + ' เรียบร้อยแล้ว (TODO: submit to server)');
+            }
+        });
+    });
+});
+</script>
+}

@@ -1,0 +1,392 @@
+@{
+    ViewData["Title"] = "การอนุมัติปรับปรุงปริมาณและแหล่งที่มาของสัตว์น้ำในการส่งออก";
+
+    var items = new[]
+    {
+        new { No=1, ApprovalNo="QSA-2026-00031", LicenseNo="EXP-2026-00021", ExporterName="บริษัท มหาชัยฟูด จำกัด", ProductName="FROZEN SHRIMP", OriginalQty="5,000 กก.", AdjustedQty="4,800 กก.", Origin="ไทย", ReqDate="18/04/2569", Status="draft",    StatusText="ร่าง",           StatusClass="bg-label-secondary", Signed=false },
+        new { No=2, ApprovalNo="QSA-2026-00030", LicenseNo="EXP-2026-00020", ExporterName="ห้างหุ้นส่วน สยามซีฟู้ด",   ProductName="FROZEN SQUID",  OriginalQty="3,000 กก.", AdjustedQty="2,900 กก.", Origin="ไทย", ReqDate="17/04/2569", Status="pending",  StatusText="รอตรวจสอบ",      StatusClass="bg-label-warning",   Signed=false },
+        new { No=3, ApprovalNo="QSA-2026-00029", LicenseNo="EXP-2026-00019", ExporterName="บริษัท มหาชัยฟูด จำกัด",   ProductName="DRIED SQUID",   OriginalQty="1,500 กก.", AdjustedQty="1,500 กก.", Origin="ไทย", ReqDate="16/04/2569", Status="approved", StatusText="อนุมัติ",         StatusClass="bg-label-success",   Signed=true  },
+        new { No=4, ApprovalNo="QSA-2026-00028", LicenseNo="EXP-2026-00018", ExporterName="ห้างหุ้นส่วน สยามซีฟู้ด",   ProductName="FROZEN TUNA",   OriginalQty="8,000 กก.", AdjustedQty="7,500 กก.", Origin="ไทย", ReqDate="15/04/2569", Status="rejected", StatusText="ไม่อนุมัติ",      StatusClass="bg-label-danger",    Signed=false },
+        new { No=5, ApprovalNo="QSA-2026-00027", LicenseNo="EXP-2026-00017", ExporterName="บริษัท ทะเลไทย จำกัด",      ProductName="CANNED TUNA",   OriginalQty="12,000 กก.", AdjustedQty="11,800 กก.", Origin="ไทย", ReqDate="14/04/2569", Status="approved", StatusText="อนุมัติ", StatusClass="bg-label-success",   Signed=true  },
+    };
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <h4 class="fw-bold py-3 mb-4">การอนุมัติปรับปรุงปริมาณและแหล่งที่มาของสัตว์น้ำในการส่งออก</h4>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card text-center h-100">
+                <div class="card-body py-3">
+                    <div class="text-muted small mb-1">ทั้งหมด</div>
+                    <div class="fw-bold fs-4">@items.Length</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card text-center h-100 border-warning">
+                <div class="card-body py-3">
+                    <div class="text-warning small mb-1"><i class="ri ri-time-line me-1"></i>รอตรวจสอบ</div>
+                    <div class="fw-bold fs-4 text-warning">@items.Count(x => x.Status == "pending")</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card text-center h-100 border-success">
+                <div class="card-body py-3">
+                    <div class="text-success small mb-1"><i class="ri ri-checkbox-circle-line me-1"></i>อนุมัติ</div>
+                    <div class="fw-bold fs-4 text-success">@items.Count(x => x.Status == "approved")</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card text-center h-100 border-danger">
+                <div class="card-body py-3">
+                    <div class="text-danger small mb-1"><i class="ri ri-close-circle-line me-1"></i>ไม่อนุมัติ</div>
+                    <div class="fw-bold fs-4 text-danger">@items.Count(x => x.Status == "rejected")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Card -->
+    <div class="card mb-4">
+        <div class="card-header d-flex align-items-center">
+            <h5 class="mb-0"><i class="ri ri-search-line me-2"></i>ค้นหา</h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">เลขที่อนุมัติ / ใบอนุญาต</label>
+                    <input type="text" id="filterApprovalNo" class="form-control" placeholder="ระบุเลขที่อนุมัติหรือใบอนุญาต" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">ชื่อผู้ส่งออก</label>
+                    <input type="text" id="filterExporter" class="form-control" placeholder="ระบุชื่อผู้ส่งออก" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">สถานะ</label>
+                    <select id="filterStatus" class="form-select">
+                        <option value="">-- ทั้งหมด --</option>
+                        <option value="draft">ร่าง</option>
+                        <option value="pending">รอตรวจสอบ</option>
+                        <option value="approved">อนุมัติ</option>
+                        <option value="rejected">ไม่อนุมัติ</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row mt-3">
+                <div class="col-12 d-flex gap-2">
+                    <button type="button" id="btnSearch" class="btn btn-primary">
+                        <i class="ri ri-search-line me-1"></i>ค้นหา
+                    </button>
+                    <button type="button" id="btnReset" class="btn btn-outline-secondary">
+                        <i class="ri ri-refresh-line me-1"></i>ล้างค่า
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table Card -->
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">รายการอนุมัติปรับปรุงปริมาณ</h5>
+            <a asp-controller="QuantitySourceApproval" asp-action="Create" class="btn btn-primary btn-sm">
+                <i class="ri ri-add-line me-1"></i>สร้างรายการใหม่
+            </a>
+        </div>
+        <div class="card-datatable table-responsive">
+            <table class="table table-bordered qsa-table">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width:40px" class="text-center">ลำดับ</th>
+                        <th>เลขที่อนุมัติ</th>
+                        <th>เลขที่ใบอนุญาต</th>
+                        <th>ผู้ส่งออก</th>
+                        <th>ชื่อสินค้า</th>
+                        <th class="text-end">ปริมาณเดิม</th>
+                        <th class="text-end">ปริมาณที่ปรับ</th>
+                        <th class="text-center">แหล่งที่มา</th>
+                        <th>วันที่ยื่น</th>
+                        <th class="text-center">ลายมือชื่อ</th>
+                        <th class="text-center">สถานะ</th>
+                        <th style="width:130px" class="text-center">จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody id="qsaTableBody">
+                    @foreach (var item in items)
+                    {
+                    <tr data-status="@item.Status"
+                        data-approvalNo="@item.ApprovalNo.ToLower()"
+                        data-exporter="@item.ExporterName.ToLower()">
+                        <td class="text-center">@item.No</td>
+                        <td class="fw-semibold text-primary">@item.ApprovalNo</td>
+                        <td>@item.LicenseNo</td>
+                        <td>@item.ExporterName</td>
+                        <td>@item.ProductName</td>
+                        <td class="text-end">@item.OriginalQty</td>
+                        <td class="text-end">
+                            @if (item.OriginalQty != item.AdjustedQty)
+                            { <span class="text-warning fw-semibold">@item.AdjustedQty</span> }
+                            else
+                            { <span>@item.AdjustedQty</span> }
+                        </td>
+                        <td class="text-center"><span class="badge bg-label-info">@item.Origin</span></td>
+                        <td>@item.ReqDate</td>
+                        <td class="text-center">
+                            @if (item.Signed)
+                            { <span class="badge bg-label-success"><i class="ri ri-pen-nib-line me-1"></i>ลงแล้ว</span> }
+                            else
+                            { <span class="badge bg-label-secondary">ยังไม่ลง</span> }
+                        </td>
+                        <td class="text-center"><span class="badge @item.StatusClass">@item.StatusText</span></td>
+                        <td class="text-center">
+                            <div class="d-flex gap-1 justify-content-center">
+                                <a asp-controller="QuantitySourceApproval" asp-action="Detail"
+                                   class="btn btn-icon btn-sm btn-outline-primary"
+                                   data-bs-toggle="tooltip" title="ดูรายละเอียด">
+                                    <i class="ri ri-eye-line"></i>
+                                </a>
+                                @if (item.Status == "draft")
+                                {
+                                    <a asp-controller="QuantitySourceApproval" asp-action="Edit"
+                                       class="btn btn-icon btn-sm btn-outline-warning"
+                                       data-bs-toggle="tooltip" title="แก้ไข">
+                                        <i class="ri ri-pencil-line"></i>
+                                    </a>
+                                    <button type="button" class="btn btn-icon btn-sm btn-outline-danger btn-delete"
+                                            data-no="@item.ApprovalNo" data-bs-toggle="tooltip" title="ลบ">
+                                        <i class="ri ri-delete-bin-line"></i>
+                                    </button>
+                                }
+                                @if (item.Status == "pending")
+                                {
+                                    <button type="button" class="btn btn-icon btn-sm btn-outline-success btn-approve"
+                                            data-no="@item.ApprovalNo" data-bs-toggle="tooltip" title="อนุมัติ / ไม่อนุมัติ">
+                                        <i class="ri ri-checkbox-circle-line"></i>
+                                    </button>
+                                    @if (!item.Signed)
+                                    {
+                                        <button type="button" class="btn btn-icon btn-sm btn-outline-info btn-esign"
+                                                data-no="@item.ApprovalNo" data-bs-toggle="tooltip" title="ลงลายมือชื่ออิเล็กทรอนิกส์">
+                                            <i class="ri ri-pen-nib-line"></i>
+                                        </button>
+                                    }
+                                }
+                                @if (item.Status == "approved")
+                                {
+                                    <button type="button" class="btn btn-icon btn-sm btn-outline-secondary"
+                                            data-bs-toggle="tooltip" title="พิมพ์ PDF">
+                                        <i class="ri ri-printer-line"></i>
+                                    </button>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+            <div id="qsaTableEmpty" class="text-center py-4 d-none text-muted">
+                <i class="ri ri-inbox-line fs-3 d-block mb-2"></i>ไม่พบข้อมูล
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Modal: ยืนยันลบ -->
+<div class="modal fade" id="modalDelete" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-danger"><i class="ri ri-delete-bin-line me-2"></i>ยืนยันการลบ</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                คุณต้องการลบรายการ <strong id="deleteTargetNo"></strong> ใช่หรือไม่?<br />
+                <small class="text-muted">การดำเนินการนี้ไม่สามารถเรียกคืนได้</small>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-danger">ยืนยันลบ</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: อนุมัติ / ไม่อนุมัติ -->
+<div class="modal fade" id="modalApprove" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-success"><i class="ri ri-checkbox-circle-line me-2"></i>พิจารณาอนุมัติปรับปรุงปริมาณ</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">เลขที่อนุมัติ</label>
+                    <input type="text" id="approveTargetNo" class="form-control bg-light" readonly />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">ผลการพิจารณา <span class="text-danger">*</span></label>
+                    <div class="d-flex gap-4 mt-1">
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="approveResult" id="radioApprove" value="approved" checked />
+                            <label class="form-check-label text-success fw-semibold" for="radioApprove">
+                                <i class="ri ri-checkbox-circle-line me-1"></i>อนุมัติ
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="approveResult" id="radioReject" value="rejected" />
+                            <label class="form-check-label text-danger fw-semibold" for="radioReject">
+                                <i class="ri ri-close-circle-line me-1"></i>ไม่อนุมัติ
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-3" id="rejectReasonGroup" style="display:none">
+                    <label class="form-label fw-semibold">เหตุผลที่ไม่อนุมัติ <span class="text-danger">*</span></label>
+                    <textarea class="form-control" rows="3" placeholder="ระบุเหตุผล..."></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">หมายเหตุเพิ่มเติม</label>
+                    <textarea class="form-control" rows="2" placeholder="(ถ้ามี)"></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">ลงลายมือชื่อ (PIN) <span class="text-danger">*</span></label>
+                    <input type="password" class="form-control" placeholder="ระบุ PIN 6 หลัก" maxlength="6" />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-success">
+                    <i class="ri ri-send-plane-line me-1"></i>ยืนยันผลการพิจารณา
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: ลงลายมือชื่ออิเล็กทรอนิกส์ -->
+<div class="modal fade" id="modalESign" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-info"><i class="ri ri-pen-nib-line me-2"></i>ลงลายมือชื่ออิเล็กทรอนิกส์</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">เลขที่อนุมัติ</label>
+                    <input type="text" id="esignTargetNo" class="form-control bg-light" readonly />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">ผู้ลงลายมือชื่อ</label>
+                    <input type="text" class="form-control bg-light" value="นายชำนาญ หาญชำเรือง" readonly />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">รหัสยืนยัน (PIN) <span class="text-danger">*</span></label>
+                    <input type="password" id="eSignPin" class="form-control" placeholder="ระบุ PIN 6 หลัก" maxlength="6" />
+                </div>
+                <div class="alert alert-info py-2 small mb-0">
+                    <i class="ri ri-information-line me-1"></i>
+                    การลงลายมือชื่ออิเล็กทรอนิกส์มีผลทางกฎหมายเทียบเท่าลายมือชื่อจริง
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-info text-white">
+                    <i class="ri ri-pen-nib-line me-1"></i>ยืนยันลงลายมือชื่อ
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section VendorStyles {
+<link rel="stylesheet" href="~/vendor/libs/flatpickr/flatpickr.css" />
+}
+
+@section PageStyles {
+<style>
+    .qsa-table { font-size: 0.82rem; }
+    .qsa-table th, .qsa-table td { padding: 0.45rem 0.5rem; vertical-align: middle; }
+    .qsa-table .btn-icon { width: 1.7rem; height: 1.7rem; }
+</style>
+}
+
+@section VendorScripts {
+<script src="~/vendor/libs/flatpickr/flatpickr.js"></script>
+}
+
+@section PageScripts {
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.bootstrap && bootstrap.Tooltip) {
+        document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (el) {
+            new bootstrap.Tooltip(el);
+        });
+    }
+
+    document.querySelectorAll('.btn-delete').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            document.getElementById('deleteTargetNo').textContent = this.dataset.no;
+            new bootstrap.Modal(document.getElementById('modalDelete')).show();
+        });
+    });
+
+    document.querySelectorAll('.btn-approve').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            document.getElementById('approveTargetNo').value = this.dataset.no;
+            new bootstrap.Modal(document.getElementById('modalApprove')).show();
+        });
+    });
+
+    document.querySelectorAll('.btn-esign').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            document.getElementById('esignTargetNo').value = this.dataset.no;
+            new bootstrap.Modal(document.getElementById('modalESign')).show();
+        });
+    });
+
+    document.querySelectorAll('input[name="approveResult"]').forEach(function (radio) {
+        radio.addEventListener('change', function () {
+            document.getElementById('rejectReasonGroup').style.display =
+                this.value === 'rejected' ? '' : 'none';
+        });
+    });
+
+    function applyFilter() {
+        var approvalNo = (document.getElementById('filterApprovalNo').value || '').toLowerCase().trim();
+        var exporter   = (document.getElementById('filterExporter').value || '').toLowerCase().trim();
+        var status     = (document.getElementById('filterStatus').value || '').trim();
+        var rows       = document.querySelectorAll('#qsaTableBody tr');
+        var visible    = 0;
+        rows.forEach(function (row) {
+            var match = true;
+            if (approvalNo && !(row.dataset.approvalno || '').includes(approvalNo)) match = false;
+            if (exporter   && !(row.dataset.exporter   || '').includes(exporter))   match = false;
+            if (status     && row.dataset.status !== status) match = false;
+            row.classList.toggle('d-none', !match);
+            if (match) visible++;
+        });
+        document.getElementById('qsaTableEmpty').classList.toggle('d-none', visible !== 0);
+    }
+
+    document.getElementById('btnSearch').addEventListener('click', applyFilter);
+    ['filterApprovalNo','filterExporter','filterStatus'].forEach(function (id) {
+        document.getElementById(id).addEventListener('change', applyFilter);
+        document.getElementById(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') applyFilter(); });
+    });
+    document.getElementById('btnReset').addEventListener('click', function () {
+        ['filterApprovalNo','filterExporter','filterStatus'].forEach(function (id) {
+            document.getElementById(id).value = '';
+        });
+        applyFilter();
+    });
+});
+</script>
+}

@@ -1,0 +1,376 @@
+@{
+    ViewData["Title"] = "การประเมินความเสี่ยงตามมาตรการของประเทศคู่ค้า";
+
+    var items = new[]
+    {
+        new { No = 1, AssessmentNo = "RA-2026-00001", Country = "สหภาพยุโรป (EU)", Measure = "EU Regulation 2023/194", Product = "TUNA FREEZE DRIED", RiskLevel = "low",  RiskText = "ต่ำ",      RiskClass = "bg-label-success", AssessedAt = "18/04/2569", Status = "passed",    StatusText = "ผ่านการประเมิน",      StatusClass = "bg-label-success",  Signed = true  },
+        new { No = 2, AssessmentNo = "RA-2026-00002", Country = "ญี่ปุ่น",           Measure = "JAS Standard 2022",    Product = "FROZEN SHRIMP",    RiskLevel = "medium", RiskText = "ปานกลาง", RiskClass = "bg-label-warning", AssessedAt = "20/04/2569", Status = "pending",   StatusText = "รอผลการประเมิน",     StatusClass = "bg-label-warning",  Signed = false },
+        new { No = 3, AssessmentNo = "RA-2026-00003", Country = "สหรัฐอเมริกา",      Measure = "FDA FSMA Rule 2021",   Product = "FROZEN SQUID",     RiskLevel = "high",   RiskText = "สูง",      RiskClass = "bg-label-danger",  AssessedAt = "21/04/2569", Status = "locked",    StatusText = "ล็อค (ความเสี่ยงสูง)", StatusClass = "bg-label-danger",   Signed = false },
+        new { No = 4, AssessmentNo = "RA-2026-00004", Country = "ออสเตรเลีย",        Measure = "FSANZ Standard 2022",  Product = "DRIED FISH",       RiskLevel = "low",    RiskText = "ต่ำ",      RiskClass = "bg-label-success", AssessedAt = "22/04/2569", Status = "draft",     StatusText = "ร่าง",               StatusClass = "bg-label-secondary",Signed = false },
+        new { No = 5, AssessmentNo = "RA-2026-00005", Country = "จีน",               Measure = "GB 2733-2015",         Product = "CANNED TUNA",      RiskLevel = "medium", RiskText = "ปานกลาง", RiskClass = "bg-label-warning", AssessedAt = "22/04/2569", Status = "unlock_req",StatusText = "ยื่นคำขอปลดล็อคแล้ว",StatusClass = "bg-label-info",     Signed = true  },
+        new { No = 6, AssessmentNo = "RA-2026-00006", Country = "เกาหลีใต้",         Measure = "HACCP KR 2020",        Product = "FROZEN OCTOPUS",   RiskLevel = "low",    RiskText = "ต่ำ",      RiskClass = "bg-label-success", AssessedAt = "23/04/2569", Status = "cancelled", StatusText = "ยกเลิก",             StatusClass = "bg-label-secondary",Signed = false },
+    };
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <h4 class="fw-bold py-3 mb-4">การประเมินความเสี่ยงตามมาตรการของประเทศคู่ค้า</h4>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card text-center h-100">
+                <div class="card-body py-3">
+                    <div class="text-muted small mb-1">ทั้งหมด</div>
+                    <div class="fw-bold fs-4">@items.Length</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card text-center h-100 border-danger">
+                <div class="card-body py-3">
+                    <div class="text-danger small mb-1"><i class="ri ri-lock-line me-1"></i>ล็อค</div>
+                    <div class="fw-bold fs-4 text-danger">@items.Count(x => x.Status == "locked")</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card text-center h-100 border-warning">
+                <div class="card-body py-3">
+                    <div class="text-warning small mb-1"><i class="ri ri-time-line me-1"></i>รอผล</div>
+                    <div class="fw-bold fs-4 text-warning">@items.Count(x => x.Status == "pending")</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card text-center h-100 border-success">
+                <div class="card-body py-3">
+                    <div class="text-success small mb-1"><i class="ri ri-checkbox-circle-line me-1"></i>ผ่านการประเมิน</div>
+                    <div class="fw-bold fs-4 text-success">@items.Count(x => x.Status == "passed")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Card -->
+    <div class="card mb-4">
+        <div class="card-header d-flex align-items-center">
+            <h5 class="mb-0"><i class="ri ri-search-line me-2"></i>ค้นหา</h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">เลขที่การประเมิน</label>
+                    <input type="text" id="filterNo" class="form-control" placeholder="ระบุเลขที่การประเมิน" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">ประเทศคู่ค้า</label>
+                    <input type="text" id="filterCountry" class="form-control" placeholder="ระบุประเทศคู่ค้า" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">ระดับความเสี่ยง</label>
+                    <select id="filterRiskLevel" class="form-select">
+                        <option value="">-- ทั้งหมด --</option>
+                        <option value="low">ต่ำ</option>
+                        <option value="medium">ปานกลาง</option>
+                        <option value="high">สูง</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">สถานะ</label>
+                    <select id="filterStatus" class="form-select">
+                        <option value="">-- ทั้งหมด --</option>
+                        <option value="draft">ร่าง</option>
+                        <option value="pending">รอผลการประเมิน</option>
+                        <option value="passed">ผ่านการประเมิน</option>
+                        <option value="locked">ล็อค (ความเสี่ยงสูง)</option>
+                        <option value="unlock_req">ยื่นคำขอปลดล็อคแล้ว</option>
+                        <option value="cancelled">ยกเลิก</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row mt-3">
+                <div class="col-12 d-flex gap-2">
+                    <button type="button" id="btnSearch" class="btn btn-primary">
+                        <i class="ri ri-search-line me-1"></i>ค้นหา
+                    </button>
+                    <button type="button" id="btnReset" class="btn btn-outline-secondary">
+                        <i class="ri ri-refresh-line me-1"></i>ล้างค่า
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table Card -->
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">รายการประเมินความเสี่ยงตามมาตรการของประเทศคู่ค้า</h5>
+            <a asp-controller="RiskAssessment" asp-action="Create" class="btn btn-primary btn-sm">
+                <i class="ri ri-add-line me-1"></i>สร้างการประเมิน
+            </a>
+        </div>
+        <div class="card-datatable table-responsive">
+            <table class="table table-bordered risk-table">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width:40px" class="text-center">ลำดับ</th>
+                        <th>เลขที่การประเมิน</th>
+                        <th>ประเทศคู่ค้า</th>
+                        <th>มาตรการที่เกี่ยวข้อง</th>
+                        <th>ชนิดสินค้า</th>
+                        <th class="text-center">ระดับความเสี่ยง</th>
+                        <th class="text-center">ลายมือชื่อ</th>
+                        <th>วันที่ประเมิน</th>
+                        <th class="text-center">สถานะ</th>
+                        <th style="width:130px" class="text-center">จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody id="riskTableBody">
+                    @foreach (var item in items)
+                    {
+                    <tr data-status="@item.Status" data-risk="@item.RiskLevel" data-country="@item.Country.ToLower()" data-no="@item.AssessmentNo.ToLower()">
+                        <td class="text-center">@item.No</td>
+                        <td class="fw-semibold text-primary">@item.AssessmentNo</td>
+                        <td>@item.Country</td>
+                        <td>@item.Measure</td>
+                        <td>@item.Product</td>
+                        <td class="text-center"><span class="badge @item.RiskClass">@item.RiskText</span></td>
+                        <td class="text-center">
+                            @if (item.Signed)
+                            {
+                                <span class="badge bg-label-success"><i class="ri ri-pen-nib-line me-1"></i>ลงแล้ว</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-label-secondary">ยังไม่ลง</span>
+                            }
+                        </td>
+                        <td>@item.AssessedAt</td>
+                        <td class="text-center"><span class="badge @item.StatusClass">@item.StatusText</span></td>
+                        <td class="text-center">
+                            <div class="d-flex gap-1 justify-content-center">
+                                <!-- ดูรายละเอียด (ทุกสถานะ) -->
+                                <a asp-controller="RiskAssessment" asp-action="Detail" class="btn btn-icon btn-sm btn-outline-primary"
+                                   data-bs-toggle="tooltip" title="ดูรายละเอียด">
+                                    <i class="ri ri-eye-line"></i>
+                                </a>
+                                @if (item.Status == "draft")
+                                {
+                                    <!-- แก้ไข -->
+                                    <a asp-controller="RiskAssessment" asp-action="Edit" class="btn btn-icon btn-sm btn-outline-warning"
+                                       data-bs-toggle="tooltip" title="แก้ไข">
+                                        <i class="ri ri-pencil-line"></i>
+                                    </a>
+                                    <!-- ลบ -->
+                                    <button type="button" class="btn btn-icon btn-sm btn-outline-danger btn-delete"
+                                            data-no="@item.AssessmentNo" data-bs-toggle="tooltip" title="ลบ">
+                                        <i class="ri ri-delete-bin-line"></i>
+                                    </button>
+                                }
+                                @if (item.Status == "pending")
+                                {
+                                    <!-- ยกเลิก -->
+                                    <button type="button" class="btn btn-icon btn-sm btn-outline-secondary btn-cancel"
+                                            data-no="@item.AssessmentNo" data-bs-toggle="tooltip" title="ยกเลิก">
+                                        <i class="ri ri-close-circle-line"></i>
+                                    </button>
+                                }
+                                @if (item.Status == "locked")
+                                {
+                                    <!-- ลงลายมือชื่ออิเล็กทรอนิกส์ -->
+                                    <button type="button" class="btn btn-icon btn-sm btn-outline-info btn-esign"
+                                            data-no="@item.AssessmentNo" data-bs-toggle="tooltip" title="ลงลายมือชื่ออิเล็กทรอนิกส์"
+                                            data-bs-toggle="modal" data-bs-target="#modalESign">
+                                        <i class="ri ri-pen-nib-line"></i>
+                                    </button>
+                                    <!-- ยื่นคำขอปลดล็อค -->
+                                    <a asp-controller="RiskAssessment" asp-action="UnlockRequest" class="btn btn-icon btn-sm btn-outline-danger"
+                                       data-bs-toggle="tooltip" title="ยื่นคำขอปลดล็อค">
+                                        <i class="ri ri-lock-unlock-line"></i>
+                                    </a>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+            <div id="riskTableEmpty" class="text-center py-4 d-none text-muted">
+                <i class="ri ri-inbox-line fs-3 d-block mb-2"></i>
+                ไม่พบข้อมูล
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Modal: ยืนยันลบ -->
+<div class="modal fade" id="modalDelete" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-danger"><i class="ri ri-delete-bin-line me-2"></i>ยืนยันการลบ</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                คุณต้องการลบรายการ <strong id="deleteTargetNo"></strong> ใช่หรือไม่?<br />
+                <small class="text-muted">การดำเนินการนี้ไม่สามารถเรียกคืนได้</small>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-danger" id="btnConfirmDelete">ยืนยันลบ</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: ยืนยันยกเลิก -->
+<div class="modal fade" id="modalCancel" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-warning"><i class="ri ri-close-circle-line me-2"></i>ยืนยันการยกเลิก</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>คุณต้องการยกเลิกรายการ <strong id="cancelTargetNo"></strong> ใช่หรือไม่?</p>
+                <div class="mb-3">
+                    <label class="form-label">เหตุผลการยกเลิก <span class="text-danger">*</span></label>
+                    <textarea id="cancelReason" class="form-control" rows="3" placeholder="ระบุเหตุผล..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ปิด</button>
+                <button type="button" class="btn btn-warning" id="btnConfirmCancel">ยืนยันยกเลิก</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: ลงลายมือชื่ออิเล็กทรอนิกส์ -->
+<div class="modal fade" id="modalESign" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-info"><i class="ri ri-pen-nib-line me-2"></i>ลงลายมือชื่ออิเล็กทรอนิกส์</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">ผู้ลงลายมือชื่อ</label>
+                    <input type="text" class="form-control bg-light" value="นาย ชำนาญ หาญชำเรือง" readonly />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">ตำแหน่ง</label>
+                    <input type="text" class="form-control bg-light" value="นักวิชาการประมงชำนาญการ" readonly />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">วันที่ลงลายมือชื่อ</label>
+                    <input type="text" class="form-control bg-light" value="23/04/2569" readonly />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">รหัสยืนยัน (PIN) <span class="text-danger">*</span></label>
+                    <input type="password" id="eSignPin" class="form-control" placeholder="ระบุ PIN 6 หลัก" maxlength="6" />
+                </div>
+                <div class="alert alert-info py-2 small mb-0">
+                    <i class="ri ri-information-line me-1"></i>
+                    การลงลายมือชื่ออิเล็กทรอนิกส์มีผลทางกฎหมายเทียบเท่าลายมือชื่อจริง
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-info text-white" id="btnConfirmESign">
+                    <i class="ri ri-pen-nib-line me-1"></i>ยืนยันลงลายมือชื่อ
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section VendorStyles {
+<link rel="stylesheet" href="~/vendor/libs/flatpickr/flatpickr.css" />
+}
+
+@section PageStyles {
+<style>
+    .risk-table { font-size: 0.82rem; }
+    .risk-table th, .risk-table td { padding: 0.45rem 0.5rem; vertical-align: middle; }
+    .risk-table .btn-icon { width: 1.7rem; height: 1.7rem; }
+</style>
+}
+
+@section VendorScripts {
+<script src="~/vendor/libs/flatpickr/flatpickr.js"></script>
+}
+
+@section PageScripts {
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // Tooltips
+    if (window.bootstrap && bootstrap.Tooltip) {
+        document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (el) {
+            new bootstrap.Tooltip(el);
+        });
+    }
+
+    // Delete modal
+    document.querySelectorAll('.btn-delete').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            document.getElementById('deleteTargetNo').textContent = this.dataset.no;
+            new bootstrap.Modal(document.getElementById('modalDelete')).show();
+        });
+    });
+
+    // Cancel modal
+    document.querySelectorAll('.btn-cancel').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            document.getElementById('cancelTargetNo').textContent = this.dataset.no;
+            new bootstrap.Modal(document.getElementById('modalCancel')).show();
+        });
+    });
+
+    // E-Sign modal
+    document.querySelectorAll('.btn-esign').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            new bootstrap.Modal(document.getElementById('modalESign')).show();
+        });
+    });
+
+    // Filter
+    function applyFilter() {
+        var no      = (document.getElementById('filterNo').value || '').toLowerCase().trim();
+        var country = (document.getElementById('filterCountry').value || '').toLowerCase().trim();
+        var risk    = (document.getElementById('filterRiskLevel').value || '').trim();
+        var status  = (document.getElementById('filterStatus').value || '').trim();
+        var rows    = document.querySelectorAll('#riskTableBody tr');
+        var visible = 0;
+
+        rows.forEach(function (row) {
+            var match = true;
+            if (no      && !(row.dataset.no      || '').includes(no))      match = false;
+            if (country && !(row.dataset.country || '').includes(country)) match = false;
+            if (risk    && row.dataset.risk    !== risk)    match = false;
+            if (status  && row.dataset.status  !== status)  match = false;
+            row.classList.toggle('d-none', !match);
+            if (match) visible++;
+        });
+        document.getElementById('riskTableEmpty').classList.toggle('d-none', visible !== 0);
+    }
+
+    document.getElementById('btnSearch').addEventListener('click', applyFilter);
+    ['filterNo','filterCountry','filterRiskLevel','filterStatus'].forEach(function (id) {
+        document.getElementById(id).addEventListener('change', applyFilter);
+        document.getElementById(id).addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') applyFilter();
+        });
+    });
+    document.getElementById('btnReset').addEventListener('click', function () {
+        ['filterNo','filterCountry','filterRiskLevel','filterStatus'].forEach(function (id) {
+            document.getElementById(id).value = '';
+        });
+        applyFilter();
+    });
+});
+</script>
+}

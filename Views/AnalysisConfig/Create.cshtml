@@ -1,0 +1,267 @@
+@{
+    ViewData["Title"] = "เพิ่ม / แก้ไขพารามิเตอร์การตรวจวิเคราะห์";
+    bool isEdit = ViewData["IsEdit"] != null && (bool)ViewData["IsEdit"]!;
+    string pageTitle = isEdit ? "แก้ไขพารามิเตอร์การตรวจวิเคราะห์" : "เพิ่มพารามิเตอร์การตรวจวิเคราะห์";
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <h4 class="mb-1">@pageTitle</h4>
+    <p class="mb-1 text-muted">ระบบฐานข้อมูลโรคสัตว์น้ำและสารตกค้าง — กำหนดค่าพารามิเตอร์ มาตรฐาน และหน่วยนับ</p>
+
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider: '>'; font-size:0.75rem;">
+            <li class="breadcrumb-item">
+                <a asp-controller="AnalysisConfig" asp-action="Index" class="text-primary fw-semibold">
+                    กำหนดค่าการตรวจวิเคราะห์
+                </a>
+            </li>
+            <li class="breadcrumb-item active text-secondary">@pageTitle</li>
+        </ol>
+    </nav>
+
+    <form method="post" action="#" id="formParam" novalidate>
+
+        <!-- ===== ข้อมูลพารามิเตอร์ (req 4.9(1)) ===== -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="ri ri-flask-line me-2"></i>ข้อมูลพารามิเตอร์การตรวจวิเคราะห์ (4.9 ข้อ 1)</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">รหัสพารามิเตอร์ <span class="text-danger">*</span></label>
+                        <input type="text" id="paramCode" class="form-control" placeholder="เช่น P011" required
+                               value="@(isEdit ? "P003" : "")" />
+                        <div class="invalid-feedback">กรุณาระบุรหัสพารามิเตอร์</div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">กลุ่ม / ประเภท <span class="text-danger">*</span></label>
+                        <select id="category" class="form-select" required>
+                            <option value="">-- เลือกกลุ่ม --</option>
+                            <option value="โรคสัตว์น้ำ" selected="@isEdit">โรคสัตว์น้ำ</option>
+                            <option value="สารตกค้าง">สารตกค้าง</option>
+                            <option value="โลหะหนัก">โลหะหนัก</option>
+                            <option value="จุลชีววิทยา">จุลชีววิทยา</option>
+                            <option value="อื่นๆ">อื่นๆ</option>
+                        </select>
+                        <div class="invalid-feedback">กรุณาเลือกกลุ่ม</div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">สถานะ</label>
+                        <select id="activeStatus" class="form-select">
+                            <option value="true" selected>ใช้งาน</option>
+                            <option value="false">ปิดใช้งาน</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">ชื่อพารามิเตอร์ (ภาษาไทย) <span class="text-danger">*</span></label>
+                        <input type="text" id="paramNameTH" class="form-control" placeholder="ระบุชื่อพารามิเตอร์ภาษาไทย" required
+                               value="@(isEdit ? "คลอแรมเฟนิคอล" : "")" />
+                        <div class="invalid-feedback">กรุณาระบุชื่อพารามิเตอร์</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">ชื่อพารามิเตอร์ (ภาษาอังกฤษ)</label>
+                        <input type="text" id="paramNameEN" class="form-control" placeholder="e.g. Chloramphenicol"
+                               value="@(isEdit ? "Chloramphenicol" : "")" />
+                    </div>
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold">คำอธิบาย / หมายเหตุ</label>
+                        <textarea id="description" class="form-control" rows="2" placeholder="(ถ้ามี)">@(isEdit ? "ยาปฏิชีวนะที่ถูกห้ามใช้ในสัตว์น้ำ ตามมาตรฐาน EU/US" : "")</textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== หน่วยนับ (req 4.9(3)) ===== -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="ri ri-ruler-line me-2"></i>หน่วยนับ (4.9 ข้อ 3)</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">หน่วยนับหลัก <span class="text-danger">*</span></label>
+                        <select id="unitMain" class="form-select" required>
+                            <option value="">-- เลือกหน่วย --</option>
+                            <option value="Pass/Fail">Pass/Fail</option>
+                            <option value="µg/kg" selected="@isEdit">µg/kg (ppb)</option>
+                            <option value="mg/kg"     >mg/kg (ppm)</option>
+                            <option value="CFU/g"     >CFU/g</option>
+                            <option value="%"         >%</option>
+                            <option value="IU/mL"     >IU/mL</option>
+                            <option value="other"     >อื่นๆ (ระบุ)</option>
+                        </select>
+                        <div class="invalid-feedback">กรุณาเลือกหน่วยนับ</div>
+                    </div>
+                    <div class="col-md-3" id="unitOtherGroup" style="display:none">
+                        <label class="form-label fw-semibold">ระบุหน่วยนับ</label>
+                        <input type="text" id="unitOther" class="form-control" placeholder="ระบุหน่วยนับอื่น" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">วิธีการทดสอบ (Method)</label>
+                        <input type="text" id="method" class="form-control" placeholder="เช่น LC-MS/MS, PCR, ICP-MS"
+                               value="@(isEdit ? "LC-MS/MS" : "")" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">ห้องปฏิบัติการอ้างอิง</label>
+                        <input type="text" id="labRef" class="form-control" placeholder="เช่น กรมวิทยาศาสตร์การแพทย์"
+                               value="@(isEdit ? "กรมวิทยาศาสตร์การแพทย์" : "")" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== ค่ามาตรฐาน (req 4.9(2)) ===== -->
+        <div class="card mb-4">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <h5 class="mb-0"><i class="ri ri-bar-chart-2-line me-2"></i>ค่ามาตรฐานตามค่าพารามิเตอร์ (4.9 ข้อ 2)</h5>
+                <button type="button" class="btn btn-sm btn-outline-primary" id="btnAddStandard">
+                    <i class="ri ri-add-circle-line me-1"></i>เพิ่มค่ามาตรฐาน
+                </button>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-sm mb-0" id="standardTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ประเทศ / ตลาด</th>
+                                <th>ค่ามาตรฐาน (ตัวเลข)</th>
+                                <th class="text-center">ตัวดำเนินการ</th>
+                                <th>แหล่งอ้างอิงกฎหมาย</th>
+                                <th>วันที่มีผลบังคับ</th>
+                                <th class="text-center" style="width:60px">ลบ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="standardBody">
+                            @if (isEdit)
+                            {
+                                <tr>
+                                    <td><input type="text" class="form-control form-control-sm" value="สหภาพยุโรป (EU)" /></td>
+                                    <td><input type="number" class="form-control form-control-sm" value="0.3" step="any" /></td>
+                                    <td class="text-center">
+                                        <select class="form-select form-select-sm">
+                                            <option>≤</option><option>≥</option><option>=</option><option>ND</option>
+                                        </select>
+                                    </td>
+                                    <td><input type="text" class="form-control form-control-sm" value="EU Reg. 37/2010" /></td>
+                                    <td><input type="text" class="form-control form-control-sm flatpickr-date" value="01/01/2567" /></td>
+                                    <td class="text-center">
+                                        <button type="button" class="btn btn-icon btn-sm btn-outline-danger btn-del-standard"><i class="ri ri-delete-bin-line"></i></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><input type="text" class="form-control form-control-sm" value="สหรัฐอเมริกา (US)" /></td>
+                                    <td><input type="number" class="form-control form-control-sm" value="0.3" step="any" /></td>
+                                    <td class="text-center">
+                                        <select class="form-select form-select-sm">
+                                            <option>≤</option><option>≥</option><option>=</option><option>ND</option>
+                                        </select>
+                                    </td>
+                                    <td><input type="text" class="form-control form-control-sm" value="FDA CFR 21 §530" /></td>
+                                    <td><input type="text" class="form-control form-control-sm flatpickr-date" value="01/01/2567" /></td>
+                                    <td class="text-center">
+                                        <button type="button" class="btn btn-icon btn-sm btn-outline-danger btn-del-standard"><i class="ri ri-delete-bin-line"></i></button>
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                <tr id="emptyStandard">
+                                    <td colspan="6" class="text-center text-muted py-3">
+                                        <i class="ri ri-add-circle-line me-1"></i>กดปุ่ม "เพิ่มค่ามาตรฐาน" เพื่อเพิ่มรายการ
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== ปุ่มดำเนินการ ===== -->
+        <div class="d-flex gap-2 justify-content-end mb-4">
+            <a asp-controller="AnalysisConfig" asp-action="Index" class="btn btn-outline-secondary">
+                <i class="ri ri-arrow-left-line me-1"></i>ยกเลิก
+            </a>
+            <button type="submit" class="btn btn-primary">
+                <i class="ri ri-save-3-line me-1"></i>บันทึก
+            </button>
+        </div>
+
+    </form>
+</div>
+
+<!-- Row template for JS -->
+<template id="standardRowTemplate">
+    <tr>
+        <td><input type="text" class="form-control form-control-sm" placeholder="เช่น ญี่ปุ่น" /></td>
+        <td><input type="number" class="form-control form-control-sm" placeholder="0.00" step="any" /></td>
+        <td class="text-center">
+            <select class="form-select form-select-sm">
+                <option>≤</option><option>≥</option><option>=</option><option>ND</option>
+            </select>
+        </td>
+        <td><input type="text" class="form-control form-control-sm" placeholder="กฎหมาย / ระเบียบ" /></td>
+        <td><input type="text" class="form-control form-control-sm flatpickr-date" placeholder="วว/ดด/ปปปป" /></td>
+        <td class="text-center">
+            <button type="button" class="btn btn-icon btn-sm btn-outline-danger btn-del-standard"><i class="ri ri-delete-bin-line"></i></button>
+        </td>
+    </tr>
+</template>
+
+@section VendorStyles {
+<link rel="stylesheet" href="~/vendor/libs/flatpickr/flatpickr.css" />
+}
+
+@section VendorScripts {
+<script src="~/vendor/libs/flatpickr/flatpickr.js"></script>
+}
+
+@section PageScripts {
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // Unit "อื่นๆ" toggle
+    document.getElementById('unitMain').addEventListener('change', function () {
+        document.getElementById('unitOtherGroup').style.display = this.value === 'other' ? '' : 'none';
+    });
+
+    // Add standard row
+    document.getElementById('btnAddStandard').addEventListener('click', function () {
+        var tpl  = document.getElementById('standardRowTemplate').content.cloneNode(true);
+        var body = document.getElementById('standardBody');
+        var empty = document.getElementById('emptyStandard');
+        if (empty) empty.remove();
+        body.appendChild(tpl);
+        // init flatpickr on new row
+        if (window.flatpickr) {
+            body.querySelectorAll('.flatpickr-date:not(.flatpickr-input)').forEach(function (el) {
+                flatpickr(el, { dateFormat: 'd/m/Y' });
+            });
+        }
+        // bind delete
+        body.querySelectorAll('.btn-del-standard').forEach(function (btn) {
+            btn.onclick = function () { this.closest('tr').remove(); };
+        });
+    });
+
+    // Delete existing rows
+    document.querySelectorAll('.btn-del-standard').forEach(function (btn) {
+        btn.addEventListener('click', function () { this.closest('tr').remove(); });
+    });
+
+    // Form submit
+    document.getElementById('formParam').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var required = this.querySelectorAll('[required]');
+        var valid = true;
+        required.forEach(function (el) {
+            if (!el.value.trim()) { el.classList.add('is-invalid'); valid = false; }
+            else el.classList.remove('is-invalid');
+        });
+        if (!valid) return;
+        alert('บันทึกพารามิเตอร์เรียบร้อยแล้ว');
+    });
+});
+</script>
+}

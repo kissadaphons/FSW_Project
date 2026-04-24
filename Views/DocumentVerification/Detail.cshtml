@@ -1,0 +1,994 @@
+@{
+    ViewData["Title"] = "รายละเอียดการตรวจสอบเอกสารประกอบ";
+
+    // Mock data — request header
+    var req = new
+    {
+        RequestNo     = "REQ-2026-00041",
+        LicenseNo     = "IMP-2026-00021",
+        OperationType = "import",
+        OperationText = "นำเข้า",
+        OperationClass= "bg-label-primary",
+        ProductName   = "FROZEN SQUID",
+        Country       = "สหรัฐอเมริกา",
+        RequestDate   = "18/04/2569",
+        Status        = "pending",
+        StatusText    = "ระงับตรวจสอบ (Pending)",
+        StatusClass   = "bg-label-warning",
+        AlertClass    = "alert-warning",
+        AlertIcon     = "ri-pause-circle-line",
+        NSW           = true,
+        HasPI         = false,
+        HasNotif      = true,
+        HasStowage    = true,
+        VesselType    = "thai-transfer",   // "foreign" | "thai-flag" | "thai-transfer"
+        Importer      = "บริษัท ซีฟู้ด เอ็กซ์พอร์ต จำกัด",
+        ImporterTaxId = "0105562001234",
+        Port          = "ท่าเรือกรุงเทพ",
+        Quantity      = "5,000 กก.",
+    };
+
+    // Mock: NSW documents (req 2)
+    var nswDocs = new[]
+    {
+        new { DocType="Health Certificate",  DocNo="HC-US-20260418", IssueDate="18/04/2569", IssuerAgency="USDC / NOAA",         IssuerCountry="สหรัฐอเมริกา", MatchDB=true  },
+        new { DocType="Catch Certificate",   DocNo="CC-2026-00041",  IssueDate="17/04/2569", IssuerAgency="USDC Fisheries",      IssuerCountry="สหรัฐอเมริกา", MatchDB=true  },
+        new { DocType="Phytosanitary Cert.", DocNo="PS-US-20260416", IssueDate="16/04/2569", IssuerAgency="APHIS / USDA",        IssuerCountry="สหรัฐอเมริกา", MatchDB=false },
+    };
+
+    // Mock: all attached documents per DOF structure (req 3)
+    var attachedDocs = new[]
+    {
+        new { Category="ใบอนุญาต / คำขอ",         DocName="คำขอนำเข้า (แบบ กป.1)",        FileType="PDF", UploadDate="18/04/2569", FileSize="1.2 MB" },
+        new { Category="ใบอนุญาต / คำขอ",         DocName="สำเนาใบอนุญาตนำเข้า IMP-2026-00021", FileType="PDF", UploadDate="18/04/2569", FileSize="0.8 MB" },
+        new { Category="NSW เอกสาร",              DocName="Health Certificate (NSW)",      FileType="PDF", UploadDate="18/04/2569", FileSize="0.5 MB" },
+        new { Category="NSW เอกสาร",              DocName="Catch Certificate (NSW)",       FileType="PDF", UploadDate="17/04/2569", FileSize="0.6 MB" },
+        new { Category="NSW เอกสาร",              DocName="Phytosanitary Certificate (NSW)",FileType="PDF",UploadDate="16/04/2569", FileSize="0.4 MB" },
+        new { Category="Notification (แจ้งตรวจ)", DocName="ใบแจ้งตรวจสินค้า INS-2026-00049",FileType="PDF",UploadDate="20/04/2569", FileSize="0.7 MB" },
+        new { Category="เอกสารอื่นๆ",              DocName="Bill of Lading",               FileType="PDF", UploadDate="18/04/2569", FileSize="0.3 MB" },
+        new { Category="เอกสารอื่นๆ",              DocName="Commercial Invoice",            FileType="PDF", UploadDate="18/04/2569", FileSize="0.4 MB" },
+    };
+
+    // Mock: issuer agencies from DOF foreign agency DB (req 4 & 5)
+    var issuers = new[]
+    {
+        new { Agency="USDC / NOAA",   Country="สหรัฐอเมริกา", DocType="Health Certificate",  RequiredByTradePartner=true,  MatchDB=true,  MatchClass="bg-label-success", MatchText="ตรงกับฐานข้อมูล" },
+        new { Agency="USDC Fisheries",Country="สหรัฐอเมริกา", DocType="Catch Certificate",   RequiredByTradePartner=true,  MatchDB=true,  MatchClass="bg-label-success", MatchText="ตรงกับฐานข้อมูล" },
+        new { Agency="APHIS / USDA",  Country="สหรัฐอเมริกา", DocType="Phytosanitary Cert.", RequiredByTradePartner=false, MatchDB=false, MatchClass="bg-label-danger",  MatchText="ไม่ตรงกับฐานข้อมูล — ควรปรับปรุงมาตรการ" },
+    };
+
+    // Mock: Notification data (req 6) — shown for import/transit via foreign vessel
+    var notification = new
+    {
+        NotifNo   = "INS-2026-00049",
+        VesselName= "MV PACIFIC QUEEN",
+        VesselFlag= "USA",
+        Port      = "ท่าเรือกรุงเทพ",
+        ArrivalDate= "20/04/2569",
+        Inspector = "นายสมชาย ใจดี",
+        Status    = "รอดำเนินการ",
+        StatusClass= "bg-label-warning",
+    };
+
+    // Mock: Stowage plan (req 7) — shown for import/transit via Thai-flag or Thai-transfer vessel
+    var stowage = new
+    {
+        PlanNo         = "STW-2026-00003",
+        // VesselType: "thai-flag" = เรือประมงชักธงไทย, "thai-transfer" = เรือขนถ่ายไทย
+        VesselSubType  = "thai-transfer",   // same as req.VesselType
+        VesselName     = "เรือขนถ่าย สยามฉลาด 12",
+        VesselRegNo    = "TH-BKK-2589-0124",
+        VesselFlag     = "ไทย",
+        Port           = "ท่าเรือแหลมฉบัง",
+        ArrivalDate    = "21/04/2569",
+        DepartDate     = "22/04/2569",
+        TotalCargo     = "5,000 กก.",
+        HoldNo         = "C3",
+        SystemRef      = "FVEC-STW-2026-00003",
+    };
+
+    // Mock: source foreign fishing vessels on the Thai-transfer vessel (thai-transfer only)
+    var stowageSources = new[]
+    {
+        new { SourceVesselName="FV LUCKY STAR 88",  SourceFlag="สหรัฐอเมริกา", TransferDate="19/04/2569", TransferPort="เขตทะเลนอกชายฝั่งอ่าวไทย", ProductName="FROZEN SQUID", Qty="3,200 กก.", SourceDocNo="CC-US-20260419" },
+        new { SourceVesselName="FV OCEAN KING 7",   SourceFlag="สหรัฐอเมริกา", TransferDate="20/04/2569", TransferPort="เขตทะเลนอกชายฝั่งอ่าวไทย", ProductName="FROZEN SQUID", Qty="1,800 กก.", SourceDocNo="CC-US-20260420" },
+    };
+
+    // Mock: stowage cargo position map
+    var stowagePositions = new[]
+    {
+        new { HoldNo="C3", Deck="Lower", Position="Row 1-4", ProductName="FROZEN SQUID", Qty="5,000 กก.", TempReq="-18°C", PackType="Carton Box" },
+    };
+
+    // Mock: PI from FVEC system (req 8) — shown for import/transit via Thai-flag vessel
+    var piDoc = new
+    {
+        PiNo      = "PI-FVEC-2026-00041",
+        VesselName= "เรือสยามฉลาด 12",
+        FVECRef   = "FVEC-2026-00199",
+        IssueDate = "18/04/2569",
+        ProductQty= "5,000 กก.",
+        LinkedSystem= "ระบบควบคุมการเข้าออกเรือประมง (FVEC)",
+    };
+
+    // Mock: Pending history (req 11-13)
+    var pendingHistory = new[]
+    {
+        new { Action="ระงับตรวจสอบ (Pending)", By="นางสาวมาลี รักดี",   Date="22/04/2569 09:15", Reason="รอตรวจสอบเอกสาร Health Certificate เพิ่มเติม", DocAttached=true  },
+    };
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <h4 class="mb-1">รายละเอียดการตรวจสอบเอกสารประกอบ</h4>
+    <p class="mb-1 text-muted">@req.RequestNo</p>
+
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider: '>'; font-size:0.75rem;">
+            <li class="breadcrumb-item">
+                <a asp-controller="DocumentVerification" asp-action="Index" class="text-primary fw-semibold">
+                    การตรวจสอบเอกสารประกอบ
+                </a>
+            </li>
+            <li class="breadcrumb-item active text-secondary">รายละเอียด @req.RequestNo</li>
+        </ol>
+    </nav>
+
+    <!-- Status Banner -->
+    <div class="alert @req.AlertClass d-flex align-items-center justify-content-between mb-4 py-3 flex-wrap gap-2" role="alert">
+        <div class="d-flex align-items-center gap-2">
+            <i class="ri @req.AlertIcon fs-5"></i>
+            <div>
+                <div class="fw-bold">@req.StatusText</div>
+                <div class="small">@req.RequestNo | ใบอนุญาต @req.LicenseNo | วันที่ยื่น @req.RequestDate</div>
+            </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            @if (req.Status == "new" || req.Status == "verified")
+            {
+                <button type="button" class="btn btn-sm btn-warning btn-open-pending">
+                    <i class="ri ri-pause-circle-line me-1"></i>ระงับตรวจสอบ (Pending)
+                </button>
+            }
+            @if (req.Status == "pending")
+            {
+                <button type="button" class="btn btn-sm btn-success btn-open-liftpending">
+                    <i class="ri ri-play-circle-line me-1"></i>ยกเลิก Pending
+                </button>
+            }
+            @if (req.Status == "new")
+            {
+                <button type="button" class="btn btn-sm btn-primary btn-amend">
+                    <i class="ri ri-edit-line me-1"></i>ยื่นขอแก้ไข / เพิ่มเติมเอกสาร
+                </button>
+            }
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <ul class="nav nav-tabs nav-fill mb-0" role="tablist" id="dvDetailTabs">
+        <li class="nav-item">
+            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabInfo" role="tab">
+                <i class="ri ri-file-list-2-line me-1"></i>รายละเอียดคำขอ
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabDocs" role="tab">
+                <i class="ri ri-folder-open-line me-1"></i>เอกสารประกอบ
+                <span class="badge bg-primary ms-1">@attachedDocs.Length</span>
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabNSW" role="tab">
+                <i class="ri ri-global-line me-1"></i>เอกสาร NSW
+                @if (req.NSW) { <span class="badge bg-info ms-1">@nswDocs.Length</span> }
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabIssuer" role="tab">
+                <i class="ri ri-building-line me-1"></i>หน่วยงานออกเอกสาร
+            </button>
+        </li>
+        @if (req.HasNotif || req.OperationType == "transit")
+        {
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabNotif" role="tab">
+                    <i class="ri ri-notification-3-line me-1"></i>Notification
+                </button>
+            </li>
+        }
+        @if (req.VesselType == "thai-flag" || req.VesselType == "thai-transfer")
+        {
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabStowage" role="tab">
+                    <i class="ri ri-ship-line me-1"></i>Stowage Plan
+                    @if (req.VesselType == "thai-transfer") { <span class="badge bg-label-secondary ms-1">ขนถ่าย</span> }
+                    @if (req.VesselType == "thai-flag")     { <span class="badge bg-label-primary ms-1">ธงไทย</span> }
+                </button>
+            </li>
+        }
+        @if (req.HasPI)
+        {
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabPI" role="tab">
+                    <i class="ri ri-article-line me-1"></i>PI (FVEC)
+                </button>
+            </li>
+        }
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabPendingHistory" role="tab">
+                <i class="ri ri-history-line me-1"></i>ประวัติ Pending
+                @if (pendingHistory.Length > 0) { <span class="badge bg-warning text-dark ms-1">@pendingHistory.Length</span> }
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content card mb-4" style="border-top-left-radius:0; border-top-right-radius:0;">
+        <div class="card-body p-3">
+
+            <!-- ===== Tab 1: รายละเอียดคำขอ ===== -->
+            <div class="tab-pane fade show active" id="tabInfo" role="tabpanel">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">เลขที่คำขอ</label>
+                        <div class="fw-semibold text-primary">@req.RequestNo</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">เลขที่ใบอนุญาต</label>
+                        <div class="fw-semibold">@req.LicenseNo</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">ประเภทการดำเนินการ</label>
+                        <div><span class="badge @req.OperationClass">@req.OperationText</span></div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">ชื่อสินค้า</label>
+                        <div>@req.ProductName</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">ปริมาณ</label>
+                        <div>@req.Quantity</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">ประเทศ</label>
+                        <div>@req.Country</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">ท่า / ด่าน</label>
+                        <div>@req.Port</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">ผู้นำเข้า</label>
+                        <div>@req.Importer</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">เลขประจำตัวผู้เสียภาษี</label>
+                        <div>@req.ImporterTaxId</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">วันที่ยื่น</label>
+                        <div>@req.RequestDate</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">เอกสาร NSW</label>
+                        <div>
+                            @if (req.NSW) { <span class="badge bg-label-info"><i class="ri ri-global-line me-1"></i>NSW</span> }
+                            else { <span class="text-muted">-</span> }
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">เอกสารเพิ่มเติม</label>
+                        <div class="d-flex gap-1 flex-wrap">
+                            @if (req.HasPI)    { <span class="badge bg-label-warning">PI</span> }
+                            @if (req.HasNotif) { <span class="badge bg-label-primary">Notif</span> }
+                            @if (req.HasStowage){ <span class="badge bg-label-secondary">Stowage</span> }
+                            @if (!req.HasPI && !req.HasNotif && !req.HasStowage) { <span class="text-muted small">-</span> }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- req 10: Edit/Amend section (import only, after license issued, before RMBS1) -->
+                @if (req.OperationType == "import")
+                {
+                    <hr />
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <h6 class="mb-0"><i class="ri ri-edit-box-line me-2 text-primary"></i>การแก้ไข / เพิ่มเติมเอกสาร (ตั้งแต่ออกใบอนุญาต ถึงก่อนจัดทำ RMBS1)</h6>
+                        <button type="button" class="btn btn-sm btn-outline-primary btn-amend">
+                            <i class="ri ri-add-circle-line me-1"></i>ยื่นขอแก้ไข / เพิ่มเติม
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-sm">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>วันที่ยื่นขอ</th>
+                                    <th>ประเภทการแก้ไข</th>
+                                    <th>รายละเอียด</th>
+                                    <th class="text-center">สถานะ</th>
+                                    <th class="text-center">เอกสารแนบ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted py-3">
+                                        <i class="ri ri-inbox-line fs-5 d-block mb-1"></i>ยังไม่มีรายการแก้ไข / เพิ่มเติม
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+
+            <!-- ===== Tab 2: เอกสารประกอบ (req 3) ===== -->
+            <div class="tab-pane fade" id="tabDocs" role="tabpanel">
+                <h6 class="mb-3"><i class="ri ri-folder-open-line me-2 text-primary"></i>รายการเอกสารประกอบตามโครงสร้างฐานข้อมูลกรมประมง</h6>
+                @{
+                    var docCategories = attachedDocs.Select(d => d.Category).Distinct();
+                }
+                @foreach (var cat in docCategories)
+                {
+                    <div class="mb-3">
+                        <div class="fw-semibold small text-muted mb-2 text-uppercase">@cat</div>
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-sm mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>ชื่อเอกสาร</th>
+                                        <th class="text-center" style="width:80px">ประเภทไฟล์</th>
+                                        <th style="width:120px">วันที่อัปโหลด</th>
+                                        <th style="width:80px">ขนาดไฟล์</th>
+                                        <th class="text-center" style="width:80px">ดาวน์โหลด</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var doc in attachedDocs.Where(d => d.Category == cat))
+                                    {
+                                        <tr>
+                                            <td><i class="ri ri-file-pdf-line text-danger me-1"></i>@doc.DocName</td>
+                                            <td class="text-center"><span class="badge bg-label-secondary">@doc.FileType</span></td>
+                                            <td>@doc.UploadDate</td>
+                                            <td>@doc.FileSize</td>
+                                            <td class="text-center">
+                                                <a href="#" class="btn btn-icon btn-sm btn-outline-secondary" title="ดาวน์โหลด">
+                                                    <i class="ri ri-download-line"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- ===== Tab 3: เอกสาร NSW (req 2) ===== -->
+            <div class="tab-pane fade" id="tabNSW" role="tabpanel">
+                @if (!req.NSW)
+                {
+                    <div class="text-center text-muted py-4">
+                        <i class="ri ri-global-line fs-3 d-block mb-2"></i>คำขอนี้ไม่มีเอกสาร NSW
+                    </div>
+                }
+                else
+                {
+                    <h6 class="mb-3"><i class="ri ri-global-line me-2 text-info"></i>รายการเอกสารจาก THAI NSW</h6>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-sm">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ประเภทเอกสาร</th>
+                                    <th>เลขที่เอกสาร</th>
+                                    <th>วันที่ออก</th>
+                                    <th>หน่วยงานออกเอกสาร</th>
+                                    <th>ประเทศ</th>
+                                    <th class="text-center">สถานะตรวจสอบ</th>
+                                    <th class="text-center" style="width:80px">ดาวน์โหลด</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var doc in nswDocs)
+                                {
+                                    <tr>
+                                        <td>@doc.DocType</td>
+                                        <td class="fw-semibold">@doc.DocNo</td>
+                                        <td>@doc.IssueDate</td>
+                                        <td>@doc.IssuerAgency</td>
+                                        <td>@doc.IssuerCountry</td>
+                                        <td class="text-center">
+                                            @if (doc.MatchDB) {
+                                                <span class="badge bg-label-success"><i class="ri ri-check-line me-1"></i>ตรงกับ NSW</span>
+                                            } else {
+                                                <span class="badge bg-label-danger"><i class="ri ri-close-line me-1"></i>ไม่ตรงกับ NSW</span>
+                                            }
+                                        </td>
+                                        <td class="text-center">
+                                            <a href="#" class="btn btn-icon btn-sm btn-outline-secondary" title="ดาวน์โหลด">
+                                                <i class="ri ri-download-line"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+
+            <!-- ===== Tab 4: หน่วยงานออกเอกสาร (req 4 & 5) ===== -->
+            <div class="tab-pane fade" id="tabIssuer" role="tabpanel">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h6 class="mb-0"><i class="ri ri-building-line me-2 text-primary"></i>หน่วยงานออกเอกสาร — เปรียบเทียบกับฐานข้อมูลประเทศคู่ค้า</h6>
+                    <span class="badge bg-label-secondary">ประเทศคู่ค้า: @req.Country</span>
+                </div>
+                <div class="table-responsive mb-4">
+                    <table class="table table-bordered table-sm">
+                        <thead class="table-light">
+                            <tr>
+                                <th>หน่วยงาน</th>
+                                <th>ประเทศ</th>
+                                <th>ประเภทเอกสาร</th>
+                                <th class="text-center">กำหนดโดยประเทศคู่ค้า</th>
+                                <th class="text-center">ผลการตรวจสอบ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var iss in issuers)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@iss.Agency</td>
+                                    <td>@iss.Country</td>
+                                    <td>@iss.DocType</td>
+                                    <td class="text-center">
+                                        @if (iss.RequiredByTradePartner) {
+                                            <span class="badge bg-label-primary">กำหนดแล้ว</span>
+                                        } else {
+                                            <span class="badge bg-label-secondary">ไม่ได้กำหนด</span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge @iss.MatchClass">@iss.MatchText</span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                @if (issuers.Any(i => !i.MatchDB))
+                {
+                    <div class="alert alert-warning d-flex align-items-start gap-2 py-2">
+                        <i class="ri ri-alert-line fs-5 mt-1"></i>
+                        <div>
+                            <div class="fw-semibold">พบข้อมูลที่ไม่ตรงกับฐานข้อมูลหน่วยงานต่างประเทศ</div>
+                            <div class="small">ควรพิจารณาปรับปรุงมาตรการที่ประเทศคู่ค้ากำหนด</div>
+                        </div>
+                    </div>
+                }
+                <h6 class="mb-3 mt-3"><i class="ri ri-global-line me-2 text-secondary"></i>ฐานข้อมูลหน่วยงานต่างประเทศผู้ออกเอกสาร (req 5)</h6>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-sm">
+                        <thead class="table-light">
+                            <tr>
+                                <th>หน่วยงาน</th>
+                                <th>ประเทศ</th>
+                                <th>ประเภทเอกสารที่ออก</th>
+                                <th class="text-center">สถานะในฐานข้อมูล</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>USDC / NOAA</td>
+                                <td>สหรัฐอเมริกา</td>
+                                <td>Health Certificate, Catch Certificate</td>
+                                <td class="text-center"><span class="badge bg-label-success">ใช้งาน</span></td>
+                            </tr>
+                            <tr>
+                                <td>USDC Fisheries</td>
+                                <td>สหรัฐอเมริกา</td>
+                                <td>Catch Certificate</td>
+                                <td class="text-center"><span class="badge bg-label-success">ใช้งาน</span></td>
+                            </tr>
+                            <tr>
+                                <td>APHIS / USDA</td>
+                                <td>สหรัฐอเมริกา</td>
+                                <td>Phytosanitary Certificate</td>
+                                <td class="text-center"><span class="badge bg-label-warning text-dark">รอปรับปรุงมาตรการ</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ===== Tab 5: Notification (req 6) ===== -->
+            @if (req.HasNotif || req.OperationType == "transit")
+            {
+                <div class="tab-pane fade" id="tabNotif" role="tabpanel">
+                    <h6 class="mb-3"><i class="ri ri-notification-3-line me-2 text-primary"></i>ข้อมูล Notification (จากระบบแจ้งตรวจสินค้า)</h6>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">เลขที่ใบแจ้งตรวจ</label>
+                            <div class="fw-semibold text-primary">@notification.NotifNo</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">ชื่อเรือ</label>
+                            <div>@notification.VesselName</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">ธงชาติ</label>
+                            <div>@notification.VesselFlag</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">ท่าเรือ</label>
+                            <div>@notification.Port</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">วันที่เรือเข้าท่า</label>
+                            <div>@notification.ArrivalDate</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">เจ้าหน้าที่ตรวจสอบ</label>
+                            <div>@notification.Inspector</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">สถานะ</label>
+                            <div><span class="badge @notification.StatusClass">@notification.Status</span></div>
+                        </div>
+                    </div>
+                    <a asp-controller="InspectionNotification" asp-action="Detail" class="btn btn-sm btn-outline-primary">
+                        <i class="ri ri-external-link-line me-1"></i>ดูรายละเอียด Notification
+                    </a>
+                </div>
+            }
+
+            <!-- ===== Tab 6: Stowage Plan (req 7) ===== -->
+            <!-- แสดงเมื่อ: นำเข้า/นำผ่าน ทางเรือประมงชักธงไทย หรือ เรือขนถ่ายไทยที่มีสินค้าจากเรือประมงต่างประเทศ -->
+            @if (req.VesselType == "thai-flag" || req.VesselType == "thai-transfer")
+            {
+                <div class="tab-pane fade" id="tabStowage" role="tabpanel">
+
+                    <!-- ป้ายประเภทเรือ -->
+                    <div class="alert alert-info d-flex align-items-center gap-2 py-2 mb-3">
+                        <i class="ri ri-ship-line fs-5"></i>
+                        <div>
+                            @if (req.VesselType == "thai-transfer")
+                            {
+                                <span class="fw-semibold">เรือขนถ่ายชักธงไทย</span>
+                                <span class="text-muted small ms-2">(มีสินค้าจากเรือประมงต่างประเทศ — ข้อมูลเชื่อมโยงจากระบบ FVEC)</span>
+                            }
+                            else
+                            {
+                                <span class="fw-semibold">เรือประมงชักธงไทย</span>
+                                <span class="text-muted small ms-2">(ข้อมูลเชื่อมโยงจากระบบ FVEC)</span>
+                            }
+                        </div>
+                        <span class="ms-auto badge bg-info">@stowage.SystemRef</span>
+                    </div>
+
+                    <!-- ข้อมูลเรือขนส่ง -->
+                    <h6 class="mb-2 fw-semibold"><i class="ri ri-anchor-line me-1 text-primary"></i>ข้อมูลเรือ</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">เลขที่ Stowage Plan</label>
+                            <div class="fw-semibold">@stowage.PlanNo</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">ชื่อเรือ</label>
+                            <div class="fw-semibold">@stowage.VesselName</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">ทะเบียนเรือ</label>
+                            <div>@stowage.VesselRegNo</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">ธงชาติ</label>
+                            <div><span class="badge bg-label-primary"><i class="ri ri-flag-line me-1"></i>@stowage.VesselFlag</span></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">ท่าเรือ / ด่าน</label>
+                            <div>@stowage.Port</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">วันที่เรือเข้าท่า</label>
+                            <div>@stowage.ArrivalDate</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">วันออกเรือ</label>
+                            <div>@stowage.DepartDate</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">ปริมาณสินค้ารวม</label>
+                            <div class="fw-semibold">@stowage.TotalCargo</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">ห้องเย็น / ตำแหน่ง</label>
+                            <div>@stowage.HoldNo</div>
+                        </div>
+                    </div>
+
+                    @if (req.VesselType == "thai-transfer")
+                    {
+                        <!-- ข้อมูลเรือประมงต่างประเทศ (แหล่งที่มาของสินค้า) -->
+                        <h6 class="mb-2 fw-semibold"><i class="ri ri-exchange-line me-1 text-warning"></i>เรือประมงต่างประเทศที่ขนถ่ายสินค้ามา</h6>
+                        <div class="table-responsive mb-4">
+                            <table class="table table-bordered table-sm">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>ชื่อเรือประมง</th>
+                                        <th>ธงชาติ</th>
+                                        <th>วันที่ขนถ่าย</th>
+                                        <th>พื้นที่ขนถ่าย</th>
+                                        <th>ชนิดสินค้า</th>
+                                        <th class="text-end">ปริมาณ</th>
+                                        <th>เลขที่เอกสารอ้างอิง</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var src in stowageSources)
+                                    {
+                                        <tr>
+                                            <td class="fw-semibold">@src.SourceVesselName</td>
+                                            <td><span class="badge bg-label-secondary">@src.SourceFlag</span></td>
+                                            <td>@src.TransferDate</td>
+                                            <td>@src.TransferPort</td>
+                                            <td>@src.ProductName</td>
+                                            <td class="text-end fw-semibold">@src.Qty</td>
+                                            <td>@src.SourceDocNo</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                                <tfoot class="table-light">
+                                    <tr>
+                                        <td colspan="5" class="text-end fw-semibold">รวมทั้งหมด</td>
+                                        <td class="text-end fw-bold text-primary">@stowage.TotalCargo</td>
+                                        <td></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    }
+
+                    <!-- ตำแหน่งสินค้าในเรือ (Cargo Position) -->
+                    <h6 class="mb-2 fw-semibold"><i class="ri ri-layout-grid-line me-1 text-secondary"></i>ตำแหน่งสินค้าในเรือ (Cargo Position)</h6>
+                    <div class="table-responsive mb-4">
+                        <table class="table table-bordered table-sm">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ห้องเย็น</th>
+                                    <th>ชั้น (Deck)</th>
+                                    <th>ตำแหน่ง (Row)</th>
+                                    <th>ชนิดสินค้า</th>
+                                    <th class="text-end">ปริมาณ</th>
+                                    <th>อุณหภูมิที่กำหนด</th>
+                                    <th>รูปแบบบรรจุ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var pos in stowagePositions)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold">@pos.HoldNo</td>
+                                        <td>@pos.Deck</td>
+                                        <td>@pos.Position</td>
+                                        <td>@pos.ProductName</td>
+                                        <td class="text-end">@pos.Qty</td>
+                                        <td><span class="badge bg-label-info">@pos.TempReq</span></td>
+                                        <td>@pos.PackType</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <a href="#" class="btn btn-sm btn-outline-secondary">
+                            <i class="ri ri-download-line me-1"></i>ดาวน์โหลด Stowage Plan (PDF)
+                        </a>
+                        <a href="#" class="btn btn-sm btn-outline-info">
+                            <i class="ri ri-external-link-line me-1"></i>ดูข้อมูลใน FVEC
+                        </a>
+                    </div>
+
+                </div>
+            }
+
+            <!-- ===== Tab 7: PI จาก FVEC (req 8) ===== -->
+            @if (req.HasPI)
+            {
+                <div class="tab-pane fade" id="tabPI" role="tabpanel">
+                    <h6 class="mb-3"><i class="ri ri-article-line me-2 text-primary"></i>ข้อมูล PI (Packing Invoice) — เชื่อมโยงจากระบบ FVEC</h6>
+                    <div class="alert alert-info d-flex align-items-center gap-2 py-2 mb-3">
+                        <i class="ri ri-link-m fs-5"></i>
+                        <div class="small">ข้อมูลเชื่อมโยงจาก: <strong>@piDoc.LinkedSystem</strong></div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">เลขที่ PI</label>
+                            <div class="fw-semibold">@piDoc.PiNo</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">ชื่อเรือ</label>
+                            <div>@piDoc.VesselName</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">เลขที่อ้างอิง FVEC</label>
+                            <div>@piDoc.FVECRef</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">วันที่ออก</label>
+                            <div>@piDoc.IssueDate</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">ปริมาณสินค้า</label>
+                            <div>@piDoc.ProductQty</div>
+                        </div>
+                    </div>
+                    <a href="#" class="btn btn-sm btn-outline-secondary">
+                        <i class="ri ri-download-line me-1"></i>ดาวน์โหลด PI
+                    </a>
+                </div>
+            }
+
+            <!-- ===== Tab 8: ประวัติ Pending (req 11-13) ===== -->
+            <div class="tab-pane fade" id="tabPendingHistory" role="tabpanel">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h6 class="mb-0"><i class="ri ri-history-line me-2 text-primary"></i>ประวัติการระงับ / ยกเลิก Pending</h6>
+                </div>
+                @if (pendingHistory.Length == 0)
+                {
+                    <div class="text-center text-muted py-4">
+                        <i class="ri ri-inbox-line fs-3 d-block mb-2"></i>ไม่มีประวัติการระงับตรวจสอบ
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-sm">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>การดำเนินการ</th>
+                                    <th>โดย</th>
+                                    <th>วันที่ / เวลา</th>
+                                    <th>เหตุผล / ผลการพิจารณา</th>
+                                    <th class="text-center">เอกสารแนบ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var ph in pendingHistory)
+                                {
+                                    <tr>
+                                        <td>
+                                            @if (ph.Action.Contains("ระงับ"))
+                                            { <span class="badge bg-label-warning">@ph.Action</span> }
+                                            else
+                                            { <span class="badge bg-label-success">@ph.Action</span> }
+                                        </td>
+                                        <td>@ph.By</td>
+                                        <td>@ph.Date</td>
+                                        <td>@ph.Reason</td>
+                                        <td class="text-center">
+                                            @if (ph.DocAttached)
+                                            {
+                                                <a href="#" class="btn btn-icon btn-sm btn-outline-secondary" title="ดาวน์โหลด">
+                                                    <i class="ri ri-download-line"></i>
+                                                </a>
+                                            }
+                                            else
+                                            { <span class="text-muted">-</span> }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+
+        </div><!-- /card-body -->
+    </div><!-- /tab-content card -->
+
+</div>
+
+<!-- ===== Modal: ระงับตรวจสอบ (Pending) (req 11) ===== -->
+<div class="modal fade" id="modalPending" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-warning"><i class="ri ri-pause-circle-line me-2"></i>ระงับตรวจสอบ (Pending)</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">เลขที่คำขอ</label>
+                    <input type="text" class="form-control bg-light" value="@req.RequestNo" readonly />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">เหตุผลในการระงับ <span class="text-danger">*</span></label>
+                    <textarea id="pendingReason" class="form-control" rows="3" placeholder="ระบุเหตุผล..."></textarea>
+                    <div class="invalid-feedback">กรุณาระบุเหตุผล</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">แนบเอกสารประกอบ</label>
+                    <input type="file" id="pendingFile" class="form-control" accept=".pdf,.jpg,.png" />
+                    <div class="form-text">รองรับไฟล์ PDF, JPG, PNG</div>
+                </div>
+                <div class="alert alert-warning d-flex align-items-center gap-2 py-2 mb-0 small">
+                    <i class="ri ri-information-line"></i>
+                    ระหว่าง Pending จะไม่สามารถดำเนินการใดๆ กับคำขออนุญาตนี้ได้
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-warning" id="btnConfirmPending">
+                    <i class="ri ri-pause-circle-line me-1"></i>ยืนยันระงับ
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== Modal: ยกเลิก Pending (req 12) ===== -->
+<div class="modal fade" id="modalLiftPending" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-success"><i class="ri ri-play-circle-line me-2"></i>ยกเลิกการระงับ (Lift Pending)</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">เลขที่คำขอ</label>
+                    <input type="text" class="form-control bg-light" value="@req.RequestNo" readonly />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">ผลการพิจารณา <span class="text-danger">*</span></label>
+                    <select id="liftResult" class="form-select">
+                        <option value="">-- เลือกผลการพิจารณา --</option>
+                        <option value="verified">ผ่านการตรวจสอบ</option>
+                        <option value="rejected">ไม่ผ่าน — ต้องแก้ไขเพิ่มเติม</option>
+                    </select>
+                    <div class="invalid-feedback">กรุณาเลือกผลการพิจารณา</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">รายละเอียด</label>
+                    <textarea class="form-control" rows="2" placeholder="(ถ้ามี)"></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">แนบเอกสาร</label>
+                    <input type="file" class="form-control" accept=".pdf,.jpg,.png" />
+                    <div class="form-text">รองรับไฟล์ PDF, JPG, PNG</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-success" id="btnConfirmLift">
+                    <i class="ri ri-play-circle-line me-1"></i>ยืนยันยกเลิก Pending
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== Modal: ยื่นขอแก้ไข / เพิ่มเติมเอกสาร (req 10) ===== -->
+<div class="modal fade" id="modalAmend" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-primary"><i class="ri ri-edit-line me-2"></i>ยื่นขอแก้ไข / เพิ่มเติมเอกสาร</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">เลขที่คำขอ</label>
+                    <input type="text" class="form-control bg-light" value="@req.RequestNo" readonly />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">ประเภทการแก้ไข <span class="text-danger">*</span></label>
+                    <select id="amendType" class="form-select">
+                        <option value="">-- เลือกประเภทการแก้ไข --</option>
+                        <option value="add_doc">เพิ่มเติมเอกสารประกอบ</option>
+                        <option value="update_doc">แก้ไขเอกสารประกอบ</option>
+                        <option value="update_measure">ปรับปรุงมาตรการประเทศคู่ค้า</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">รายละเอียดการแก้ไข <span class="text-danger">*</span></label>
+                    <textarea id="amendDetail" class="form-control" rows="3" placeholder="ระบุรายละเอียด..."></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">แนบเอกสาร</label>
+                    <input type="file" class="form-control" accept=".pdf,.jpg,.png" multiple />
+                    <div class="form-text">รองรับหลายไฟล์ PDF, JPG, PNG</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-primary" id="btnConfirmAmend">
+                    <i class="ri ri-send-plane-line me-1"></i>ยืนยันยื่นคำขอ
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageStyles {
+<style>
+    .nav-tabs .nav-link { font-size: 0.82rem; }
+    .tab-content.card { border-top: none; }
+</style>
+}
+
+@section PageScripts {
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // Tooltips
+    if (window.bootstrap && bootstrap.Tooltip) {
+        document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (el) {
+            new bootstrap.Tooltip(el);
+        });
+    }
+
+    // Pending modal
+    document.querySelectorAll('.btn-open-pending').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            new bootstrap.Modal(document.getElementById('modalPending')).show();
+        });
+    });
+
+    // Lift pending modal
+    document.querySelectorAll('.btn-open-liftpending').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            new bootstrap.Modal(document.getElementById('modalLiftPending')).show();
+        });
+    });
+
+    // Amend modal
+    document.querySelectorAll('.btn-amend').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            new bootstrap.Modal(document.getElementById('modalAmend')).show();
+        });
+    });
+
+    // Confirm Pending — validate
+    document.getElementById('btnConfirmPending').addEventListener('click', function () {
+        var reason = document.getElementById('pendingReason').value.trim();
+        if (!reason) {
+            document.getElementById('pendingReason').classList.add('is-invalid');
+            return;
+        }
+        document.getElementById('pendingReason').classList.remove('is-invalid');
+        // TODO: submit to server
+        bootstrap.Modal.getInstance(document.getElementById('modalPending')).hide();
+        alert('บันทึกการระงับตรวจสอบเรียบร้อยแล้ว');
+    });
+
+    // Confirm Lift Pending — validate
+    document.getElementById('btnConfirmLift').addEventListener('click', function () {
+        var result = document.getElementById('liftResult').value;
+        if (!result) {
+            document.getElementById('liftResult').classList.add('is-invalid');
+            return;
+        }
+        document.getElementById('liftResult').classList.remove('is-invalid');
+        // TODO: submit to server
+        bootstrap.Modal.getInstance(document.getElementById('modalLiftPending')).hide();
+        alert('บันทึกการยกเลิก Pending เรียบร้อยแล้ว');
+    });
+
+    // Confirm Amend — validate
+    document.getElementById('btnConfirmAmend').addEventListener('click', function () {
+        var type   = document.getElementById('amendType').value;
+        var detail = document.getElementById('amendDetail').value.trim();
+        var valid  = true;
+        if (!type)   { document.getElementById('amendType').classList.add('is-invalid');   valid = false; }
+        else           document.getElementById('amendType').classList.remove('is-invalid');
+        if (!detail) { document.getElementById('amendDetail').classList.add('is-invalid'); valid = false; }
+        else           document.getElementById('amendDetail').classList.remove('is-invalid');
+        if (!valid) return;
+        // TODO: submit to server
+        bootstrap.Modal.getInstance(document.getElementById('modalAmend')).hide();
+        alert('ยื่นคำขอแก้ไข / เพิ่มเติมเรียบร้อยแล้ว');
+    });
+});
+</script>
+}

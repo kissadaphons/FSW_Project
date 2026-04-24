@@ -1,0 +1,307 @@
+﻿@{
+    ViewData["Title"] = "รายละเอียดการประเมินความเสี่ยง";
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <h4 class="mb-1">รายละเอียดการประเมินความเสี่ยง</h4>
+    <p class="mb-1 text-muted">IRA-2026-00001</p>
+
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider: '>'; font-size:0.75rem;">
+            <li class="breadcrumb-item">
+                <a asp-controller="InspectionRiskAssessment" asp-action="Index" class="text-primary fw-semibold">การประเมินความเสี่ยงฯ</a>
+            </li>
+            <li class="breadcrumb-item active text-secondary">รายละเอียด IRA-2026-00001</li>
+        </ol>
+    </nav>
+
+    <!-- Status Banner -->
+    <div class="alert alert-danger d-flex align-items-center justify-content-between mb-4 py-3" role="alert">
+        <div class="d-flex align-items-center gap-2">
+            <i class="ri ri-shield-cross-line fs-5"></i>
+            <div>
+                <div class="fw-bold">ต้องเปิดตรวจสินค้า</div>
+                <div class="small">ระดับความเสี่ยง: สูง | ต้องสุ่มเก็บตัวอย่าง: โรคสัตว์น้ำ, สารตกค้าง</div>
+            </div>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-danger" onclick="window.print()">
+            <i class="ri ri-printer-line me-1"></i>พิมพ์ผลการประเมิน
+        </button>
+    </div>
+
+    <!-- Tabs -->
+    <ul class="nav nav-tabs nav-fill mb-0 card-header-tabs" role="tablist">
+        <li class="nav-item">
+            <a class="nav-link active" data-bs-toggle="tab" href="#tabDetail" role="tab">
+                <i class="ri ri-file-info-line me-1"></i>รายละเอียด
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" href="#tabRisk" role="tab">
+                <i class="ri ri-bar-chart-line me-1"></i>ปัจจัยความเสี่ยง
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" href="#tabResult" role="tab">
+                <i class="ri ri-shield-check-line me-1"></i>ผลการประเมิน
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" href="#tabHistory" role="tab">
+                <i class="ri ri-history-line me-1"></i>ประวัติ
+            </a>
+        </li>
+    </ul>
+    <div class="tab-content card mb-4" style="border-top-left-radius:0; border-top-right-radius:0;">
+        <div class="card-body">
+
+            <!-- Tab รายละเอียด -->
+            <div class="tab-pane fade show active" id="tabDetail" role="tabpanel">
+                <div class="accordion" id="accordionDetail">
+                    <!-- ข้อมูลใบอนุญาต -->
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseA">
+                                <i class="ri ri-file-list-2-line me-2"></i>ข้อมูลใบอนุญาต / คำขอ
+                            </button>
+                        </h2>
+                        <div id="collapseA" class="accordion-collapse collapse show" data-bs-parent="#accordionDetail">
+                            <div class="accordion-body">
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <div class="text-muted small">เลขที่ใบอนุญาต</div>
+                                        <div class="fw-semibold">IMP-2026-00022</div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="text-muted small">รูปแบบพิธีการ</div>
+                                        <div><span class="badge bg-label-primary">นำเข้า</span></div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="text-muted small">ชื่อสินค้า</div>
+                                        <div class="fw-semibold">FROZEN SQUID</div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="text-muted small">ชื่อผู้ประกอบการ</div>
+                                        <div>บริษัท ซีฟู้ด เอ็กซ์ปอร์ต จำกัด</div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="text-muted small">ประเทศต้นทาง</div>
+                                        <div>ญี่ปุ่น</div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="text-muted small">ช่องทางนำเข้า</div>
+                                        <div>เรือบรรทุกตู้คอนเทนเนอร์</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- ข้อมูลการประเมิน -->
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseB">
+                                <i class="ri ri-information-line me-2"></i>ข้อมูลการประเมิน
+                            </button>
+                        </h2>
+                        <div id="collapseB" class="accordion-collapse collapse" data-bs-parent="#accordionDetail">
+                            <div class="accordion-body">
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <div class="text-muted small">เลขที่ประเมิน</div>
+                                        <div class="fw-semibold">IRA-2026-00001</div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="text-muted small">วันที่ประเมิน</div>
+                                        <div>23/04/2569</div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="text-muted small">รูปแบบการประเมิน</div>
+                                        <div>Multi Factor</div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="text-muted small">เจ้าหน้าที่ผู้ประเมิน</div>
+                                        <div>นายประสิทธิ์ มั่นคง</div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="text-muted small">สถานะการประเมิน</div>
+                                        <div><span class="badge bg-label-success">บันทึกแล้ว</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab ปัจจัยความเสี่ยง -->
+            <div class="tab-pane fade" id="tabRisk" role="tabpanel">
+                <div class="table-responsive mb-3">
+                    <table class="table table-sm table-bordered">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>ปัจจัยความเสี่ยง</th>
+                                <th class="text-center">ระดับความเสี่ยง</th>
+                                <th class="text-center">คะแนน</th>
+                                <th>หมายเหตุ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1</td>
+                                <td>ประวัติการนำเข้าของผู้ประกอบการ</td>
+                                <td class="text-center"><span class="badge bg-label-danger">สูง</span></td>
+                                <td class="text-center fw-bold">3</td>
+                                <td>พบประวัติการตรวจพบสารตกค้างในรอบ 12 เดือนที่ผ่านมา</td>
+                            </tr>
+                            <tr>
+                                <td>2</td>
+                                <td>ประเทศต้นทาง / มาตรการของประเทศคู่ค้า</td>
+                                <td class="text-center"><span class="badge bg-label-danger">สูง</span></td>
+                                <td class="text-center fw-bold">3</td>
+                                <td>ญี่ปุ่นมีการเฝ้าระวังโรคในปลาหมึกชนิดนี้</td>
+                            </tr>
+                            <tr>
+                                <td>3</td>
+                                <td>ชนิดสินค้า / กลุ่มสัตว์น้ำ</td>
+                                <td class="text-center"><span class="badge bg-label-warning">ปานกลาง</span></td>
+                                <td class="text-center fw-bold">2</td>
+                                <td>-</td>
+                            </tr>
+                            <tr>
+                                <td>4</td>
+                                <td>ช่องทางการนำเข้า / ประเภทพาหนะ</td>
+                                <td class="text-center"><span class="badge bg-label-warning">ปานกลาง</span></td>
+                                <td class="text-center fw-bold">2</td>
+                                <td>-</td>
+                            </tr>
+                            <tr>
+                                <td>5</td>
+                                <td>ผลการตรวจสอบย้อนหลัง</td>
+                                <td class="text-center"><span class="badge bg-label-success">ต่ำ</span></td>
+                                <td class="text-center fw-bold">1</td>
+                                <td>-</td>
+                            </tr>
+                        </tbody>
+                        <tfoot class="table-light">
+                            <tr>
+                                <td colspan="3" class="text-end fw-semibold">คะแนนรวม:</td>
+                                <td class="text-center fw-bold text-danger fs-6">11</td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="border rounded p-3 text-center">
+                            <div class="text-muted small mb-1">ประเภทการประเมิน</div>
+                            <div class="fw-semibold">Multi Factor</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="border rounded p-3 text-center">
+                            <div class="text-muted small mb-1">คะแนนรวม</div>
+                            <div class="fw-bold fs-5 text-danger">11 / 25</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="border rounded p-3 text-center">
+                            <div class="text-muted small mb-1">ระดับความเสี่ยงรวม</div>
+                            <div><span class="badge bg-danger fs-6">สูง</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab ผลการประเมิน -->
+            <div class="tab-pane fade" id="tabResult" role="tabpanel">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="card border shadow-none h-100">
+                            <div class="card-body">
+                                <h6 class="card-title mb-3"><i class="ri ri-eye-line me-1"></i>ผลการพิจารณาเปิดตรวจสินค้า</h6>
+                                <div class="d-flex align-items-center gap-2 mb-2">
+                                    <span class="badge bg-danger fs-6 px-3 py-2">ต้องเปิดตรวจสินค้า</span>
+                                </div>
+                                <div class="text-muted small">ระดับความเสี่ยง: สูง (คะแนน 11) — อัตราการเปิดตรวจ 100%</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card border shadow-none h-100">
+                            <div class="card-body">
+                                <h6 class="card-title mb-3"><i class="ri ri-test-tube-line me-1"></i>ผลการพิจารณาสุ่มเก็บตัวอย่าง</h6>
+                                <div class="d-flex align-items-center gap-2 mb-2">
+                                    <span class="badge bg-warning fs-6 px-3 py-2">ต้องสุ่มเก็บตัวอย่าง</span>
+                                </div>
+                                <div class="text-muted small mb-2">ประเภทที่ต้องตรวจ:</div>
+                                <div class="d-flex flex-wrap gap-1">
+                                    <span class="badge bg-label-warning">สารตกค้าง</span>
+                                    <span class="badge bg-label-danger">โรคสัตว์น้ำ</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="card border shadow-none">
+                            <div class="card-body">
+                                <h6 class="card-title mb-2"><i class="ri ri-sticky-note-line me-1"></i>ข้อสังเกตประกอบการพิจารณา</h6>
+                                <p class="text-muted mb-0">สินค้าชุดนี้มาจากผู้ประกอบการที่เคยพบปัญหาสารตกค้างในรอบ 12 เดือนที่ผ่านมา และประเทศต้นทางมีการแจ้งเตือนโรคในสัตว์น้ำ จึงจำเป็นต้องเปิดตรวจและสุ่มเก็บตัวอย่างตรวจทั้งสารตกค้างและโรคสัตว์น้ำ</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab ประวัติ -->
+            <div class="tab-pane fade" id="tabHistory" role="tabpanel">
+                <ul class="timeline ms-1">
+                    <li class="timeline-item timeline-item-transparent">
+                        <span class="timeline-point timeline-point-primary"></span>
+                        <div class="timeline-event">
+                            <div class="timeline-header">
+                                <h6 class="mb-0">บันทึกผลการประเมิน</h6>
+                                <small class="text-muted">23/04/2569 09:15 น.</small>
+                            </div>
+                            <p class="mt-1 mb-0 text-muted small">นายประสิทธิ์ มั่นคง ยืนยันผลการประเมิน: ต้องเปิดตรวจสินค้า / ต้องสุ่มเก็บตัวอย่าง (สารตกค้าง, โรคสัตว์น้ำ)</p>
+                        </div>
+                    </li>
+                    <li class="timeline-item timeline-item-transparent">
+                        <span class="timeline-point timeline-point-warning"></span>
+                        <div class="timeline-event">
+                            <div class="timeline-header">
+                                <h6 class="mb-0">บันทึกร่าง</h6>
+                                <small class="text-muted">23/04/2569 08:45 น.</small>
+                            </div>
+                            <p class="mt-1 mb-0 text-muted small">นายประสิทธิ์ มั่นคง บันทึกร่างข้อมูลปัจจัยความเสี่ยง</p>
+                        </div>
+                    </li>
+                    <li class="timeline-item timeline-item-transparent pb-0">
+                        <span class="timeline-point timeline-point-secondary"></span>
+                        <div class="timeline-event">
+                            <div class="timeline-header">
+                                <h6 class="mb-0">สร้างรายการประเมิน</h6>
+                                <small class="text-muted">23/04/2569 08:30 น.</small>
+                            </div>
+                            <p class="mt-1 mb-0 text-muted small">ระบบสร้างรายการประเมินความเสี่ยงจากใบอนุญาต IMP-2026-00022</p>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="d-flex gap-2 justify-content-end mb-4">
+        <a asp-controller="InspectionRiskAssessment" asp-action="Index" class="btn btn-outline-secondary">
+            <i class="ri ri-arrow-left-line me-1"></i>กลับรายการ
+        </a>
+        <a asp-controller="InspectionRiskAssessment" asp-action="Create" class="btn btn-outline-primary">
+            <i class="ri ri-edit-line me-1"></i>แก้ไขผลการประเมิน
+        </a>
+    </div>
+
+</div>

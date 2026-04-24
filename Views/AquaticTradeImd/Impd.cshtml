@@ -1,0 +1,38 @@
+@{
+    ViewData["Title"] = "IMPD - หนังสือกำกับการซื้อขายสัตว์น้ำนำเข้า";
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h4 class="mb-0">IMPD - หนังสือกำกับการซื้อขายสัตว์น้ำนำเข้า</h4>
+            <p class="text-muted small mb-0">รายการ IMPD ที่ผู้ซื้อสร้างจากการยืนยันรับซื้อสัตว์น้ำ</p>
+        </div>
+        <a asp-controller="AquaticTradeImd" asp-action="ImpdCreate" class="btn btn-primary">
+            <i class="ri-add-line me-1"></i>สร้าง IMPD ใหม่
+        </a>
+    </div>
+    <div class="card">
+        <div class="card-datatable table-responsive pt-0">
+            <table class="table table-bordered" style="font-size:0.82rem;">
+                <thead class="table-light">
+                    <tr>
+                        <th class="text-center" style="width:50px;">#</th>
+                        <th>เลขที่ IMPD</th>
+                        <th>อ้างอิง IMD/IMPD</th>
+                        <th>ผู้ขาย</th>
+                        <th>ชนิดสัตว์น้ำ</th>
+                        <th class="text-end" style="width:110px;">น้ำหนัก (กก.)</th>
+                        <th class="text-end" style="width:110px;">คงเหลือ (กก.)</th>
+                        <th class="text-center" style="width:120px;">วันที่</th>
+                        <th class="text-center" style="width:90px;">สถานะ</th>
+                        <th class="text-center" style="width:130px;">จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td class="text-center text-muted" colspan="10">ไม่พบข้อมูล</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,343 @@
+@{
+    ViewData["Title"] = "แจ้งตรวจสินค้า";
+
+    var items = new[]
+    {
+        new { No=1, NotifNo="INS-2026-00051", RequestNo="REQ-2026-00041", LicenseNo="IMP-2026-00021", OperationType="import", OperationText="นำเข้า", ProductName="FROZEN SQUID", Quantity="5,000 กก.", Inspector="นายชำนาญ หาญชำเรือง", InspectDate="21/04/2569 09:00", RiskResult="open",    RiskText="เปิดตรวจ",  RiskClass="bg-label-danger",   SampleResult="sample", SampleText="สุ่มตัวอย่าง", Status="draft",     StatusText="ร่าง",          StatusClass="bg-label-secondary", Signed=false },
+        new { No=2, NotifNo="INS-2026-00050", RequestNo="REQ-2026-00040", LicenseNo="EXP-2026-00018", OperationType="export", OperationText="ส่งออก", ProductName="TUNA FREEZE DRIED", Quantity="10,000 กก.", Inspector="นายสมศักดิ์ ดีงาม", InspectDate="20/04/2569 13:00", RiskResult="noopen", RiskText="ไม่เปิดตรวจ", RiskClass="bg-label-success", SampleResult="nosample", SampleText="ไม่สุ่ม", Status="approved", StatusText="อนุมัติแล้ว",  StatusClass="bg-label-success",   Signed=true  },
+        new { No=3, NotifNo="INS-2026-00049", RequestNo="REQ-2026-00039", LicenseNo="TRN-2026-00009", OperationType="transit", OperationText="นำผ่าน", ProductName="FROZEN SHRIMP",  Quantity="3,000 กก.", Inspector="นายชำนาญ หาญชำเรือง", InspectDate="22/04/2569 10:00", RiskResult="open",    RiskText="เปิดตรวจ",  RiskClass="bg-label-danger",   SampleResult="sample", SampleText="สุ่มตัวอย่าง", Status="pending",   StatusText="รอดำเนินการ",  StatusClass="bg-label-warning",   Signed=false },
+        new { No=4, NotifNo="INS-2026-00048", RequestNo="REQ-2026-00038", LicenseNo="IMP-2026-00020", OperationType="import", OperationText="นำเข้า", ProductName="DRIED FISH",     Quantity="2,500 กก.", Inspector="นายวิเชียร ใจกล้า",     InspectDate="22/04/2569 14:00", RiskResult="noopen", RiskText="ไม่เปิดตรวจ", RiskClass="bg-label-success", SampleResult="nosample", SampleText="ไม่สุ่ม", Status="submitted", StatusText="ยื่นแล้ว",     StatusClass="bg-label-info",      Signed=false },
+        new { No=5, NotifNo="INS-2026-00047", RequestNo="REQ-2026-00037", LicenseNo="EXP-2026-00017", OperationType="export", OperationText="ส่งออก", ProductName="CANNED TUNA",    Quantity="8,000 กก.", Inspector="นายสมศักดิ์ ดีงาม",     InspectDate="19/04/2569 09:30", RiskResult="open",    RiskText="เปิดตรวจ",  RiskClass="bg-label-danger",   SampleResult="nosample", SampleText="ไม่สุ่ม", Status="cancelled", StatusText="ยกเลิก",        StatusClass="bg-label-secondary", Signed=false },
+    };
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <h4 class="fw-bold py-3 mb-4">แจ้งตรวจสินค้า</h4>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card text-center h-100">
+                <div class="card-body py-3">
+                    <div class="text-muted small mb-1">ทั้งหมด</div>
+                    <div class="fw-bold fs-4">@items.Length</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card text-center h-100 border-warning">
+                <div class="card-body py-3">
+                    <div class="text-warning small mb-1"><i class="ri ri-time-line me-1"></i>รอดำเนินการ</div>
+                    <div class="fw-bold fs-4 text-warning">@items.Count(x => x.Status == "pending")</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card text-center h-100 border-danger">
+                <div class="card-body py-3">
+                    <div class="text-danger small mb-1"><i class="ri ri-search-eye-line me-1"></i>เปิดตรวจ</div>
+                    <div class="fw-bold fs-4 text-danger">@items.Count(x => x.RiskResult == "open")</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card text-center h-100 border-success">
+                <div class="card-body py-3">
+                    <div class="text-success small mb-1"><i class="ri ri-checkbox-circle-line me-1"></i>อนุมัติแล้ว</div>
+                    <div class="fw-bold fs-4 text-success">@items.Count(x => x.Status == "approved")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Card -->
+    <div class="card mb-4">
+        <div class="card-header d-flex align-items-center">
+            <h5 class="mb-0"><i class="ri ri-search-line me-2"></i>ค้นหา</h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">เลขที่แจ้งตรวจ</label>
+                    <input type="text" id="filterNotifNo" class="form-control" placeholder="ระบุเลขที่แจ้งตรวจ" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">เลขที่คำขอ / ใบอนุญาต</label>
+                    <input type="text" id="filterReqNo" class="form-control" placeholder="ระบุเลขที่คำขอ/ใบอนุญาต" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">ประเภทการดำเนินการ</label>
+                    <select id="filterType" class="form-select">
+                        <option value="">-- ทั้งหมด --</option>
+                        <option value="import">นำเข้า</option>
+                        <option value="transit">นำผ่าน</option>
+                        <option value="export">ส่งออก</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">สถานะ</label>
+                    <select id="filterStatus" class="form-select">
+                        <option value="">-- ทั้งหมด --</option>
+                        <option value="draft">ร่าง</option>
+                        <option value="submitted">ยื่นแล้ว</option>
+                        <option value="pending">รอดำเนินการ</option>
+                        <option value="approved">อนุมัติแล้ว</option>
+                        <option value="cancelled">ยกเลิก</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row mt-3">
+                <div class="col-12 d-flex gap-2">
+                    <button type="button" id="btnSearch" class="btn btn-primary">
+                        <i class="ri ri-search-line me-1"></i>ค้นหา
+                    </button>
+                    <button type="button" id="btnReset" class="btn btn-outline-secondary">
+                        <i class="ri ri-refresh-line me-1"></i>ล้างค่า
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table Card -->
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">รายการแจ้งตรวจสินค้า</h5>
+            <a asp-controller="InspectionNotification" asp-action="Create" class="btn btn-primary btn-sm">
+                <i class="ri ri-add-line me-1"></i>สร้างใบแจ้งตรวจสินค้า
+            </a>
+        </div>
+        <div class="card-datatable table-responsive">
+            <table class="table table-bordered insp-table">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width:40px" class="text-center">ลำดับ</th>
+                        <th>เลขที่แจ้งตรวจ</th>
+                        <th>เลขที่คำขอ</th>
+                        <th>ประเภท</th>
+                        <th>ชื่อสินค้า / ปริมาณ</th>
+                        <th>ผู้นำตรวจ</th>
+                        <th>วันที่ตรวจ</th>
+                        <th class="text-center">ผลประเมินความเสี่ยง</th>
+                        <th class="text-center">สุ่มตัวอย่าง</th>
+                        <th class="text-center">ลายมือชื่อ</th>
+                        <th class="text-center">สถานะ</th>
+                        <th style="width:130px" class="text-center">จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody id="inspTableBody">
+                    @foreach (var item in items)
+                    {
+                    <tr data-status="@item.Status" data-type="@item.OperationType"
+                        data-notifno="@item.NotifNo.ToLower()" data-reqno="@item.RequestNo.ToLower()">
+                        <td class="text-center">@item.No</td>
+                        <td class="fw-semibold text-primary">@item.NotifNo</td>
+                        <td><small>@item.RequestNo<br />@item.LicenseNo</small></td>
+                        <td>
+                            @if (item.OperationType == "import")
+                            { <span class="badge bg-label-primary">@item.OperationText</span> }
+                            else if (item.OperationType == "export")
+                            { <span class="badge bg-label-success">@item.OperationText</span> }
+                            else
+                            { <span class="badge bg-label-info">@item.OperationText</span> }
+                        </td>
+                        <td>
+                            <div class="fw-semibold">@item.ProductName</div>
+                            <small class="text-muted">@item.Quantity</small>
+                        </td>
+                        <td>@item.Inspector</td>
+                        <td><small>@item.InspectDate</small></td>
+                        <td class="text-center"><span class="badge @item.RiskClass">@item.RiskText</span></td>
+                        <td class="text-center">
+                            @if (item.SampleResult == "sample")
+                            { <span class="badge bg-label-warning">@item.SampleText</span> }
+                            else
+                            { <span class="badge bg-label-secondary">@item.SampleText</span> }
+                        </td>
+                        <td class="text-center">
+                            @if (item.Signed)
+                            { <span class="badge bg-label-success"><i class="ri ri-pen-nib-line me-1"></i>ลงแล้ว</span> }
+                            else
+                            { <span class="badge bg-label-secondary">ยังไม่ลง</span> }
+                        </td>
+                        <td class="text-center"><span class="badge @item.StatusClass">@item.StatusText</span></td>
+                        <td class="text-center">
+                            <div class="d-flex gap-1 justify-content-center">
+                                <a asp-controller="InspectionNotification" asp-action="Detail"
+                                   class="btn btn-icon btn-sm btn-outline-primary"
+                                   data-bs-toggle="tooltip" title="ดูรายละเอียด">
+                                    <i class="ri ri-eye-line"></i>
+                                </a>
+                                @if (item.Status == "draft")
+                                {
+                                    <a asp-controller="InspectionNotification" asp-action="Edit"
+                                       class="btn btn-icon btn-sm btn-outline-warning"
+                                       data-bs-toggle="tooltip" title="แก้ไข">
+                                        <i class="ri ri-pencil-line"></i>
+                                    </a>
+                                    <button type="button" class="btn btn-icon btn-sm btn-outline-danger btn-delete"
+                                            data-no="@item.NotifNo" data-bs-toggle="tooltip" title="ลบ">
+                                        <i class="ri ri-delete-bin-line"></i>
+                                    </button>
+                                }
+                                @if (item.Status == "pending" && !item.Signed)
+                                {
+                                    <button type="button" class="btn btn-icon btn-sm btn-outline-info btn-esign"
+                                            data-no="@item.NotifNo" data-bs-toggle="tooltip" title="ลงลายมือชื่ออิเล็กทรอนิกส์">
+                                        <i class="ri ri-pen-nib-line"></i>
+                                    </button>
+                                }
+                                @if (item.Status == "approved" || item.Status == "submitted")
+                                {
+                                    <button type="button" class="btn btn-icon btn-sm btn-outline-secondary"
+                                            data-bs-toggle="tooltip" title="พิมพ์ PDF">
+                                        <i class="ri ri-printer-line"></i>
+                                    </button>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+            <div id="inspTableEmpty" class="text-center py-4 d-none text-muted">
+                <i class="ri ri-inbox-line fs-3 d-block mb-2"></i>ไม่พบข้อมูล
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Modal: ยืนยันลบ -->
+<div class="modal fade" id="modalDelete" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-danger"><i class="ri ri-delete-bin-line me-2"></i>ยืนยันการลบ</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                คุณต้องการลบรายการ <strong id="deleteTargetNo"></strong> ใช่หรือไม่?<br />
+                <small class="text-muted">การดำเนินการนี้ไม่สามารถเรียกคืนได้</small>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-danger">ยืนยันลบ</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: ลงลายมือชื่ออิเล็กทรอนิกส์ -->
+<div class="modal fade" id="modalESign" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-info"><i class="ri ri-pen-nib-line me-2"></i>ลงลายมือชื่ออิเล็กทรอนิกส์</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">เลขที่ใบแจ้งตรวจ</label>
+                    <input type="text" id="esignTargetNo" class="form-control bg-light" readonly />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">ผู้ลงลายมือชื่อ</label>
+                    <input type="text" class="form-control bg-light" value="นายชำนาญ หาญชำเรือง" readonly />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">ตำแหน่ง</label>
+                    <input type="text" class="form-control bg-light" value="นักวิชาการประมงชำนาญการ" readonly />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">รหัสยืนยัน (PIN) <span class="text-danger">*</span></label>
+                    <input type="password" id="eSignPin" class="form-control" placeholder="ระบุ PIN 6 หลัก" maxlength="6" />
+                </div>
+                <div class="alert alert-info py-2 small mb-0">
+                    <i class="ri ri-information-line me-1"></i>
+                    การลงลายมือชื่ออิเล็กทรอนิกส์มีผลทางกฎหมายเทียบเท่าลายมือชื่อจริง
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-info text-white">
+                    <i class="ri ri-pen-nib-line me-1"></i>ยืนยันลงลายมือชื่อ
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section VendorStyles {
+<link rel="stylesheet" href="~/vendor/libs/flatpickr/flatpickr.css" />
+}
+
+@section PageStyles {
+<style>
+    .insp-table { font-size: 0.82rem; }
+    .insp-table th, .insp-table td { padding: 0.45rem 0.5rem; vertical-align: middle; }
+    .insp-table .btn-icon { width: 1.7rem; height: 1.7rem; }
+</style>
+}
+
+@section VendorScripts {
+<script src="~/vendor/libs/flatpickr/flatpickr.js"></script>
+}
+
+@section PageScripts {
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.bootstrap && bootstrap.Tooltip) {
+        document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (el) {
+            new bootstrap.Tooltip(el);
+        });
+    }
+
+    document.querySelectorAll('.btn-delete').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            document.getElementById('deleteTargetNo').textContent = this.dataset.no;
+            new bootstrap.Modal(document.getElementById('modalDelete')).show();
+        });
+    });
+
+    document.querySelectorAll('.btn-esign').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            document.getElementById('esignTargetNo').value = this.dataset.no;
+            new bootstrap.Modal(document.getElementById('modalESign')).show();
+        });
+    });
+
+    function applyFilter() {
+        var notifno = (document.getElementById('filterNotifNo').value || '').toLowerCase().trim();
+        var reqno   = (document.getElementById('filterReqNo').value || '').toLowerCase().trim();
+        var type    = (document.getElementById('filterType').value || '').trim();
+        var status  = (document.getElementById('filterStatus').value || '').trim();
+        var rows    = document.querySelectorAll('#inspTableBody tr');
+        var visible = 0;
+        rows.forEach(function (row) {
+            var match = true;
+            if (notifno && !(row.dataset.notifno || '').includes(notifno)) match = false;
+            if (reqno   && !(row.dataset.reqno   || '').includes(reqno))   match = false;
+            if (type    && row.dataset.type   !== type)   match = false;
+            if (status  && row.dataset.status !== status) match = false;
+            row.classList.toggle('d-none', !match);
+            if (match) visible++;
+        });
+        document.getElementById('inspTableEmpty').classList.toggle('d-none', visible !== 0);
+    }
+
+    document.getElementById('btnSearch').addEventListener('click', applyFilter);
+    ['filterNotifNo','filterReqNo','filterType','filterStatus'].forEach(function (id) {
+        document.getElementById(id).addEventListener('change', applyFilter);
+        document.getElementById(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') applyFilter(); });
+    });
+    document.getElementById('btnReset').addEventListener('click', function () {
+        ['filterNotifNo','filterReqNo','filterType','filterStatus'].forEach(function (id) {
+            document.getElementById(id).value = '';
+        });
+        applyFilter();
+    });
+});
+</script>
+}

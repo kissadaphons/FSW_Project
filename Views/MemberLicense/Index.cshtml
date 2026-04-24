@@ -1,0 +1,331 @@
+﻿@{
+    ViewData["Title"] = "คำขอใบอนุญาตนำเข้า นำผ่าน ส่งออกสินค้าประมง";
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <div class="d-flex align-items-center justify-content-between mb-1 flex-wrap gap-2">
+        <div>
+            <h4 class="mb-0">คำขอใบอนุญาตนำเข้า นำผ่าน ส่งออกสินค้าประมง</h4>
+            <p class="text-muted small mb-0">รายการคำขอใบอนุญาตทั้งหมด</p>
+        </div>
+        <a asp-controller="MemberLicense" asp-action="Create" class="btn btn-primary">
+            <i class="ri ri-add-line me-1"></i>ยื่นคำขอใหม่
+        </a>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4 mt-1">
+        <div class="col-6 col-md-2">
+            <div class="card text-center h-100">
+                <div class="card-body py-3">
+                    <div class="text-muted small mb-1">ร่าง</div>
+                    <div class="fw-bold fs-4 text-secondary">5</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card text-center h-100">
+                <div class="card-body py-3">
+                    <div class="text-muted small mb-1">รอพิจารณา</div>
+                    <div class="fw-bold fs-4 text-warning">12</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card text-center h-100">
+                <div class="card-body py-3">
+                    <div class="text-muted small mb-1">แจ้งแก้ไข</div>
+                    <div class="fw-bold fs-4 text-danger">3</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card text-center h-100">
+                <div class="card-body py-3">
+                    <div class="text-muted small mb-1">รอชำระค่าธรรมเนียม</div>
+                    <div class="fw-bold fs-4 text-info">4</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card text-center h-100">
+                <div class="card-body py-3">
+                    <div class="text-muted small mb-1">ใบอนุญาตมีผล</div>
+                    <div class="fw-bold fs-4 text-success">47</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card text-center h-100">
+                <div class="card-body py-3">
+                    <div class="text-muted small mb-1">หมดอายุ/ยกเลิก</div>
+                    <div class="fw-bold fs-4 text-secondary">8</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter -->
+    <div class="card mb-3">
+        <div class="card-body py-3">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" id="searchRef" class="form-control" placeholder="ค้นหา" />
+                        <label for="searchRef">เลขที่คำขอ / เลขที่ใบอนุญาต</label>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-floating form-floating-outline">
+                        <select id="filterType" class="form-select">
+                            <option value="">-- ทั้งหมด --</option>
+                            <option>นำเข้า</option>
+                            <option>นำผ่าน</option>
+                            <option>ส่งออก</option>
+                        </select>
+                        <label for="filterType">รูปแบบพิธีการ</label>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-floating form-floating-outline">
+                        <select id="filterStatus" class="form-select">
+                            <option value="">-- ทั้งหมด --</option>
+                            <option>ร่าง</option>
+                            <option>รอพิจารณา</option>
+                            <option>แจ้งแก้ไข</option>
+                            <option>อยู่ระหว่างจัดทำ</option>
+                            <option>รอชำระค่าธรรมเนียม</option>
+                            <option>ใบอนุญาตมีผล</option>
+                            <option>ยกเลิก</option>
+                            <option>หมดอายุ</option>
+                        </select>
+                        <label for="filterStatus">สถานะ</label>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" id="filterDateFrom" class="form-control flatpickr-date" placeholder="ตั้งแต่" />
+                        <label for="filterDateFrom">วันที่ยื่น (ตั้งแต่)</label>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" id="filterDateTo" class="form-control flatpickr-date" placeholder="ถึง" />
+                        <label for="filterDateTo">วันที่ยื่น (ถึง)</label>
+                    </div>
+                </div>
+                <div class="col-md-1">
+                    <button type="button" class="btn btn-primary w-100">
+                        <i class="ri ri-search-line"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- แจ้งเตือนใบอนุญาตใกล้หมดอายุ (req 1.1.13) -->
+    <div class="alert alert-warning d-flex align-items-center gap-2 py-2 mb-3" role="alert">
+        <i class="ri ri-alarm-warning-line fs-5 flex-shrink-0"></i>
+        <div class="small">
+            <strong>แจ้งเตือน:</strong> มีใบอนุญาต <strong>2 รายการ</strong> ที่จะหมดอายุภายใน 30 วัน
+            — <a href="#" class="alert-link">IMP-2026-00022</a>, <a href="#" class="alert-link">EXP-2026-00019</a>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-sm mb-0" style="font-size:0.82rem;">
+                    <thead class="table-light">
+                        <tr>
+                            <th>เลขที่คำขอ / ใบอนุญาต</th>
+                            <th>รูปแบบ</th>
+                            <th>ชื่อสินค้า / HS Code</th>
+                            <th>ประเทศต้นทาง / ปลายทาง</th>
+                            <th>ปริมาณ (กก.)</th>
+                            <th>วันที่ยื่น</th>
+                            <th class="text-center">สถานะ</th>
+                            <th class="text-center">การดำเนินการ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="table-warning">
+                            <td>
+                                <div class="fw-semibold">REQ-2026-00045</div>
+                                <div class="text-muted" style="font-size:0.72rem;">ยังไม่ออกใบอนุญาต</div>
+                            </td>
+                            <td><span class="badge bg-label-primary">นำเข้า</span></td>
+                            <td>
+                                <div>FROZEN SQUID</div>
+                                <div class="text-muted" style="font-size:0.72rem;">0307.43.10</div>
+                            </td>
+                            <td>ญี่ปุ่น</td>
+                            <td>15,000</td>
+                            <td>22/04/2569</td>
+                            <td class="text-center"><span class="badge bg-warning">แจ้งแก้ไข</span></td>
+                            <td class="text-center">
+                                <div class="dropdown">
+                                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                                        <i class="ri ri-more-2-line"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end">
+                                        <li><a class="dropdown-item" asp-controller="MemberLicense" asp-action="Detail"><i class="ri ri-eye-line me-1"></i>ดูรายละเอียด</a></li>
+                                        <li><a class="dropdown-item" asp-controller="MemberLicense" asp-action="Edit"><i class="ri ri-edit-line me-1"></i>แก้ไขและยื่นใหม่</a></li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li><a class="dropdown-item text-danger" href="#"><i class="ri ri-close-circle-line me-1"></i>ยกเลิกคำขอ</a></li>
+                                    </ul>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">REQ-2026-00044</div>
+                                <div class="text-success fw-semibold" style="font-size:0.72rem;">IMP-2026-00023</div>
+                            </td>
+                            <td><span class="badge bg-label-primary">นำเข้า</span></td>
+                            <td>
+                                <div>FRESH TUNA</div>
+                                <div class="text-muted" style="font-size:0.72rem;">0302.31.00</div>
+                            </td>
+                            <td>นอร์เวย์</td>
+                            <td>8,500</td>
+                            <td>20/04/2569</td>
+                            <td class="text-center"><span class="badge bg-label-info">รอชำระค่าธรรมเนียม</span></td>
+                            <td class="text-center">
+                                <div class="dropdown">
+                                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                                        <i class="ri ri-more-2-line"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end">
+                                        <li><a class="dropdown-item" asp-controller="MemberLicense" asp-action="Detail"><i class="ri ri-eye-line me-1"></i>ดูรายละเอียด</a></li>
+                                        <li><a class="dropdown-item" href="#"><i class="ri ri-bank-card-line me-1"></i>ชำระค่าธรรมเนียม</a></li>
+                                    </ul>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">REQ-2026-00042</div>
+                                <div class="text-success fw-semibold" style="font-size:0.72rem;">EXP-2026-00019</div>
+                            </td>
+                            <td><span class="badge bg-label-success">ส่งออก</span></td>
+                            <td>
+                                <div>DRIED SHRIMP</div>
+                                <div class="text-muted" style="font-size:0.72rem;">0306.17.10</div>
+                            </td>
+                            <td>สหรัฐอเมริกา</td>
+                            <td>3,200</td>
+                            <td>15/04/2569</td>
+                            <td class="text-center"><span class="badge bg-success">ใบอนุญาตมีผล</span></td>
+                            <td class="text-center">
+                                <div class="dropdown">
+                                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                                        <i class="ri ri-more-2-line"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end">
+                                        <li><a class="dropdown-item" asp-controller="MemberLicense" asp-action="Detail"><i class="ri ri-eye-line me-1"></i>ดูรายละเอียด / ใบอนุญาต</a></li>
+                                        <li><a class="dropdown-item" href="#"><i class="ri ri-file-copy-line me-1"></i>คัดลอก (Save As) เป็นร่างใหม่</a></li>
+                                        <li><a class="dropdown-item" href="#"><i class="ri ri-file-pdf-line me-1 text-danger"></i>พิมพ์ใบอนุญาต PDF</a></li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li><a class="dropdown-item text-warning" href="#"><i class="ri ri-edit-circle-line me-1"></i>แจ้งขอเปลี่ยนแปลง</a></li>
+                                        <li><a class="dropdown-item text-danger" href="#"><i class="ri ri-close-circle-line me-1"></i>แจ้งขอยกเลิกใบอนุญาต</a></li>
+                                    </ul>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">REQ-2026-00038</div>
+                                <div class="text-success fw-semibold" style="font-size:0.72rem;">IMP-2026-00020</div>
+                            </td>
+                            <td><span class="badge bg-label-primary">นำเข้า</span></td>
+                            <td>
+                                <div>LIVE LOBSTER</div>
+                                <div class="text-muted" style="font-size:0.72rem;">0306.11.00</div>
+                            </td>
+                            <td>ออสเตรเลีย</td>
+                            <td>500</td>
+                            <td>08/04/2569</td>
+                            <td class="text-center"><span class="badge bg-label-secondary">หมดอายุ</span></td>
+                            <td class="text-center">
+                                <div class="dropdown">
+                                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                                        <i class="ri ri-more-2-line"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end">
+                                        <li><a class="dropdown-item" asp-controller="MemberLicense" asp-action="Detail"><i class="ri ri-eye-line me-1"></i>ดูประวัติ</a></li>
+                                        <li><a class="dropdown-item" href="#"><i class="ri ri-file-copy-line me-1"></i>คัดลอกเป็นร่างใหม่</a></li>
+                                    </ul>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="table-light">
+                            <td>
+                                <div class="fw-semibold text-secondary">REQ-2026-00036</div>
+                                <div class="text-muted" style="font-size:0.72rem;">ร่าง ยังไม่ยื่น</div>
+                            </td>
+                            <td><span class="badge bg-label-warning">นำผ่าน</span></td>
+                            <td>
+                                <div>FROZEN SHRIMP</div>
+                                <div class="text-muted" style="font-size:0.72rem;">0306.17.20</div>
+                            </td>
+                            <td>เมียนมา</td>
+                            <td>22,000</td>
+                            <td>—</td>
+                            <td class="text-center"><span class="badge bg-label-secondary">ร่าง</span></td>
+                            <td class="text-center">
+                                <div class="dropdown">
+                                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                                        <i class="ri ri-more-2-line"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end">
+                                        <li><a class="dropdown-item" asp-controller="MemberLicense" asp-action="Edit"><i class="ri ri-edit-line me-1"></i>แก้ไขร่าง</a></li>
+                                        <li><a class="dropdown-item" href="#"><i class="ri ri-send-plane-line me-1"></i>ยื่นคำขอ</a></li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li><a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#modalDelete"><i class="ri ri-delete-bin-line me-1"></i>ลบร่าง</a></li>
+                                    </ul>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Modal ลบร่าง -->
+<div class="modal fade" id="modalDelete" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-danger"><i class="ri ri-delete-bin-line me-1"></i>ยืนยันการลบ</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                ต้องการลบร่างคำขอ <strong>REQ-2026-00036</strong> ใช่หรือไม่?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-danger">ยืนยันลบ</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section VendorStyles {
+<link rel="stylesheet" href="~/vendor/libs/flatpickr/flatpickr.css" />
+}
+
+@section VendorScripts {
+<script src="~/vendor/libs/flatpickr/flatpickr.js"></script>
+}
+
+@section PageScripts {
+<script>
+    flatpickr('.flatpickr-date', { dateFormat: 'd/m/Y', locale: 'th' });
+</script>
+}

@@ -1,0 +1,407 @@
+@{
+    ViewData["Title"] = "รายละเอียดการประเมินความเสี่ยง";
+
+    var evidenceItems = new[]
+    {
+        new { No = 1, Type = "ใบรับรองการวิเคราะห์ (CoA)", Name = "CoA_TUNA_2026.pdf", Remark = "ผลการวิเคราะห์ล่าสุด", AttachedAt = "18/04/2569" },
+        new { No = 2, Type = "ผลการทดสอบจากห้องปฏิบัติการ", Name = "LAB_RESULT_Q1.pdf", Remark = "ผลตรวจ Q1/2569", AttachedAt = "18/04/2569" },
+    };
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <h4 class="mb-1">รายละเอียดการประเมินความเสี่ยง</h4>
+
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider: '>'; font-size: 0.75rem;">
+            <li class="breadcrumb-item">
+                <a href="@Url.Action("Index", "MemberRiskAssessment")" class="text-primary fw-semibold">การประเมินความเสี่ยงตามมาตรการของประเทศคู่ค้า</a>
+            </li>
+            <li class="breadcrumb-item active text-secondary">รายละเอียด</li>
+        </ol>
+    </nav>
+
+    <!-- Status Banner (locked) -->
+    <div class="alert alert-danger d-flex align-items-center gap-3 mb-4">
+        <i class="ri ri-lock-fill fs-4 flex-shrink-0"></i>
+        <div>
+            <strong>สถานะ: ล็อค (ความเสี่ยงสูง)</strong>
+            <div class="small mt-1">รายการ <strong>RA-2026-00003</strong> ถูกล็อคจากผลการประเมินความเสี่ยงระดับสูง
+                หากต้องการดำเนินการต่อ กรุณาลงลายมือชื่ออิเล็กทรอนิกส์เพื่อยืนยัน แล้วยื่นคำขอปลดล็อค
+            </div>
+        </div>
+        <div class="ms-auto d-flex gap-2 flex-shrink-0">
+            <button type="button" class="btn btn-sm btn-outline-light btn-esign">
+                <i class="ri ri-pen-nib-line me-1"></i>ลงลายมือชื่อ
+            </button>
+            <a href="@Url.Action("UnlockRequest", "MemberRiskAssessment")" class="btn btn-sm btn-light">
+                <i class="ri ri-lock-unlock-line me-1"></i>ยื่นคำขอปลดล็อค
+            </a>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="nav-align-top nav-tabs-shadow mb-4">
+        <ul class="nav nav-tabs" role="tablist">
+            <li class="nav-item">
+                <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab"
+                    data-bs-target="#tab-detail" aria-selected="true">
+                    <i class="ri ri-file-list-2-line me-1"></i> รายละเอียด
+                </button>
+            </li>
+            <li class="nav-item">
+                <button type="button" class="nav-link" role="tab" data-bs-toggle="tab"
+                    data-bs-target="#tab-evidence" aria-selected="false">
+                    <i class="ri ri-folder-open-line me-1"></i> หลักฐานประกอบ
+                    <span class="badge bg-label-primary ms-1">@evidenceItems.Length</span>
+                </button>
+            </li>
+            <li class="nav-item">
+                <button type="button" class="nav-link" role="tab" data-bs-toggle="tab"
+                    data-bs-target="#tab-history" aria-selected="false">
+                    <i class="ri ri-history-line me-1"></i> ประวัติการดำเนินการ
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+
+            <!-- ===== TAB 1: รายละเอียด ===== -->
+            <div id="tab-detail" class="tab-pane fade show active" role="tabpanel">
+
+                <!-- ข้อมูลสินค้า -->
+                <div class="accordion accordion-custom-button mb-4" id="accordionProduct">
+                    <div class="accordion-item active">
+                        <h2 class="accordion-header">
+                            <button type="button" class="accordion-button" data-bs-toggle="collapse"
+                                data-bs-target="#collapseProduct" aria-expanded="true">
+                                <i class="icon-base ri ri-box-3-line me-2"></i>ข้อมูลสินค้า
+                            </button>
+                        </h2>
+                        <div id="collapseProduct" class="accordion-collapse collapse show">
+                            <div class="accordion-body p-4">
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold text-muted small">รหัสสินค้า (HS Code)</label>
+                                        <div class="fw-semibold">0303.42</div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold text-muted small">ชื่อสินค้า</label>
+                                        <div class="fw-semibold">FROZEN SQUID</div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold text-muted small">ชนิดสัตว์น้ำ</label>
+                                        <div>ปลาหมึก</div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold text-muted small">ปริมาณ</label>
+                                        <div>5,000 กิโลกรัม</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ประเทศคู่ค้า / มาตรการ -->
+                <div class="accordion accordion-custom-button mb-4" id="accordionTrade">
+                    <div class="accordion-item active">
+                        <h2 class="accordion-header">
+                            <button type="button" class="accordion-button" data-bs-toggle="collapse"
+                                data-bs-target="#collapseTrade" aria-expanded="true">
+                                <i class="icon-base ri ri-global-line me-2"></i>ประเทศคู่ค้า / มาตรการ
+                            </button>
+                        </h2>
+                        <div id="collapseTrade" class="accordion-collapse collapse show">
+                            <div class="accordion-body p-4">
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold text-muted small">ประเทศคู่ค้า</label>
+                                        <div class="fw-semibold">สหรัฐอเมริกา</div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold text-muted small">มาตรการที่เกี่ยวข้อง</label>
+                                        <div>FDA FSMA Rule 2021</div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold text-muted small">ประเภทการดำเนินการ</label>
+                                        <div>ส่งออก</div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold text-muted small">วันที่ยื่นประเมิน</label>
+                                        <div>21/04/2569</div>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label fw-semibold text-muted small">รายละเอียดเพิ่มเติม</label>
+                                        <div class="text-muted">-</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ผลการประเมิน -->
+                <div class="accordion accordion-custom-button mb-4" id="accordionResult">
+                    <div class="accordion-item active">
+                        <h2 class="accordion-header">
+                            <button type="button" class="accordion-button" data-bs-toggle="collapse"
+                                data-bs-target="#collapseResult" aria-expanded="true">
+                                <i class="icon-base ri ri-shield-check-line me-2"></i>ผลการประเมินความเสี่ยง
+                            </button>
+                        </h2>
+                        <div id="collapseResult" class="accordion-collapse collapse show">
+                            <div class="accordion-body p-4">
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold text-muted small">ระดับความเสี่ยง</label>
+                                        <div><span class="badge bg-label-danger fs-6 px-3">สูง</span></div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold text-muted small">คะแนนความเสี่ยง</label>
+                                        <div class="fw-bold text-danger fs-5">8.5 / 10</div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold text-muted small">สถานะการประเมิน</label>
+                                        <div><span class="badge bg-label-danger">ล็อค (ความเสี่ยงสูง)</span></div>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label fw-semibold text-muted small">หมายเหตุจากระบบ</label>
+                                        <div class="alert alert-danger py-2 small mb-0">
+                                            <i class="ri ri-alert-line me-1"></i>
+                                            สินค้าถูกระบุในบัญชีสินค้าที่มีความเสี่ยงสูงตามมาตรการ FDA FSMA Rule 2021 กรุณาแนบหลักฐานและยื่นคำขอปลดล็อค
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <!-- /TAB 1 -->
+
+            <!-- ===== TAB 2: หลักฐานประกอบ ===== -->
+            <div id="tab-evidence" class="tab-pane fade" role="tabpanel">
+                <div class="p-3">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <h6 class="mb-0 fw-semibold"><i class="ri ri-attachment-line me-1"></i>หลักฐานประกอบ</h6>
+                        <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalAddEvidence">
+                            <i class="ri ri-add-line me-1"></i>เพิ่มหลักฐาน
+                        </button>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-bordered align-middle small">
+                            <thead class="table-light text-center">
+                                <tr>
+                                    <th style="width:2rem;">#</th>
+                                    <th>ประเภทหลักฐาน</th>
+                                    <th>ชื่อไฟล์ / ลิงก์</th>
+                                    <th>หมายเหตุ</th>
+                                    <th>วันที่แนบ</th>
+                                    <th style="width:80px">จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var ev in evidenceItems)
+                                {
+                                <tr>
+                                    <td class="text-center text-muted">@ev.No</td>
+                                    <td>@ev.Type</td>
+                                    <td class="text-primary">
+                                        <i class="ri ri-file-pdf-line me-1"></i>@ev.Name
+                                    </td>
+                                    <td>@ev.Remark</td>
+                                    <td class="text-center">@ev.AttachedAt</td>
+                                    <td class="text-center">
+                                        <button type="button" class="btn btn-icon btn-sm btn-outline-primary" data-bs-toggle="tooltip" title="ดาวน์โหลด">
+                                            <i class="ri ri-download-line"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <!-- /TAB 2 -->
+
+            <!-- ===== TAB 3: ประวัติการดำเนินการ ===== -->
+            <div id="tab-history" class="tab-pane fade" role="tabpanel">
+                <div class="p-3">
+                    <h6 class="fw-semibold mb-4"><i class="ri ri-history-line me-1"></i>ประวัติการดำเนินการ</h6>
+                    <ul class="timeline mb-0">
+                        <li class="timeline-item timeline-item-transparent">
+                            <span class="timeline-point timeline-point-danger">
+                                <i class="ri ri-lock-fill"></i>
+                            </span>
+                            <div class="timeline-event">
+                                <div class="timeline-header mb-1">
+                                    <h6 class="timeline-title mb-0">ระบบล็อครายการ (ความเสี่ยงสูง)</h6>
+                                    <span class="text-muted small">21/04/2569 14:30</span>
+                                </div>
+                                <p class="text-muted small mb-1">ระบบประมวลผลระดับความเสี่ยงสูง (8.5/10) ตามมาตรการ FDA FSMA Rule 2021</p>
+                                <span class="badge bg-label-danger">ระบบ</span>
+                            </div>
+                        </li>
+                        <li class="timeline-item timeline-item-transparent">
+                            <span class="timeline-point timeline-point-warning">
+                                <i class="ri ri-time-line"></i>
+                            </span>
+                            <div class="timeline-event">
+                                <div class="timeline-header mb-1">
+                                    <h6 class="timeline-title mb-0">ยื่นคำขอประเมิน</h6>
+                                    <span class="text-muted small">21/04/2569 10:15</span>
+                                </div>
+                                <p class="text-muted small mb-1">ยื่นคำขอประเมินความเสี่ยงสำหรับสินค้า FROZEN SQUID ไปยังสหรัฐอเมริกา</p>
+                                <span class="badge bg-label-secondary">นาย สมชาย ใจดี</span>
+                            </div>
+                        </li>
+                        <li class="timeline-item timeline-item-transparent">
+                            <span class="timeline-point timeline-point-secondary">
+                                <i class="ri ri-file-edit-line"></i>
+                            </span>
+                            <div class="timeline-event">
+                                <div class="timeline-header mb-1">
+                                    <h6 class="timeline-title mb-0">บันทึกร่าง</h6>
+                                    <span class="text-muted small">21/04/2569 09:00</span>
+                                </div>
+                                <p class="text-muted small mb-1">สร้างและบันทึกร่างการประเมินความเสี่ยง</p>
+                                <span class="badge bg-label-secondary">นาย สมชาย ใจดี</span>
+                            </div>
+                        </li>
+                        <li class="timeline-item">
+                            <span class="timeline-point timeline-point-primary">
+                                <i class="ri ri-add-circle-line"></i>
+                            </span>
+                            <div class="timeline-event">
+                                <div class="timeline-header mb-1">
+                                    <h6 class="timeline-title mb-0">สร้างรายการใหม่</h6>
+                                    <span class="text-muted small">21/04/2569 08:45</span>
+                                </div>
+                                <p class="text-muted small mb-0">เริ่มต้นสร้างรายการประเมินความเสี่ยง RA-2026-00003</p>
+                                <span class="badge bg-label-primary">นาย สมชาย ใจดี</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <!-- /TAB 3 -->
+
+        </div>
+    </div>
+
+    <!-- Back button -->
+    <div class="d-flex justify-content-between align-items-center mt-2 mb-6">
+        <a href="@Url.Action("Index", "MemberRiskAssessment")" class="btn btn-outline-secondary">
+            <i class="ri ri-arrow-left-line me-1"></i>กลับรายการ
+        </a>
+    </div>
+
+</div>
+
+<!-- Modal: ลงลายมือชื่ออิเล็กทรอนิกส์ -->
+<div class="modal fade" id="modalESign" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-info"><i class="ri ri-pen-nib-line me-2"></i>ลงลายมือชื่ออิเล็กทรอนิกส์</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">ผู้ลงลายมือชื่อ</label>
+                    <input type="text" class="form-control bg-light" value="นาย สมชาย ใจดี" readonly />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">ประเภทสมาชิก</label>
+                    <input type="text" class="form-control bg-light" value="ผู้ประกอบการส่งออก" readonly />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">วันที่ลงลายมือชื่อ</label>
+                    <input type="text" class="form-control bg-light" value="23/04/2569" readonly />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">รหัสยืนยัน (PIN) <span class="text-danger">*</span></label>
+                    <input type="password" id="eSignPin" class="form-control" placeholder="ระบุ PIN 6 หลัก" maxlength="6" />
+                </div>
+                <div class="alert alert-info py-2 small mb-0">
+                    <i class="ri ri-information-line me-1"></i>
+                    การลงลายมือชื่ออิเล็กทรอนิกส์มีผลทางกฎหมายเทียบเท่าลายมือชื่อจริง
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-info text-white" id="btnConfirmESign">
+                    <i class="ri ri-pen-nib-line me-1"></i>ยืนยันลงลายมือชื่อ
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: เพิ่มหลักฐาน -->
+<div class="modal fade" id="modalAddEvidence" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="ri ri-attachment-line me-2"></i>เพิ่มหลักฐานประกอบ</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">ประเภทหลักฐาน <span class="text-danger">*</span></label>
+                        <select id="modalEvidenceType" class="form-select">
+                            <option value="">-- เลือก --</option>
+                            <option value="cert">ใบรับรองการวิเคราะห์ (CoA)</option>
+                            <option value="health">ใบรับรองสุขอนามัย (HC)</option>
+                            <option value="test">ผลการทดสอบจากห้องปฏิบัติการ</option>
+                            <option value="audit">รายงานการตรวจประเมิน</option>
+                            <option value="link">ลิงก์ข้อมูลอ้างอิง</option>
+                            <option value="other">อื่นๆ</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">ไฟล์แนบ</label>
+                        <input type="file" id="modalEvidenceFile" class="form-control" accept=".pdf,.jpg,.jpeg,.png,.xlsx" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">ลิงก์อ้างอิง (ถ้ามี)</label>
+                        <input type="url" id="modalEvidenceLink" class="form-control" placeholder="https://" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">หมายเหตุ</label>
+                        <input type="text" id="modalEvidenceRemark" class="form-control" placeholder="อธิบายหลักฐาน..." />
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-primary">
+                    <i class="ri ri-save-line me-1"></i>บันทึก
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.bootstrap && bootstrap.Tooltip) {
+        document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (el) {
+            new bootstrap.Tooltip(el);
+        });
+    }
+    document.querySelectorAll('.btn-esign').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            new bootstrap.Modal(document.getElementById('modalESign')).show();
+        });
+    });
+});
+</script>
+}

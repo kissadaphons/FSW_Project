@@ -1,0 +1,165 @@
+@{
+    ViewData["Title"] = "กำหนดผู้มีอำนาจลงนาม";
+}
+
+@section PageStyles {
+    <style>
+        .signatory-table {
+            font-size: 0.82rem;
+        }
+        .signatory-table th,
+        .signatory-table td {
+            padding: 0.5rem 0.6rem;
+            vertical-align: middle;
+        }
+    </style>
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-1">กำหนดผู้มีอำนาจลงนาม</h4>
+            <small class="text-muted">กำหนด แก้ไข ยกเลิก ผู้มีอำนาจลงนาม ช่วงวันที่รักษาการ และตำแหน่งที่แสดงในใบอนุญาตของแต่ละหน่วยงาน</small>
+        </div>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addSignatoryModal">
+            <i class="ri-user-add-line me-1"></i> เพิ่มผู้มีอำนาจลงนาม
+        </button>
+    </div>
+
+    <div class="card">
+        <div class="card-header pb-0">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label mb-1">หน่วยงาน</label>
+                    <select class="form-select form-select-sm" id="filterAgency">
+                        <option value="">-- ทุกหน่วยงาน --</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label mb-1">สถานะ</label>
+                    <select class="form-select form-select-sm" id="filterStatus">
+                        <option value="">-- ทุกสถานะ --</option>
+                        <option value="active">ใช้งาน</option>
+                        <option value="acting">รักษาการ</option>
+                        <option value="cancelled">ยกเลิก</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label mb-1">ค้นหาชื่อ</label>
+                    <input type="text" class="form-control form-control-sm" id="filterName" placeholder="ชื่อ-นามสกุล..." />
+                </div>
+                <div class="col-md-2">
+                    <button type="button" class="btn btn-sm btn-outline-secondary w-100" onclick="clearFilters()">
+                        <i class="ri-refresh-line me-1"></i>ล้างตัวกรอง
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="card-datatable table-responsive pt-0">
+            <table class="table table-bordered signatory-table" id="signatoryTable">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width:50px;" class="text-center">#</th>
+                        <th>ชื่อ-นามสกุล</th>
+                        <th>ตำแหน่ง (ที่แสดงในใบอนุญาต)</th>
+                        <th>หน่วยงาน</th>
+                        <th style="width:120px;" class="text-center">ประเภท</th>
+                        <th style="width:120px;" class="text-center">วันที่เริ่มรักษาการ</th>
+                        <th style="width:120px;" class="text-center">วันที่สิ้นสุดรักษาการ</th>
+                        <th style="width:90px;" class="text-center">สถานะ</th>
+                        <th style="width:120px;" class="text-center">จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="text-center text-muted" colspan="9">ไม่พบข้อมูล</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add/Edit Signatory Modal -->
+<div class="modal fade" id="addSignatoryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="signatoryModalTitle">เพิ่มผู้มีอำนาจลงนาม</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="signatoryForm">
+                    <input type="hidden" id="signatoryId" />
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">ชื่อ-นามสกุล <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="fullName" placeholder="กรอกชื่อ-นามสกุล" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">หน่วยงาน <span class="text-danger">*</span></label>
+                            <select class="form-select" id="agency" required>
+                                <option value="">-- เลือกหน่วยงาน --</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">ตำแหน่ง (ที่แสดงในใบอนุญาต) <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="positionTitle" placeholder="ระบุตำแหน่งที่จะแสดงในใบอนุญาต" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">ประเภท <span class="text-danger">*</span></label>
+                            <select class="form-select" id="signatoryType" onchange="toggleActingDates(this.value)" required>
+                                <option value="">-- เลือกประเภท --</option>
+                                <option value="regular">ปกติ</option>
+                                <option value="acting">รักษาการ / ปฏิบัติหน้าที่</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4" id="actingStartGroup" style="display:none;">
+                            <label class="form-label">วันที่เริ่มรักษาการ</label>
+                            <input type="date" class="form-control" id="actingStart" />
+                        </div>
+                        <div class="col-md-4" id="actingEndGroup" style="display:none;">
+                            <label class="form-label">วันที่สิ้นสุดรักษาการ</label>
+                            <input type="date" class="form-control" id="actingEnd" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">สถานะ</label>
+                            <select class="form-select" id="signatoryStatus">
+                                <option value="active">ใช้งาน</option>
+                                <option value="cancelled">ยกเลิก</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-primary" onclick="saveSignatory()">
+                    <i class="ri-save-line me-1"></i>บันทึก
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+    <script>
+        function toggleActingDates(val) {
+            const show = val === 'acting';
+            document.getElementById('actingStartGroup').style.display = show ? '' : 'none';
+            document.getElementById('actingEndGroup').style.display = show ? '' : 'none';
+        }
+
+        function clearFilters() {
+            document.getElementById('filterAgency').value = '';
+            document.getElementById('filterStatus').value = '';
+            document.getElementById('filterName').value = '';
+        }
+
+        function saveSignatory() {
+            // TODO: implement save via AJAX
+            bootstrap.Modal.getInstance(document.getElementById('addSignatoryModal')).hide();
+        }
+    </script>
+}

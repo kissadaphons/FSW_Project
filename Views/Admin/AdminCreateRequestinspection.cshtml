@@ -1,0 +1,474 @@
+﻿@{
+    ViewData["Title"] = "สร้างคำขอแจ้งตรวจสินค้า (บันทึกภายหลัง)";
+}
+
+@section VendorStyles {
+<link rel="stylesheet" href="~/vendor/libs/select2/select2.css" />
+<link rel="stylesheet" href="~/vendor/libs/flatpickr/flatpickr.css" />
+}
+
+@section VendorScripts {
+<script src="~/vendor/libs/select2/select2.js"></script>
+<script src="~/vendor/libs/flatpickr/flatpickr.js"></script>
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <h4 class="mb-1">สร้างคำขอแจ้งตรวจสินค้า</h4>
+    <p class="mb-1 text-muted">บันทึกภายหลัง — กรณีระบบอิเล็กทรอนิกส์ขัดข้อง หรือผู้ประกอบการไม่สามารถยื่นได้</p>
+
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider: '>'; font-size:0.75rem;">
+            <li class="breadcrumb-item">
+                <a asp-controller="Admin" asp-action="Index1" class="text-primary fw-semibold">พิจารณาอนุมัติคำขอแจ้งตรวจสินค้า</a>
+            </li>
+            <li class="breadcrumb-item active text-secondary">สร้างคำขอแจ้งตรวจสินค้า (บันทึกภายหลัง)</li>
+        </ol>
+    </nav>
+
+    <div class="alert alert-warning d-flex align-items-start gap-2 mb-4">
+        <i class="ri ri-information-line fs-5 mt-1 flex-shrink-0"></i>
+        <div class="small">
+            <strong>โหมดบันทึกภายหลัง:</strong> ใช้สำหรับกรณีที่ผู้ประกอบการไม่สามารถยื่นคำขอผ่านระบบได้ เจ้าหน้าที่ดำเนินการบันทึกแทน ข้อมูลทั้งหมดต้องเป็นข้อมูลจริง ณ วันที่นำเข้า/ส่งออก/นำผ่านจริง
+        </div>
+    </div>
+
+    <!-- Card 1: เลือกใบอนุญาต -->
+    <div class="card mb-4">
+        <div class="card-header d-flex align-items-center gap-2">
+            <i class="ri ri-file-paper-2-line text-primary fs-5"></i>
+            <h5 class="mb-0">ข้อมูลใบอนุญาต</h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="form-floating form-floating-outline">
+                        <select id="licenseSelect" class="form-select select2">
+                            <option value="">-- เลือกใบอนุญาต --</option>
+                            <option value="IMP-2026-00022" selected>IMP-2026-00022 — FROZEN SQUID (ญี่ปุ่น)</option>
+                            <option value="IMP-2026-00021">IMP-2026-00021 — FRESH TUNA (นอร์เวย์)</option>
+                            <option value="EXP-2026-00018">EXP-2026-00018 — DRIED SHRIMP (ส่งออก)</option>
+                        </select>
+                        <label for="licenseSelect">เลขที่ใบอนุญาต <span class="text-danger">*</span></label>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" id="operationType" class="form-control bg-light" value="นำเข้า" readonly />
+                        <label for="operationType">รูปแบบพิธีการ</label>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" id="licenseStatus" class="form-control bg-light" value="อนุมัติ" readonly />
+                        <label for="licenseStatus">สถานะใบอนุญาต</label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" id="operatorName" class="form-control bg-light" value="บริษัท ซีฟู้ด เอ็กซ์ปอร์ต จำกัด" readonly />
+                        <label for="operatorName">ชื่อผู้ประกอบการ</label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" id="goodsName" class="form-control bg-light" value="FROZEN SQUID" readonly />
+                        <label for="goodsName">ชื่อสินค้า</label>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" id="originCountry" class="form-control bg-light" value="ญี่ปุ่น" readonly />
+                        <label for="originCountry">ประเทศต้นทาง</label>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" id="transportType" class="form-control bg-light" value="เรือ" readonly />
+                        <label for="transportType">ช่องทาง</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 2: ข้อมูลการแจ้งตรวจ -->
+    <div class="card mb-4">
+        <div class="card-header d-flex align-items-center gap-2">
+            <i class="ri ri-calendar-check-line text-primary fs-5"></i>
+            <h5 class="mb-0">ข้อมูลการแจ้งตรวจสินค้า</h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" id="inspectDate" class="form-control flatpickr-date" placeholder="วันที่นัดตรวจ" />
+                        <label for="inspectDate">วันที่และเวลาที่ต้องการตรวจ <span class="text-danger">*</span></label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" id="inspectOfficer" class="form-control" placeholder="ชื่อผู้นำตรวจ" />
+                        <label for="inspectOfficer">ผู้นำตรวจ <span class="text-danger">*</span></label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" id="inspectTel" class="form-control" placeholder="เบอร์โทร" />
+                        <label for="inspectTel">เบอร์โทรติดต่อผู้นำตรวจ <span class="text-danger">*</span></label>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" id="storageLocation" class="form-control" placeholder="สถานที่เก็บสินค้า" />
+                        <label for="storageLocation">สถานที่เก็บสินค้า <span class="text-danger">*</span></label>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" id="vehicleNo" class="form-control" placeholder="หมายเลขยานพาหนะ" />
+                        <label for="vehicleNo">หมายเลขยานพาหนะ</label>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" id="portDock" class="form-control" placeholder="ท่า/ด่าน" />
+                        <label for="portDock">ท่าเทียบเรือ / ด่าน</label>
+                    </div>
+                </div>
+
+                <!-- ปริมาณจริง -->
+                <div class="col-12">
+                    <h6 class="text-muted small fw-semibold mb-2 mt-1">ปริมาณสินค้าจริง ณ วันที่นำเข้า/ส่งออก/นำผ่านจริง</h6>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-floating form-floating-outline">
+                        <input type="number" id="actualQty" class="form-control" placeholder="ปริมาณ" />
+                        <label for="actualQty">ปริมาณ (กก.) <span class="text-danger">*</span></label>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-floating form-floating-outline">
+                        <input type="number" id="actualUnit" class="form-control" placeholder="จำนวนหีบห่อ" />
+                        <label for="actualUnit">จำนวนหีบห่อ</label>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-floating form-floating-outline">
+                        <input type="number" id="containerCount" class="form-control" placeholder="จำนวนตู้" />
+                        <label for="containerCount">จำนวนตู้คอนเทนเนอร์</label>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-floating form-floating-outline">
+                        <select id="weightUnit" class="form-select">
+                            <option>กิโลกรัม</option>
+                            <option>เมตริกตัน</option>
+                            <option>ปอนด์</option>
+                        </select>
+                        <label for="weightUnit">หน่วย</label>
+                    </div>
+                </div>
+
+                <!-- หมายเลขตู้คอนเทนเนอร์ -->
+                <div class="col-12">
+                    <label class="form-label small fw-semibold">หมายเลขตู้คอนเทนเนอร์ (เพิ่ม/ลบได้)</label>
+                    <div id="containerList">
+                        <div class="input-group mb-2">
+                            <input type="text" class="form-control" placeholder="หมายเลขตู้ เช่น ABCU1234567" />
+                            <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeContainer(this)">
+                                <i class="ri ri-delete-bin-line"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="addContainer()">
+                        <i class="ri ri-add-line me-1"></i>เพิ่มหมายเลขตู้
+                    </button>
+                </div>
+
+                <!-- หมายเหตุ -->
+                <div class="col-12">
+                    <div class="form-floating form-floating-outline">
+                        <textarea id="remarkNote" class="form-control" style="height:80px" placeholder="หมายเหตุ"></textarea>
+                        <label for="remarkNote">หมายเหตุ / เหตุผลที่ต้องบันทึกภายหลัง</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 3: เอกสารประกอบ -->
+    <div class="card mb-4">
+        <div class="card-header d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-2">
+                <i class="ri ri-folder-open-line text-primary fs-5"></i>
+                <h5 class="mb-0">เอกสารประกอบ</h5>
+            </div>
+            <button type="button" class="btn btn-outline-primary btn-sm" onclick="addDocRow()">
+                <i class="ri ri-add-line me-1"></i>เพิ่มเอกสาร
+            </button>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered mb-0" id="docTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width:30%">ประเภทเอกสาร <span class="text-danger">*</span></th>
+                            <th style="width:25%">เลขที่เอกสาร</th>
+                            <th style="width:15%">ประเทศผู้ออก</th>
+                            <th style="width:20%">แนบไฟล์</th>
+                            <th style="width:10%" class="text-center">ลบ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <select class="form-select form-select-sm">
+                                    <option>EU Catch Certificate</option>
+                                    <option>Health Certificate</option>
+                                    <option>Invoice</option>
+                                    <option>Bill of Lading</option>
+                                    <option>ATIGA e-Form D</option>
+                                    <option>อื่นๆ</option>
+                                </select>
+                            </td>
+                            <td><input type="text" class="form-control form-control-sm" placeholder="เลขที่เอกสาร" /></td>
+                            <td><input type="text" class="form-control form-control-sm" placeholder="ประเทศ" /></td>
+                            <td><input type="file" class="form-control form-control-sm" /></td>
+                            <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger" onclick="removeDocRow(this)"><i class="ri ri-delete-bin-line"></i></button></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <select class="form-select form-select-sm">
+                                    <option>EU Catch Certificate</option>
+                                    <option selected>Health Certificate</option>
+                                    <option>Invoice</option>
+                                    <option>Bill of Lading</option>
+                                    <option>ATIGA e-Form D</option>
+                                    <option>อื่นๆ</option>
+                                </select>
+                            </td>
+                            <td><input type="text" class="form-control form-control-sm" placeholder="เลขที่เอกสาร" /></td>
+                            <td><input type="text" class="form-control form-control-sm" placeholder="ประเทศ" /></td>
+                            <td><input type="file" class="form-control form-control-sm" /></td>
+                            <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger" onclick="removeDocRow(this)"><i class="ri ri-delete-bin-line"></i></button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 4: ผลการประเมินความเสี่ยง -->
+    <div class="card border-danger mb-4">
+        <div class="card-header bg-danger text-white d-flex align-items-center gap-2">
+            <i class="ri ri-radar-line fs-5"></i>
+            <h5 class="mb-0 text-white">ผลการประเมินความเสี่ยง (ระบบประมวลผลอัตโนมัติ)</h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="border rounded p-3 text-center">
+                        <div class="text-muted small mb-1">ระดับความเสี่ยงรวม</div>
+                        <span class="badge bg-danger fs-6 px-3 py-2">สูง (คะแนน 11/25)</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="border rounded p-3 text-center">
+                        <div class="text-muted small mb-1">ผลการพิจารณาเปิดตรวจ</div>
+                        <span class="badge bg-danger fs-6 px-3 py-2">ต้องเปิดตรวจสินค้า</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="border rounded p-3 text-center">
+                        <div class="text-muted small mb-1">ผลการพิจารณาสุ่มตัวอย่าง</div>
+                        <span class="badge bg-warning fs-6 px-3 py-2">ต้องสุ่มเก็บตัวอย่าง</span>
+                        <div class="mt-1">
+                            <span class="badge bg-label-warning">สารตกค้าง</span>
+                            <span class="badge bg-label-danger">โรคสัตว์น้ำ</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="border rounded p-3 bg-light">
+                        <div class="text-muted small mb-1 fw-semibold">ปัจจัยความเสี่ยงหลักที่ระบบตรวจพบ</div>
+                        <ul class="mb-0 ps-3">
+                            <li class="small text-danger">ประวัติการนำเข้า: <strong>พบสารตกค้างในรอบ 12 เดือน</strong></li>
+                            <li class="small text-danger">ประเทศต้นทาง (ญี่ปุ่น): <strong>มีการแจ้งเตือนโรคในปลาหมึก</strong></li>
+                            <li class="small text-warning">มาตรการของประเทศคู่ค้า: <strong>ระดับปานกลาง</strong></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- มาตรการควบคุมพิเศษ (ข้อ 10) -->
+                <div class="col-12">
+                    <div class="border rounded p-3 border-warning bg-label-warning">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <i class="ri ri-alert-line text-warning fs-5"></i>
+                            <strong class="small">มาตรการควบคุมพิเศษที่ต้องดำเนินการ</strong>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <span class="badge bg-warning">ตรวจสอบชนิดและปริมาณ ณ สถานประกอบการปลายทาง</span>
+                            <span class="badge bg-danger">อายัดสินค้าระหว่างรอผลตรวจวิเคราะห์</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Override -->
+                <div class="col-12">
+                    <div class="border rounded p-3 border-secondary">
+                        <h6 class="mb-3"><i class="ri ri-edit-circle-line me-1 text-secondary"></i>การปรับเปลี่ยนผลโดยเจ้าหน้าที่ (ถ้ามี)</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">ปรับผลการเปิดตรวจสินค้า</label>
+                                <div class="d-flex gap-3 flex-wrap">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="overrideInspect" id="ovInspectAuto" value="auto" checked />
+                                        <label class="form-check-label small" for="ovInspectAuto">ตามระบบประเมิน</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="overrideInspect" id="ovForce" value="force" onchange="toggleOverride()" />
+                                        <label class="form-check-label small" for="ovForce"><span class="badge bg-label-danger">บังคับเปิดตรวจ</span></label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="overrideInspect" id="ovSkip" value="skip" onchange="toggleOverride()" />
+                                        <label class="form-check-label small" for="ovSkip"><span class="badge bg-label-success">ยกเว้นเปิดตรวจ</span></label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">ปรับผลการสุ่มตัวอย่าง</label>
+                                <div class="d-flex gap-3 flex-wrap">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="overrideSample" id="ovSampleAuto" value="auto" checked />
+                                        <label class="form-check-label small" for="ovSampleAuto">ตามระบบประเมิน</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="overrideSample" id="ovForceSample" value="force" onchange="toggleOverride()" />
+                                        <label class="form-check-label small" for="ovForceSample"><span class="badge bg-label-warning">บังคับสุ่ม</span></label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="overrideSample" id="ovSkipSample" value="skip" onchange="toggleOverride()" />
+                                        <label class="form-check-label small" for="ovSkipSample"><span class="badge bg-label-success">ยกเว้นสุ่ม</span></label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12" id="overrideReasonBox" style="display:none;">
+                                <div class="form-floating form-floating-outline">
+                                    <textarea id="overrideReason" class="form-control" style="height:80px" placeholder="เหตุผล"></textarea>
+                                    <label for="overrideReason">เหตุผลการปรับผลการประเมิน <span class="text-danger">*</span></label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- รายการสุ่มตัวอย่าง (เพิ่ม/ลบได้ ข้อ 12) -->
+                        <div class="mt-3" id="sampleTagSection">
+                            <div class="text-muted small mb-2 fw-semibold">รายการตรวจวิเคราะห์ที่ต้องสุ่ม (เพิ่ม/ลบได้):</div>
+                            <div class="d-flex flex-wrap gap-2 mb-2" id="sampleTags">
+                                <span class="badge bg-warning">สารตกค้าง <a href="#" class="text-white ms-1 text-decoration-none" onclick="return removeTag(this)">×</a></span>
+                                <span class="badge bg-danger">โรคสัตว์น้ำ <a href="#" class="text-white ms-1 text-decoration-none" onclick="return removeTag(this)">×</a></span>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <select id="addSampleType" class="form-select form-select-sm" style="max-width:200px">
+                                    <option value="">-- เพิ่มรายการ --</option>
+                                    <option>กายภาพ</option>
+                                    <option>ชนิดพันธุ์</option>
+                                    <option>สารตกค้าง</option>
+                                    <option>โรคสัตว์น้ำ</option>
+                                    <option>อื่นๆ</option>
+                                </select>
+                                <button type="button" class="btn btn-outline-primary btn-sm" onclick="addSampleTag()">
+                                    <i class="ri ri-add-line me-1"></i>เพิ่ม
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 5: e-Sign -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="ri ri-pen-nib-line me-2"></i>ลงลายมือชื่ออิเล็กทรอนิกส์</h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-5">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" id="officerName" class="form-control bg-light" value="นางสาวสมหญิง ใจดี" readonly />
+                        <label for="officerName">เจ้าหน้าที่ผู้บันทึก</label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" id="officerPosition" class="form-control bg-light" value="นักวิชาการประมงปฏิบัติการ" readonly />
+                        <label for="officerPosition">ตำแหน่ง</label>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-floating form-floating-outline">
+                        <input type="password" id="esignPin" class="form-control" placeholder="PIN" />
+                        <label for="esignPin">PIN ลายมือชื่ออิเล็กทรอนิกส์</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="d-flex gap-2 justify-content-end mb-4 flex-wrap">
+        <a asp-controller="Admin" asp-action="Index1" class="btn btn-outline-secondary">
+            <i class="ri ri-arrow-left-line me-1"></i>ยกเลิก
+        </a>
+        <button type="button" class="btn btn-outline-primary">
+            <i class="ri ri-save-line me-1"></i>บันทึกร่าง
+        </button>
+        <button type="button" class="btn btn-success">
+            <i class="ri ri-send-plane-line me-1"></i>ยื่นคำขอ (บันทึกภายหลัง)
+        </button>
+    </div>
+
+</div>
+
+@section PageScripts {
+<script>
+    // flatpickr datetime
+    flatpickr('#inspectDate', { enableTime: true, dateFormat: 'd/m/Y H:i', locale: 'th', time_24hr: true });
+
+    // select2
+    $('.select2').select2({ placeholder: '-- เลือก --', allowClear: true });
+
+    // ตู้คอนเทนเนอร์ เพิ่ม/ลบ
+    function addContainer() {
+        var row = '<div class="input-group mb-2"><input type="text" class="form-control" placeholder="หมายเลขตู้ เช่น ABCU1234567" /><button type="button" class="btn btn-outline-danger btn-sm" onclick="removeContainer(this)"><i class="ri ri-delete-bin-line"></i></button></div>';
+        document.getElementById('containerList').insertAdjacentHTML('beforeend', row);
+    }
+    function removeContainer(btn) { btn.closest('.input-group').remove(); }
+
+    // เอกสาร เพิ่ม/ลบ
+    function addDocRow() {
+        var row = '<tr><td><select class="form-select form-select-sm"><option>EU Catch Certificate</option><option>Health Certificate</option><option>Invoice</option><option>Bill of Lading</option><option>ATIGA e-Form D</option><option>อื่นๆ</option></select></td><td><input type="text" class="form-control form-control-sm" placeholder="เลขที่เอกสาร" /></td><td><input type="text" class="form-control form-control-sm" placeholder="ประเทศ" /></td><td><input type="file" class="form-control form-control-sm" /></td><td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger" onclick="removeDocRow(this)"><i class="ri ri-delete-bin-line"></i></button></td></tr>';
+        document.querySelector('#docTable tbody').insertAdjacentHTML('beforeend', row);
+    }
+    function removeDocRow(btn) { btn.closest('tr').remove(); }
+
+    // override toggle
+    function toggleOverride() {
+        var anyOverride = document.querySelector('input[name="overrideInspect"]:checked').value !== 'auto' ||
+                          document.querySelector('input[name="overrideSample"]:checked').value !== 'auto';
+        document.getElementById('overrideReasonBox').style.display = anyOverride ? 'block' : 'none';
+    }
+
+    // sample tags
+    function removeTag(el) { el.closest('.badge').remove(); return false; }
+    function addSampleTag() {
+        var sel = document.getElementById('addSampleType');
+        if (!sel.value) return;
+        var tag = '<span class="badge bg-secondary">' + sel.value + ' <a href="#" class="text-white ms-1 text-decoration-none" onclick="return removeTag(this)">×</a></span>';
+        document.getElementById('sampleTags').insertAdjacentHTML('beforeend', tag);
+        sel.value = '';
+    }
+</script>
+}

@@ -1,0 +1,96 @@
+@{
+    ViewData["Title"] = "บันทึกใบอนุญาตนำเข้า นำผ่าน ส่งออก (บันทึกภายหลัง)";
+}
+
+@section PageStyles {
+    <style>
+        .license-record-table { font-size: 0.82rem; }
+        .license-record-table th, .license-record-table td { padding: 0.5rem 0.6rem; vertical-align: middle; }
+    </style>
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <div class="d-flex align-items-center justify-content-between mb-1 flex-wrap gap-2">
+        <div>
+            <h4 class="mb-0">บันทึกใบอนุญาตนำเข้า นำผ่าน ส่งออก (บันทึกภายหลัง)</h4>
+            <p class="text-muted small mb-0">สำหรับบันทึกข้อมูลกรณีระบบอิเล็กทรอนิกส์ขัดข้อง หรือไม่สามารถยื่นคำขอตามปกติได้</p>
+        </div>
+        <a asp-controller="LicenseRecord" asp-action="Create" class="btn btn-primary">
+            <i class="ri ri-add-line me-1"></i>บันทึกใหม่
+        </a>
+    </div>
+
+    <!-- Filter -->
+    <div class="card my-4">
+        <div class="card-body py-3">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label mb-1">รูปแบบการผ่านพิธีการ</label>
+                    <select class="form-select form-select-sm" id="filterMode">
+                        <option value="">-- ทั้งหมด --</option>
+                        <option>นำเข้า</option>
+                        <option>นำผ่าน</option>
+                        <option>ส่งออก</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label mb-1">สถานะ</label>
+                    <select class="form-select form-select-sm" id="filterStatus">
+                        <option value="">-- ทั้งหมด --</option>
+                        <option value="draft">ร่าง</option>
+                        <option value="submitted">ยื่นแล้ว</option>
+                        <option value="approved">อนุมัติแล้ว</option>
+                        <option value="cancelled">ยกเลิก</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label mb-1">ค้นหาเลขที่คำขอ / ใบอนุญาต</label>
+                    <input type="text" class="form-control form-control-sm" id="filterKeyword" placeholder="เลขที่คำขอ..." />
+                </div>
+                <div class="col-md-3">
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label class="form-label mb-1">วันที่ยื่น (จาก)</label>
+                            <input type="date" class="form-control form-control-sm" id="filterDateFrom" />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label mb-1">ถึง</label>
+                            <input type="date" class="form-control form-control-sm" id="filterDateTo" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-datatable table-responsive pt-0">
+            <table class="table table-bordered license-record-table" id="licenseRecordTable">
+                <thead class="table-light">
+                    <tr>
+                        <th class="text-center" style="width:50px;">#</th>
+                        <th>เลขที่คำขอ</th>
+                        <th>เลขที่ใบอนุญาต</th>
+                        <th>รูปแบบ</th>
+                        <th>ประเภทสินค้า</th>
+                        <th class="text-center" style="width:120px;">วันที่บันทึก</th>
+                        <th class="text-center" style="width:90px;">สถานะ</th>
+                        <th class="text-center" style="width:130px;">จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="text-center text-muted" colspan="8">ไม่พบข้อมูล</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+    <script>
+        // TODO: Load data via AJAX
+    </script>
+}

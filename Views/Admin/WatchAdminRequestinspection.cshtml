@@ -1,0 +1,437 @@
+﻿@{
+    ViewData["Title"] = "พิจารณาอนุมัติคำขอแจ้งตรวจสินค้า";
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <h4 class="mb-1">พิจารณาอนุมัติคำขอแจ้งตรวจสินค้า</h4>
+    <p class="mb-1 text-muted">INS-2026-00018</p>
+
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider: '>'; font-size:0.75rem;">
+            <li class="breadcrumb-item">
+                <a asp-controller="Admin" asp-action="Index1" class="text-primary fw-semibold">พิจารณาอนุมัติคำขอแจ้งตรวจสินค้า</a>
+            </li>
+            <li class="breadcrumb-item active text-secondary">INS-2026-00018</li>
+        </ol>
+    </nav>
+
+    <!-- Status Banner -->
+    <div class="alert alert-warning d-flex align-items-center justify-content-between mb-4 py-3" role="alert">
+        <div class="d-flex align-items-center gap-2">
+            <i class="ri ri-time-line fs-5"></i>
+            <div>
+                <div class="fw-bold">รอการพิจารณาอนุมัติ</div>
+                <div class="small">ยื่นคำขอเมื่อ 23/04/2569 08:30 น. โดย บริษัท ซีฟู้ด เอ็กซ์ปอร์ต จำกัด</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ผลการประเมินความเสี่ยง (highlight section) -->
+    <div class="card border-danger mb-4">
+        <div class="card-header bg-danger text-white d-flex align-items-center gap-2">
+            <i class="ri ri-radar-line fs-5"></i>
+            <h5 class="mb-0 text-white">ผลการประเมินความเสี่ยง (ระบบประมวลผลอัตโนมัติ)</h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="border rounded p-3 text-center">
+                        <div class="text-muted small mb-1">ระดับความเสี่ยงรวม</div>
+                        <span class="badge bg-danger fs-6 px-3 py-2">สูง (คะแนน 11/25)</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="border rounded p-3 text-center">
+                        <div class="text-muted small mb-1">ผลการพิจารณาเปิดตรวจ</div>
+                        <span class="badge bg-danger fs-6 px-3 py-2">ต้องเปิดตรวจสินค้า</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="border rounded p-3 text-center">
+                        <div class="text-muted small mb-1">ผลการพิจารณาสุ่มตัวอย่าง</div>
+                        <span class="badge bg-warning fs-6 px-3 py-2">ต้องสุ่มเก็บตัวอย่าง</span>
+                        <div class="mt-1">
+                            <span class="badge bg-label-warning">สารตกค้าง</span>
+                            <span class="badge bg-label-danger">โรคสัตว์น้ำ</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="border rounded p-3 bg-light">
+                        <div class="text-muted small mb-1">ปัจจัยความเสี่ยงหลักที่ระบบตรวจพบ</div>
+                        <ul class="mb-0 ps-3">
+                            <li class="small text-danger">ประวัติการนำเข้า: <strong>พบสารตกค้างในรอบ 12 เดือน</strong></li>
+                            <li class="small text-danger">ประเทศต้นทาง (ญี่ปุ่น): <strong>มีการแจ้งเตือนโรคในปลาหมึก</strong></li>
+                            <li class="small text-warning">มาตรการของประเทศคู่ค้า: <strong>ระดับปานกลาง</strong></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- การปรับผลโดยเจ้าหน้าที่ (override) -->
+                <div class="col-12">
+                    <div class="border rounded p-3 border-warning">
+                        <h6 class="mb-3 text-warning"><i class="ri ri-edit-circle-line me-1"></i>การปรับเปลี่ยนผลโดยเจ้าหน้าที่</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">ปรับผลการเปิดตรวจสินค้า</label>
+                                <div class="d-flex gap-3 flex-wrap">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="overrideInspect" id="ovInspect" value="inspect" checked />
+                                        <label class="form-check-label" for="ovInspect"><span class="badge bg-label-danger">ต้องเปิดตรวจ (ตามระบบ)</span></label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="overrideInspect" id="ovNoInspect" value="noinspect"
+                                            onchange="toggleOverrideReason()" />
+                                        <label class="form-check-label" for="ovNoInspect"><span class="badge bg-label-success">เปลี่ยนเป็น: ไม่ต้องเปิดตรวจ</span></label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="overrideInspect" id="ovForceInspect" value="forceinspect"
+                                            onchange="toggleOverrideReason()" />
+                                        <label class="form-check-label" for="ovForceInspect"><span class="badge bg-label-danger">บังคับเปิดตรวจ (override)</span></label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">ปรับผลการสุ่มตัวอย่าง</label>
+                                <div class="d-flex gap-3 flex-wrap">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="overrideSample" id="ovSample" value="sample" checked />
+                                        <label class="form-check-label" for="ovSample"><span class="badge bg-label-warning">ต้องสุ่ม (ตามระบบ)</span></label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="overrideSample" id="ovNoSample" value="nosample" />
+                                        <label class="form-check-label" for="ovNoSample"><span class="badge bg-label-success">เปลี่ยนเป็น: ไม่ต้องสุ่ม</span></label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="overrideSample" id="ovForceSample" value="forcesample" />
+                                        <label class="form-check-label" for="ovForceSample"><span class="badge bg-label-warning">บังคับสุ่ม (override)</span></label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12" id="overrideReasonWrapper" style="display:none;">
+                                <div class="form-floating form-floating-outline">
+                                    <textarea id="overrideReason" class="form-control" style="height:80px" placeholder="เหตุผล"></textarea>
+                                    <label for="overrideReason">เหตุผลการปรับผลการประเมิน <span class="text-danger">*</span></label>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- รายการสุ่มตัวอย่าง (ปรับได้) -->
+                        <div class="mt-3" id="sampleItemWrapper">
+                            <div class="text-muted small mb-2 fw-semibold">รายการตรวจวิเคราะห์ที่ต้องสุ่ม (เพิ่ม/ลบได้):</div>
+                            <div class="d-flex flex-wrap gap-2 mb-2" id="sampleTags">
+                                <span class="badge bg-warning">สารตกค้าง <a href="#" class="text-white ms-1 text-decoration-none" onclick="removeTag(this)">×</a></span>
+                                <span class="badge bg-danger">โรคสัตว์น้ำ <a href="#" class="text-white ms-1 text-decoration-none" onclick="removeTag(this)">×</a></span>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <select id="addSampleType" class="form-select form-select-sm" style="max-width:200px">
+                                    <option value="">-- เพิ่มรายการ --</option>
+                                    <option>กายภาพ</option>
+                                    <option>ชนิดพันธุ์</option>
+                                    <option>สารตกค้าง</option>
+                                    <option>โรคสัตว์น้ำ</option>
+                                    <option>อื่นๆ</option>
+                                </select>
+                                <button type="button" class="btn btn-outline-primary btn-sm">เพิ่ม</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <ul class="nav nav-tabs nav-fill mb-0 card-header-tabs" role="tablist">
+        <li class="nav-item">
+            <a class="nav-link active" data-bs-toggle="tab" href="#tabLicense" role="tab">
+                <i class="ri ri-file-list-2-line me-1"></i>ข้อมูลใบอนุญาต
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" href="#tabInspect" role="tab">
+                <i class="ri ri-file-check-line me-1"></i>ข้อมูลการแจ้งตรวจ
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" href="#tabDocs" role="tab">
+                <i class="ri ri-file-paper-line me-1"></i>เอกสารประกอบ
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" href="#tabHistory" role="tab">
+                <i class="ri ri-history-line me-1"></i>ประวัติ
+            </a>
+        </li>
+    </ul>
+    <div class="tab-content card mb-4" style="border-top-left-radius:0; border-top-right-radius:0;">
+        <div class="card-body">
+
+            <!-- Tab ข้อมูลใบอนุญาต -->
+            <div class="tab-pane fade show active" id="tabLicense" role="tabpanel">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="text-muted small">เลขที่ใบอนุญาต</div>
+                        <div class="fw-semibold">IMP-2026-00022</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-muted small">รูปแบบพิธีการ</div>
+                        <div><span class="badge bg-label-primary">นำเข้า</span></div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-muted small">ชื่อสินค้า</div>
+                        <div class="fw-semibold">FROZEN SQUID</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-muted small">ชื่อผู้ประกอบการ</div>
+                        <div>บริษัท ซีฟู้ด เอ็กซ์ปอร์ต จำกัด</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-muted small">ประเทศต้นทาง</div>
+                        <div>ญี่ปุ่น</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-muted small">ช่องทาง</div>
+                        <div>เรือบรรทุกตู้คอนเทนเนอร์</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-muted small">ปริมาณ (กก.)</div>
+                        <div class="fw-semibold">15,000</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-muted small">จำนวนตู้/หีบห่อ</div>
+                        <div>2 ตู้คอนเทนเนอร์</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-muted small">ท่าเทียบเรือ / ด่าน</div>
+                        <div>ท่าเรือแหลมฉบัง</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab ข้อมูลการแจ้งตรวจ -->
+            <div class="tab-pane fade" id="tabInspect" role="tabpanel">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="text-muted small">เลขที่คำขอแจ้งตรวจ</div>
+                        <div class="fw-semibold">INS-2026-00018</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-muted small">วันเวลาที่นัดตรวจสินค้า</div>
+                        <div>23/04/2569 เวลา 10:30 น.</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-muted small">ผู้นำตรวจ (ผู้ประกอบการ)</div>
+                        <div>นายสมชาย รักษ์ทะเล</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-muted small">เบอร์โทรติดต่อ</div>
+                        <div>081-234-5678</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-muted small">สถานที่เก็บสินค้า</div>
+                        <div>คลังสินค้า A ท่าเรือแหลมฉบัง</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-muted small">หมายเลขตู้คอนเทนเนอร์</div>
+                        <div>ABCU1234567 / ABCU7654321</div>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="text-muted small">หมายเหตุจากผู้ประกอบการ</div>
+                        <div>-</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab เอกสารประกอบ -->
+            <div class="tab-pane fade" id="tabDocs" role="tabpanel">
+                <table class="table table-sm table-bordered mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>ประเภทเอกสาร</th>
+                            <th>เลขที่เอกสาร</th>
+                            <th>ประเทศผู้ออก</th>
+                            <th class="text-center">ไฟล์แนบ</th>
+                            <th class="text-center">สถานะ NSW</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td>EU Catch Certificate</td>
+                            <td>EU-CC-2026-00123</td>
+                            <td>ญี่ปุ่น</td>
+                            <td class="text-center"><a href="#"><i class="ri ri-file-pdf-line text-danger"></i></a></td>
+                            <td class="text-center"><span class="badge bg-label-success">เชื่อมโยงแล้ว</span></td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>Health Certificate</td>
+                            <td>HC-JP-2026-0456</td>
+                            <td>ญี่ปุ่น</td>
+                            <td class="text-center"><a href="#"><i class="ri ri-file-pdf-line text-danger"></i></a></td>
+                            <td class="text-center"><span class="badge bg-label-success">เชื่อมโยงแล้ว</span></td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>Invoice</td>
+                            <td>INV-2026-JP-789</td>
+                            <td>-</td>
+                            <td class="text-center"><a href="#"><i class="ri ri-file-pdf-line text-danger"></i></a></td>
+                            <td class="text-center"><span class="badge bg-label-secondary">ไม่ผ่าน NSW</span></td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td>Bill of Lading</td>
+                            <td>BL-2026-0099</td>
+                            <td>-</td>
+                            <td class="text-center"><a href="#"><i class="ri ri-file-pdf-line text-danger"></i></a></td>
+                            <td class="text-center"><span class="badge bg-label-secondary">ไม่ผ่าน NSW</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Tab ประวัติ -->
+            <div class="tab-pane fade" id="tabHistory" role="tabpanel">
+                <ul class="timeline ms-1">
+                    <li class="timeline-item timeline-item-transparent">
+                        <span class="timeline-point timeline-point-warning"></span>
+                        <div class="timeline-event">
+                            <div class="timeline-header">
+                                <h6 class="mb-0">รอการพิจารณาอนุมัติ</h6>
+                                <small class="text-muted">23/04/2569 08:30 น.</small>
+                            </div>
+                            <p class="mt-1 mb-0 text-muted small">บริษัท ซีฟู้ด เอ็กซ์ปอร์ต จำกัด ยื่นคำขอแจ้งตรวจสินค้า INS-2026-00018</p>
+                        </div>
+                    </li>
+                    <li class="timeline-item timeline-item-transparent pb-0">
+                        <span class="timeline-point timeline-point-secondary"></span>
+                        <div class="timeline-event">
+                            <div class="timeline-header">
+                                <h6 class="mb-0">สร้างคำขอ</h6>
+                                <small class="text-muted">23/04/2569 08:15 น.</small>
+                            </div>
+                            <p class="mt-1 mb-0 text-muted small">ผู้ประกอบการสร้างคำขอแจ้งตรวจสินค้าจากใบอนุญาต IMP-2026-00022</p>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ส่วนการลงนาม + Action -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="ri ri-pen-nib-line me-2"></i>ลงลายมือชื่ออิเล็กทรอนิกส์</h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" id="officerName" class="form-control bg-light" value="นางสาวสมหญิง ใจดี" readonly />
+                        <label for="officerName">เจ้าหน้าที่ผู้พิจารณา</label>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" id="officerPosition" class="form-control bg-light" value="นักวิชาการประมงปฏิบัติการ" readonly />
+                        <label for="officerPosition">ตำแหน่ง</label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-floating form-floating-outline">
+                        <input type="password" id="esignPin" class="form-control" placeholder="PIN" />
+                        <label for="esignPin">PIN ลายมือชื่ออิเล็กทรอนิกส์ <span class="text-danger">*</span></label>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="form-floating form-floating-outline">
+                        <textarea id="approvalRemark" class="form-control" style="height:58px" placeholder="หมายเหตุ"></textarea>
+                        <label for="approvalRemark">หมายเหตุการพิจารณา</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="d-flex gap-2 justify-content-end mb-4 flex-wrap">
+        <a asp-controller="Admin" asp-action="Index1" class="btn btn-outline-secondary">
+            <i class="ri ri-arrow-left-line me-1"></i>กลับรายการ
+        </a>
+        <button type="button" class="btn btn-outline-warning" data-bs-toggle="modal" data-bs-target="#modalFixRequest">
+            <i class="ri ri-edit-circle-line me-1"></i>แจ้งแก้ไขคำขอ
+        </button>
+        <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#modalRejectConfirm">
+            <i class="ri ri-close-circle-line me-1"></i>ไม่อนุมัติ
+        </button>
+        <button type="button" class="btn btn-success">
+            <i class="ri ri-check-double-line me-1"></i>อนุมัติและออกใบแจ้งตรวจสินค้า
+        </button>
+    </div>
+
+</div>
+
+<!-- Modal แจ้งแก้ไขคำขอ -->
+<div class="modal fade" id="modalFixRequest" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-warning"><i class="ri ri-edit-circle-line me-1"></i>แจ้งแก้ไขคำขอ</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>ระบุรายละเอียดที่ต้องให้ผู้ประกอบการแก้ไข:</p>
+                <div class="form-floating form-floating-outline">
+                    <textarea id="fixDetail" class="form-control" style="height:100px" placeholder="รายละเอียด"></textarea>
+                    <label for="fixDetail">รายละเอียดที่ต้องแก้ไข <span class="text-danger">*</span></label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-warning">ส่งแจ้งแก้ไข</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal ไม่อนุมัติ -->
+<div class="modal fade" id="modalRejectConfirm" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-danger"><i class="ri ri-close-circle-line me-1"></i>ยืนยันไม่อนุมัติ</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>กรุณาระบุเหตุผลที่ไม่อนุมัติคำขอแจ้งตรวจสินค้า:</p>
+                <div class="form-floating form-floating-outline">
+                    <textarea id="rejectReason" class="form-control" style="height:100px" placeholder="เหตุผล"></textarea>
+                    <label for="rejectReason">เหตุผลที่ไม่อนุมัติ <span class="text-danger">*</span></label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-danger">ยืนยันไม่อนุมัติ</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+<script>
+function removeTag(el) {
+    el.closest('.badge').remove();
+    return false;
+}
+
+function toggleOverrideReason() {
+    var anyOverride = document.querySelector('input[name="overrideInspect"]:checked').value !== 'inspect' ||
+                      document.querySelector('input[name="overrideSample"]:checked').value !== 'sample';
+    document.getElementById('overrideReasonWrapper').style.display = anyOverride ? 'block' : 'none';
+}
+</script>
+}

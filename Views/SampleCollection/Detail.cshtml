@@ -1,0 +1,412 @@
+﻿@{
+    ViewData["Title"] = "รายละเอียดการเก็บตัวอย่างสินค้า";
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <h4 class="mb-1">รายละเอียดการเก็บตัวอย่างสินค้า</h4>
+    <p class="mb-1 text-muted">เลขที่ SC-2026-00001</p>
+
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider: '>'; font-size:0.75rem;">
+            <li class="breadcrumb-item">
+                <a asp-controller="SampleCollection" asp-action="Index" class="text-primary fw-semibold">การเก็บตัวอย่างสินค้า</a>
+            </li>
+            <li class="breadcrumb-item active text-secondary">รายละเอียด</li>
+        </ol>
+    </nav>
+
+    <!-- Status Banner -->
+    <div class="alert alert-success d-flex align-items-center gap-3 mb-4">
+        <i class="ri ri-checkbox-circle-line fs-4"></i>
+        <div>
+            <div class="fw-bold">สถานะ: มีผลวิเคราะห์แล้ว</div>
+            <small>บันทึกผลเมื่อ 23/04/2569 โดย กองตรวจสอบคุณภาพสินค้าประมง</small>
+        </div>
+        <div class="ms-auto d-flex gap-2">
+            <button type="button" class="btn btn-outline-secondary btn-sm">
+                <i class="ri ri-printer-line me-1"></i>พิมพ์แบบฟอร์ม
+            </button>
+            <button type="button" class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#modalESign">
+                <i class="ri ri-pen-nib-line me-1"></i>ลงนาม
+            </button>
+        </div>
+    </div>
+
+    <div class="nav-align-top nav-tabs-shadow mb-4">
+        <ul class="nav nav-tabs" role="tablist">
+            <li class="nav-item">
+                <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab"
+                    data-bs-target="#tab-info" aria-selected="true">
+                    <i class="ri ri-file-list-2-line me-1"></i>รายละเอียด
+                </button>
+            </li>
+            <li class="nav-item">
+                <button type="button" class="nav-link" role="tab" data-bs-toggle="tab"
+                    data-bs-target="#tab-result" aria-selected="false">
+                    <i class="ri ri-test-tube-line me-1"></i>ผลการวิเคราะห์
+                </button>
+            </li>
+            <li class="nav-item">
+                <button type="button" class="nav-link" role="tab" data-bs-toggle="tab"
+                    data-bs-target="#tab-transport" aria-selected="false">
+                    <i class="ri ri-send-plane-line me-1"></i>แบบฟอร์มนำส่งตัวอย่าง
+                </button>
+            </li>
+            <li class="nav-item">
+                <button type="button" class="nav-link" role="tab" data-bs-toggle="tab"
+                    data-bs-target="#tab-docs" aria-selected="false">
+                    <i class="ri ri-folder-open-line me-1"></i>เอกสารแนบ
+                </button>
+            </li>
+            <li class="nav-item">
+                <button type="button" class="nav-link" role="tab" data-bs-toggle="tab"
+                    data-bs-target="#tab-history" aria-selected="false">
+                    <i class="ri ri-history-line me-1"></i>ประวัติ
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content p-0">
+
+            <!-- Tab: รายละเอียด -->
+            <div class="tab-pane fade show active" id="tab-info" role="tabpanel">
+                <div class="p-4">
+
+                    <!-- ข้อมูลใบอนุญาต -->
+                    <div class="accordion mb-3" id="accLicense">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collLicense">
+                                    <i class="ri ri-file-text-line me-2"></i>ข้อมูลใบอนุญาต
+                                </button>
+                            </h2>
+                            <div id="collLicense" class="accordion-collapse collapse show">
+                                <div class="accordion-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-4">
+                                            <label class="form-label text-muted small">เลขที่ใบอนุญาต</label>
+                                            <div class="fw-semibold">IMP-2026-00022</div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label text-muted small">ประเภทการดำเนินการ</label>
+                                            <div><span class="badge bg-label-primary">นำเข้า</span></div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label text-muted small">ชื่อสินค้า</label>
+                                            <div class="fw-semibold">FROZEN SQUID</div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label text-muted small">ผู้ประกอบการ</label>
+                                            <div>บริษัท ซีฟู้ด เอ็กซ์ปอร์ต จำกัด</div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label text-muted small">ประเทศต้นทาง</label>
+                                            <div>ญี่ปุ่น</div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label text-muted small">ปริมาณ</label>
+                                            <div>5,000 กก.</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ข้อมูลการเก็บตัวอย่าง -->
+                    <div class="accordion mb-3" id="accSample">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collSample">
+                                    <i class="ri ri-test-tube-line me-2"></i>ข้อมูลการเก็บตัวอย่าง
+                                </button>
+                            </h2>
+                            <div id="collSample" class="accordion-collapse collapse show">
+                                <div class="accordion-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-4">
+                                            <label class="form-label text-muted small">เลขที่ตัวอย่าง</label>
+                                            <div class="fw-semibold">SC-2026-00001</div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label text-muted small">ประเภทการตรวจ</label>
+                                            <div><span class="badge bg-label-info">กายภาพ</span></div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label text-muted small">วันที่เก็บตัวอย่าง</label>
+                                            <div>21/04/2569</div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label text-muted small">ปริมาณตัวอย่าง</label>
+                                            <div>500 กรัม</div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label text-muted small">สถานที่เก็บ</label>
+                                            <div>ท่าเรือแหลมฉบัง</div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label text-muted small">ผู้เก็บตัวอย่าง</label>
+                                            <div>นายชำนาญ หาญชำเรือง</div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label text-muted small">หน่วยงานตรวจ</label>
+                                            <div>กองตรวจสอบคุณภาพสินค้าประมง</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ลายมือชื่ออิเล็กทรอนิกส์ -->
+                    <div class="accordion mb-3" id="accSign">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collSign">
+                                    <i class="ri ri-pen-nib-line me-2"></i>ลายมือชื่ออิเล็กทรอนิกส์
+                                    <span class="badge bg-label-success ms-2">ลงแล้ว</span>
+                                </button>
+                            </h2>
+                            <div id="collSign" class="accordion-collapse collapse">
+                                <div class="accordion-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-4">
+                                            <label class="form-label text-muted small">ผู้ลงนาม</label>
+                                            <div>นายชำนาญ หาญชำเรือง</div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label text-muted small">ตำแหน่ง</label>
+                                            <div>นักวิชาการประมงชำนาญการ</div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label text-muted small">วันที่ลงนาม</label>
+                                            <div>21/04/2569 15:00</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Tab: ผลการวิเคราะห์ -->
+            <div class="tab-pane fade" id="tab-result" role="tabpanel">
+                <div class="p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="mb-0">ผลการตรวจวิเคราะห์</h6>
+                        <a href="#" class="btn btn-sm btn-outline-primary">
+                            <i class="ri ri-add-line me-1"></i>บันทึกผลการวิเคราะห์
+                        </a>
+                    </div>
+                    <table class="table table-bordered table-sm">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ประเภทการตรวจ</th>
+                                <th>รายการตรวจ</th>
+                                <th>ผลการตรวจ</th>
+                                <th>ค่าที่ได้</th>
+                                <th>หน่วยงานตรวจ</th>
+                                <th>วันที่รายงาน</th>
+                                <th class="text-center">สถานะ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="badge bg-label-info">กายภาพ</span></td>
+                                <td>สภาพทางกายภาพทั่วไป</td>
+                                <td>ปกติ</td>
+                                <td>-</td>
+                                <td>กองตรวจสอบคุณภาพสินค้าประมง</td>
+                                <td>22/04/2569</td>
+                                <td class="text-center"><span class="badge bg-label-success">ผ่าน</span></td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge bg-label-info">กายภาพ</span></td>
+                                <td>อุณหภูมิสินค้า</td>
+                                <td>-18°C</td>
+                                <td>-18°C</td>
+                                <td>กองตรวจสอบคุณภาพสินค้าประมง</td>
+                                <td>22/04/2569</td>
+                                <td class="text-center"><span class="badge bg-label-success">ผ่าน</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab: แบบฟอร์มนำส่งตัวอย่าง -->
+            <div class="tab-pane fade" id="tab-transport" role="tabpanel">
+                <div class="p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="mb-0">แบบฟอร์มนำส่งตัวอย่างเพื่อตรวจวิเคราะห์</h6>
+                        <a asp-controller="SampleCollection" asp-action="TransportForm" class="btn btn-sm btn-outline-primary">
+                            <i class="ri ri-add-line me-1"></i>สร้างแบบฟอร์มนำส่ง
+                        </a>
+                    </div>
+                    <table class="table table-bordered table-sm">
+                        <thead class="table-light">
+                            <tr>
+                                <th>เลขที่แบบฟอร์ม</th>
+                                <th>ประเภทการตรวจ</th>
+                                <th>หน่วยงานส่งตรวจ</th>
+                                <th>วันที่นำส่ง</th>
+                                <th class="text-center">สถานะ</th>
+                                <th class="text-center" style="width:80px">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="fw-semibold">TF-2026-00011</td>
+                                <td><span class="badge bg-label-info">กายภาพ</span></td>
+                                <td>กองตรวจสอบคุณภาพสินค้าประมง</td>
+                                <td>21/04/2569</td>
+                                <td class="text-center"><span class="badge bg-label-success">ส่งแล้ว</span></td>
+                                <td class="text-center">
+                                    <a href="#" class="btn btn-icon btn-sm btn-outline-secondary" title="ดูรายละเอียด">
+                                        <i class="ri ri-eye-line"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab: เอกสารแนบ -->
+            <div class="tab-pane fade" id="tab-docs" role="tabpanel">
+                <div class="p-4">
+                    <table class="table table-bordered table-sm">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ประเภทเอกสาร</th>
+                                <th>ชื่อไฟล์</th>
+                                <th>วันที่แนบ</th>
+                                <th class="text-center" style="width:80px">ดาวน์โหลด</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>ใบบันทึกการเก็บตัวอย่าง</td>
+                                <td>SampleRecord-SC-2026-00001.pdf</td>
+                                <td>21/04/2569</td>
+                                <td class="text-center">
+                                    <a href="#" class="btn btn-icon btn-sm btn-outline-secondary">
+                                        <i class="ri ri-download-line"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>ภาพถ่ายตัวอย่าง</td>
+                                <td>SamplePhoto-SC-2026-00001.jpg</td>
+                                <td>21/04/2569</td>
+                                <td class="text-center">
+                                    <a href="#" class="btn btn-icon btn-sm btn-outline-secondary">
+                                        <i class="ri ri-download-line"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab: ประวัติ -->
+            <div class="tab-pane fade" id="tab-history" role="tabpanel">
+                <div class="p-4">
+                    <ul class="timeline mb-0">
+                        <li class="timeline-item timeline-item-transparent">
+                            <span class="timeline-point timeline-point-success"></span>
+                            <div class="timeline-event">
+                                <div class="timeline-header mb-1">
+                                    <h6 class="mb-0">บันทึกผลการวิเคราะห์</h6>
+                                    <small class="text-muted">22/04/2569 10:00</small>
+                                </div>
+                                <p class="mb-0 text-muted small">โดย: กองตรวจสอบคุณภาพสินค้าประมง</p>
+                            </div>
+                        </li>
+                        <li class="timeline-item timeline-item-transparent">
+                            <span class="timeline-point timeline-point-info"></span>
+                            <div class="timeline-event">
+                                <div class="timeline-header mb-1">
+                                    <h6 class="mb-0">ส่งตัวอย่างตรวจวิเคราะห์</h6>
+                                    <small class="text-muted">21/04/2569 15:30</small>
+                                </div>
+                                <p class="mb-0 text-muted small">โดย: นายชำนาญ หาญชำเรือง</p>
+                            </div>
+                        </li>
+                        <li class="timeline-item timeline-item-transparent">
+                            <span class="timeline-point timeline-point-warning"></span>
+                            <div class="timeline-event">
+                                <div class="timeline-header mb-1">
+                                    <h6 class="mb-0">ลงลายมือชื่ออิเล็กทรอนิกส์</h6>
+                                    <small class="text-muted">21/04/2569 15:00</small>
+                                </div>
+                                <p class="mb-0 text-muted small">โดย: นายชำนาญ หาญชำเรือง</p>
+                            </div>
+                        </li>
+                        <li class="timeline-item timeline-item-transparent pb-0">
+                            <span class="timeline-point timeline-point-secondary"></span>
+                            <div class="timeline-event">
+                                <div class="timeline-header mb-1">
+                                    <h6 class="mb-0">บันทึกรายการเก็บตัวอย่าง</h6>
+                                    <small class="text-muted">21/04/2569 09:30</small>
+                                </div>
+                                <p class="mb-0 text-muted small">โดย: นายชำนาญ หาญชำเรือง</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="d-flex gap-2 justify-content-end mb-4">
+        <a asp-controller="SampleCollection" asp-action="Index" class="btn btn-outline-secondary">
+            <i class="ri ri-arrow-left-line me-1"></i>ย้อนกลับ
+        </a>
+        <a asp-controller="SampleCollection" asp-action="Create" class="btn btn-outline-primary">
+            <i class="ri ri-edit-line me-1"></i>แก้ไข
+        </a>
+        <button type="button" class="btn btn-outline-secondary">
+            <i class="ri ri-printer-line me-1"></i>พิมพ์แบบฟอร์ม
+        </button>
+    </div>
+
+</div>
+
+<!-- Modal: E-Sign -->
+<div class="modal fade" id="modalESign" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="ri ri-pen-nib-line me-2"></i>ลงลายมือชื่ออิเล็กทรอนิกส์</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">ชื่อผู้ลงนาม</label>
+                    <input type="text" class="form-control bg-light" value="นายชำนาญ หาญชำเรือง" readonly />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">ตำแหน่ง</label>
+                    <input type="text" class="form-control bg-light" value="นักวิชาการประมงชำนาญการ" readonly />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">รหัส PIN <span class="text-danger">*</span></label>
+                    <input type="password" class="form-control" placeholder="กรอก PIN 6 หลัก" maxlength="6" />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-success">
+                    <i class="ri ri-pen-nib-line me-1"></i>ยืนยันลงนาม
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -45,6 +45,39 @@
       <span class="menu-header-text" data-i18n="สมาชิก">สมาชิก</span>
     </li>
 
+    <li class='menu-item@(currentPage.StartsWith("/MemberLicense") ? " active open" : "")'>
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon icon-base ri ri-file-paper-2-line"></i>
+        <div data-i18n="คำขอใบอนุญาตนำเข้า นำผ่าน ส่งออก">คำขอใบอนุญาตนำเข้า นำผ่าน ส่งออก</div>
+      </a>
+      <ul class="menu-sub">
+        <li class='menu-item@(currentPage == "/MemberLicense/Index" ? " active" : "")'>
+          <a asp-controller="MemberLicense" asp-action="Index" class="menu-link">
+            <div data-i18n="รายการคำขอใบอนุญาต">รายการคำขอใบอนุญาต</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/MemberLicense/Create" ? " active" : "")'>
+          <a asp-controller="MemberLicense" asp-action="Create" class="menu-link">
+            <div data-i18n="ยื่นคำขอใหม่">ยื่นคำขอใหม่</div>
+          </a>
+        </li>
+      </ul>
+    </li>
+
+    <li class='menu-item@(currentPage.StartsWith("/GoodsRelease") ? " active open" : "")'>
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon icon-base ri ri-truck-line"></i>
+        <div data-i18n="ตรวจปล่อยสินค้า">ตรวจปล่อยสินค้า</div>
+      </a>
+      <ul class="menu-sub">
+        <li class='menu-item@(currentPage == "/GoodsRelease/Index" ? " active" : "")'>
+          <a asp-controller="GoodsRelease" asp-action="Index" class="menu-link">
+            <div data-i18n="ตรวจปล่อยสินค้า">ตรวจปล่อยสินค้า</div>
+          </a>
+        </li>
+      </ul>
+    </li>
+
     <li class='menu-item@(currentPage.StartsWith("/ImportAdjustment") ? " active open" : "")'>
       <a href="javascript:void(0);" class="menu-link menu-toggle">
         <i class="menu-icon icon-base ri ri-file-list-2-line"></i>
@@ -70,14 +103,224 @@
             <div data-i18n="ขอแจ้งตรวจสินค้า">ขอแจ้งตรวจสินค้า</div>
           </a>
         </li>
-        
       </ul>
     </li>
+
+    <li class='menu-item@(currentPage.StartsWith("/MemberRiskAssessment") ? " active open" : "")'>
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon icon-base ri ri-shield-check-line"></i>
+        <div data-i18n="การประเมินความเสี่ยงตามมาตรการของประเทศคู่ค้า">การประเมินความเสี่ยงตามมาตรการของประเทศคู่ค้า</div>
+      </a>
+      <ul class="menu-sub">
+        <li class='menu-item@(currentPage == "/MemberRiskAssessment/Index" ? " active" : "")'>
+          <a asp-controller="MemberRiskAssessment" asp-action="Index" class="menu-link">
+            <div data-i18n="รายการประเมินความเสี่ยง">รายการประเมินความเสี่ยง</div>
+          </a>
+        </li>
+      </ul>
+    </li>
+
+    <li class='menu-item@(currentPage.StartsWith("/LicenseRecord") ? " active open" : "")'>
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon icon-base ri ri-file-edit-line"></i>
+        <div data-i18n="บันทึกใบอนุญาต (บันทึกภายหลัง)">บันทึกใบอนุญาต (บันทึกภายหลัง)</div>
+      </a>
+      <ul class="menu-sub">
+        <li class='menu-item@(currentPage == "/LicenseRecord/Index" ? " active" : "")'>
+          <a asp-controller="LicenseRecord" asp-action="Index" class="menu-link">
+            <div data-i18n="รายการบันทึกใบอนุญาต">รายการบันทึกใบอนุญาต</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/LicenseRecord/Create" ? " active" : "")'>
+          <a asp-controller="LicenseRecord" asp-action="Create" class="menu-link">
+            <div data-i18n="บันทึกใหม่">บันทึกใหม่</div>
+          </a>
+        </li>
+      </ul>
+    </li>
+
+    <li class='menu-item@(currentPage.StartsWith("/SupportingDocRecord") ? " active open" : "")'>
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon icon-base ri ri-folder-open-line"></i>
+        <div data-i18n="บันทึกเอกสารประกอบการขออนุญาต">บันทึกเอกสารประกอบการขออนุญาต</div>
+      </a>
+      <ul class="menu-sub">
+        <li class='menu-item@(currentPage == "/SupportingDocRecord/Index" ? " active" : "")'>
+          <a asp-controller="SupportingDocRecord" asp-action="Index" class="menu-link">
+            <div data-i18n="รายการเอกสารประกอบ">รายการเอกสารประกอบ</div>
+          </a>
+        </li>
+      </ul>
+    </li>
+
+    <li class='menu-item@(currentPage.StartsWith("/AquaticTradeImd") ? " active open" : "")'>
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon icon-base ri ri-fish-line"></i>
+        <div data-i18n="การซื้อขายสัตว์น้ำนำเข้า (IMD)">การซื้อขายสัตว์น้ำนำเข้า (IMD)</div>
+      </a>
+      <ul class="menu-sub">
+        <li class='menu-item@(currentPage == "/AquaticTradeImd/Index" ? " active" : "")'>
+          <a asp-controller="AquaticTradeImd" asp-action="Index" class="menu-link">
+            <div data-i18n="IMD / IMPD">IMD / IMPD</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/AquaticTradeImd/Create" ? " active" : "")'>
+          <a asp-controller="AquaticTradeImd" asp-action="Create" class="menu-link">
+            <div data-i18n="สร้าง IMD ใหม่">สร้าง IMD ใหม่</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/AquaticTradeImd/ImpdCreate" ? " active" : "")'>
+          <a asp-controller="AquaticTradeImd" asp-action="ImpdCreate" class="menu-link">
+            <div data-i18n="สร้าง IMPD ใหม่">สร้าง IMPD ใหม่</div>
+          </a>
+        </li>
+      </ul>
+    </li>
+
+    <li class="menu-header">
+      <span class="menu-header-text" data-i18n="หัวหน้าด่าน/ผู้อำนวยการศูนย์เขต">หัวหน้าด่าน/ผู้อำนวยการศูนย์เขต</span>
+    </li>
+
+    <li class='menu-item@(currentPage.StartsWith("/AuthorizedSignatory") ? " active open" : "")'>
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon icon-base ri ri-user-star-line"></i>
+        <div data-i18n="กำหนดผู้มีอำนาจลงนาม">กำหนดผู้มีอำนาจลงนาม</div>
+      </a>
+      <ul class="menu-sub">
+        <li class='menu-item@(currentPage == "/AuthorizedSignatory/Index" ? " active" : "")'>
+          <a asp-controller="AuthorizedSignatory" asp-action="Index" class="menu-link">
+            <div data-i18n="กำหนด แก้ไข ยกเลิก ผู้มีอำนาจลงนาม">กำหนด แก้ไข ยกเลิก ผู้มีอำนาจลงนาม</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/AuthorizedSignatory/SignatureFile" ? " active" : "")'>
+          <a asp-controller="AuthorizedSignatory" asp-action="SignatureFile" class="menu-link">
+            <div data-i18n="จัดการไฟล์ลายมือชื่ออิเล็กทรอนิกส์">จัดการไฟล์ลายมือชื่ออิเล็กทรอนิกส์</div>
+          </a>
+        </li>
+      </ul>
+    </li>
+
+    <li class="menu-header">
+      <span class="menu-header-text" data-i18n="ผู้ดูแลระบบ">ผู้ดูแลระบบ</span>
+    </li>
+
+    <li class='menu-item@(currentPage.StartsWith("/DocRequirementConfig") ? " active open" : "")'>
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon icon-base ri ri-folder-shield-2-line"></i>
+        <div data-i18n="ฐานข้อมูลโครงสร้างเอกสารประกอบการอนุญาต">ฐานข้อมูลโครงสร้างเอกสารอนุญาต</div>
+      </a>
+      <ul class="menu-sub">
+        <li class='menu-item@(currentPage == "/DocRequirementConfig/Index" ? " active" : "")'>
+          <a asp-controller="DocRequirementConfig" asp-action="Index" class="menu-link">
+            <div data-i18n="กำหนดรายการเอกสารประกอบการอนุญาต">กำหนดรายการเอกสารประกอบการอนุญาต</div>
+          </a>
+        </li>
+      </ul>
+    </li>
+
+    <li class='menu-item@(currentPage.StartsWith("/LicenseNswConfig") ? " active open" : "")'>
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon icon-base ri ri-links-line"></i>
+        <div data-i18n="ใบอนุญาตหลักสำหรับเชื่อมโยงกับ THAI NSW">ใบอนุญาตหลัก THAI NSW</div>
+      </a>
+      <ul class="menu-sub">
+        <li class='menu-item@(currentPage == "/LicenseNswConfig/Index" ? " active" : "")'>
+          <a asp-controller="LicenseNswConfig" asp-action="Index" class="menu-link">
+            <div data-i18n="กำหนดประเภทคำขออนุญาตและ License per Invoice">กำหนดประเภทคำขอ / License per Invoice</div>
+          </a>
+        </li>
+      </ul>
+    </li>
+
+    <li class='menu-item@(currentPage.StartsWith("/LicenseFormatConfig") ? " active open" : "")'>
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon icon-base ri ri-article-line"></i>
+        <div data-i18n="กำหนดรูปแบบการจัดทำใบอนุญาต">รูปแบบการจัดทำใบอนุญาต</div>
+      </a>
+      <ul class="menu-sub">
+        <li class='menu-item@(currentPage == "/LicenseFormatConfig/Index" ? " active" : "")'>
+          <a asp-controller="LicenseFormatConfig" asp-action="Index" class="menu-link">
+            <div data-i18n="กำหนดรูปแบบการจัดทำใบอนุญาต">กำหนดรูปแบบการจัดทำใบอนุญาต</div>
+          </a>
+        </li>
+      </ul>
+    </li>
+
+    <li class='menu-item@(currentPage.StartsWith("/SystemDefault") ? " active open" : "")'>
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon icon-base ri ri-settings-3-line"></i>
+        <div data-i18n="กำหนดค่าเริ่มต้นระบบ">กำหนดค่าเริ่มต้นระบบ</div>
+      </a>
+      <ul class="menu-sub">
+        <li class='menu-item@(currentPage == "/SystemDefault/Index" ? " active" : "")'>
+          <a asp-controller="SystemDefault" asp-action="Index" class="menu-link">
+            <div data-i18n="ค่าเริ่มต้นระบบ">ค่าเริ่มต้นระบบ</div>
+          </a>
+        </li>
+      </ul>
+    </li>
+
+    <li class='menu-item@(currentPage.StartsWith("/InspectionDefault") ? " active open" : "")'>
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon icon-base ri ri-search-eye-line"></i>
+        <div data-i18n="กำหนดค่าเริ่มต้นการแจ้งตรวจสินค้า">ค่าเริ่มต้นการแจ้งตรวจสินค้า</div>
+      </a>
+      <ul class="menu-sub">
+        <li class='menu-item@(currentPage == "/InspectionDefault/Index" ? " active" : "")'>
+          <a asp-controller="InspectionDefault" asp-action="Index" class="menu-link">
+            <div data-i18n="กำหนดค่าเริ่มต้นการแจ้งตรวจสินค้า">กำหนดค่าเริ่มต้นการแจ้งตรวจสินค้า</div>
+          </a>
+        </li>
+      </ul>
+    </li>
+
+    <li class='menu-item@(currentPage.StartsWith("/ApprovalRiskDefault") ? " active open" : "")'>
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon icon-base ri ri-shield-star-line"></i>
+        <div data-i18n="ค่าเริ่มต้นประเมินความเสี่ยง (พิจารณาอนุญาต)">ค่าเริ่มต้นประเมินความเสี่ยง (อนุญาต)</div>
+      </a>
+      <ul class="menu-sub">
+        <li class='menu-item@(currentPage == "/ApprovalRiskDefault/Index" ? " active" : "")'>
+          <a asp-controller="ApprovalRiskDefault" asp-action="Index" class="menu-link">
+            <div data-i18n="กำหนดปัจจัยความเสี่ยงในการพิจารณาอนุญาต">กำหนดปัจจัยความเสี่ยง (อนุญาต)</div>
+          </a>
+        </li>
+      </ul>
+    </li>
+
+    <li class='menu-item@(currentPage.StartsWith("/TradingRiskDefault") ? " active open" : "")'>
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon icon-base ri ri-earth-line"></i>
+        <div data-i18n="ค่าเริ่มต้นประเมินความเสี่ยง (ประเทศคู่ค้า)">ค่าเริ่มต้นประเมินความเสี่ยง (คู่ค้า)</div>
+      </a>
+      <ul class="menu-sub">
+        <li class='menu-item@(currentPage == "/TradingRiskDefault/Index" ? " active" : "")'>
+          <a asp-controller="TradingRiskDefault" asp-action="Index" class="menu-link">
+            <div data-i18n="กำหนดปัจจัยความเสี่ยงตามมาตรการประเทศคู่ค้า">กำหนดปัจจัยความเสี่ยง (ประเทศคู่ค้า)</div>
+          </a>
+        </li>
+      </ul>
+    </li>
+
+    <li class='menu-item@(currentPage.StartsWith("/InspectionOpenRisk") ? " active open" : "")'>
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon icon-base ri ri-radar-line"></i>
+        <div data-i18n="ประเมินความเสี่ยงการเปิดตรวจสินค้า (Admin)">ประเมินความเสี่ยงเปิดตรวจ (Admin)</div>
+      </a>
+      <ul class="menu-sub">
+        <li class='menu-item@(currentPage == "/InspectionOpenRisk/Index" ? " active" : "")'>
+          <a asp-controller="InspectionOpenRisk" asp-action="Index" class="menu-link">
+            <div data-i18n="กำหนดค่าประเมินความเสี่ยงการเปิดตรวจสินค้า">กำหนดค่าประเมินความเสี่ยงเปิดตรวจสินค้า</div>
+          </a>
+        </li>
+      </ul>
+    </li>
+
     <li class="menu-header">
       <span class="menu-header-text" data-i18n="เจ้าหน้าที่">เจ้าหน้าที่</span>
     </li>
 
-    <li class='menu-item@(currentPage.StartsWith("/Admin") ? " active open" : "")'>
+    <li class='menu-item@(currentPage == "/Admin/Index" ? " active open" : "")'>
       <a href="javascript:void(0);" class="menu-link menu-toggle">
         <i class="menu-icon icon-base ri ri-file-list-2-line"></i>
         <div data-i18n="ขอใบอนุญาติและใบรับรอง">ขอใบอนุญาติและใบรับรอง</div>
@@ -88,11 +331,201 @@
             <div data-i18n="ขอแจ้งตรวจสินค้า">ขอแจ้งตรวจสินค้า</div>
           </a>
         </li>
-        
       </ul>
-    </li> </ul>
+    </li>
+        
+        
+    <li class='menu-item@(currentPage.StartsWith("/ImportLicense") ? " active open" : "")'>
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon icon-base ri ri-file-paper-2-line"></i>
+        <div data-i18n="การออกใบอนุญาตนำเข้า นำผ่าน ส่งออกสินค้าประมง">การออกใบอนุญาตนำเข้า นำผ่าน ส่งออกสินค้าประมง </div>
+      </a>
+      <ul class="menu-sub">
+        <li class='menu-item@(currentPage == "/ImportLicense/Index" ? " active" : "")'>
+          <a asp-controller="ImportLicense" asp-action="Index" class="menu-link">
+            <div data-i18n="การออกใบอนุญาตนำเข้า นำผ่าน ส่งออกสินค้าประมง">การออกใบอนุญาตนำเข้า นำผ่าน ส่งออกสินค้าประมง </div>
+          </a>
+        </li>
+      </ul>
+    </li>
 
-  </aside>
+    <li class='menu-item@(currentPage.StartsWith("/RiskAssessment") ? " active open" : "")'>
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon icon-base ri ri-shield-check-line"></i>
+        <div data-i18n="การประเมินความเสี่ยงตามมาตรการของประเทศคู่ค้า">การประเมินความเสี่ยงตามมาตรการของประเทศคู่ค้า</div>
+      </a>
+      <ul class="menu-sub">
+        <li class='menu-item@(currentPage == "/RiskAssessment/Index" ? " active" : "")'>
+          <a asp-controller="RiskAssessment" asp-action="Index" class="menu-link">
+            <div data-i18n="การประเมินความเสี่ยงตามมาตรการของประเทศคู่ค้า">การประเมินความเสี่ยงตามมาตรการของประเทศคู่ค้า</div>
+          </a>
+        </li>
+      </ul>
+    </li>
+
+    <li class='menu-item@(currentPage.StartsWith("/DocumentVerification") ? " active open" : "")'>
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon icon-base ri ri-file-search-line"></i>
+        <div data-i18n="การตรวจสอบเอกสารประกอบการนำเข้า นำผ่าน ส่งออก"> 2.2 การตรวจสอบเอกสารประกอบการนำเข้า นำผ่าน ส่งออก</div>
+      </a>
+      <ul class="menu-sub">
+        <li class='menu-item@(currentPage == "/DocumentVerification/Index" ? " active" : "")'>
+          <a asp-controller="DocumentVerification" asp-action="Index" class="menu-link">
+            <div data-i18n="การตรวจสอบเอกสารประกอบการนำเข้า นำผ่าน ส่งออก">2.2 การตรวจสอบเอกสารประกอบการนำเข้า นำผ่าน ส่งออก</div>
+          </a>
+        </li>
+      </ul>
+    </li>
+
+    <li class='menu-item@(currentPage.StartsWith("/InspectionNotification") ? " active open" : "")'>
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon icon-base ri ri-file-check-line"></i>
+        <div data-i18n="แจ้งตรวจสินค้า">แจ้งตรวจสินค้า</div>
+      </a>
+      <ul class="menu-sub">
+        <li class='menu-item@(currentPage == "/InspectionNotification/Index" ? " active" : "")'>
+          <a asp-controller="InspectionNotification" asp-action="Index" class="menu-link">
+            <div data-i18n="แจ้งตรวจสินค้า">แจ้งตรวจสินค้า</div>
+          </a>
+        </li>
+      </ul>
+    </li>
+
+    <li class='menu-item@(currentPage.StartsWith("/QuantitySourceApproval") ? " active open" : "")'>
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon icon-base ri ri-scales-line"></i>
+        <div data-i18n="การอนุมัติปรับปรุงปริมาณและแหล่งที่มาของสัตว์น้ำ">การอนุมัติปรับปรุงปริมาณและแหล่งที่มาของสัตว์น้ำในการส่งออก</div>
+      </a>
+      <ul class="menu-sub">
+        <li class='menu-item@(currentPage == "/QuantitySourceApproval/Index" ? " active" : "")'>
+          <a asp-controller="QuantitySourceApproval" asp-action="Index" class="menu-link">
+            <div data-i18n="การอนุมัติปรับปรุงปริมาณและแหล่งที่มาของสัตว์น้ำ">การอนุมัติปรับปรุงปริมาณและแหล่งที่มาฯ</div>
+          </a>
+        </li>
+      </ul>
+    </li>
+
+    <li class='menu-item@(currentPage.StartsWith("/AnimalFeedExport") ? " active open" : "")'>
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon icon-base ri ri-leaf-line"></i>
+        <div data-i18n="คำขอแจ้งการส่งออกอาหารสัตว์">ส่งออกอาหารสัตว์ (สอ.1)</div>
+      </a>
+      <ul class="menu-sub">
+        <li class='menu-item@(currentPage == "/AnimalFeedExport/Index" ? " active" : "")'>
+          <a asp-controller="AnimalFeedExport" asp-action="Index" class="menu-link">
+            <div data-i18n="รายการคำขอแจ้งการส่งออกอาหารสัตว์">รายการคำขอ สอ.1</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/AnimalFeedExport/Create" ? " active" : "")'>
+          <a asp-controller="AnimalFeedExport" asp-action="Create" class="menu-link">
+            <div data-i18n="ยื่นคำขอแจ้งการส่งออกอาหารสัตว์">ยื่นคำขอ สอ.1 ใหม่</div>
+          </a>
+        </li>
+      </ul>
+    </li>
+
+    <li class='menu-item@(currentPage.StartsWith("/AnalysisConfig") ? " active open" : "")'>
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon icon-base ri ri-flask-line"></i>
+        <div data-i18n="กำหนดค่าการตรวจวิเคราะห์">กำหนดค่าการตรวจวิเคราะห์</div>
+      </a>
+      <ul class="menu-sub">
+        <li class='menu-item@(currentPage == "/AnalysisConfig/Index" ? " active" : "")'>
+          <a asp-controller="AnalysisConfig" asp-action="Index" class="menu-link">
+            <div data-i18n="รายการพารามิเตอร์">รายการพารามิเตอร์</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/AnalysisConfig/Create" ? " active" : "")'>
+          <a asp-controller="AnalysisConfig" asp-action="Create" class="menu-link">
+            <div data-i18n="เพิ่มพารามิเตอร์">เพิ่มพารามิเตอร์ใหม่</div>
+          </a>
+        </li>
+      </ul>
+    </li>
+
+    <li class='menu-item@(currentPage.StartsWith("/Reports") ? " active open" : "")'>
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon icon-base ri ri-bar-chart-2-line"></i>
+        <div data-i18n="รายงาน">รายงาน</div>
+      </a>
+      <ul class="menu-sub">
+        <li class='menu-item@(currentPage == "/Reports/Index" ? " active" : "")'>
+          <a asp-controller="Reports" asp-action="Index" class="menu-link">
+            <div data-i18n="รายการรายงานทั้งหมด">รายการรายงานทั้งหมด</div>
+          </a>
+        </li>
+      </ul>
+    </li>
+
+    <li class='menu-item@(currentPage.StartsWith("/GoodsRelease") ? " active open" : "")'>
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon icon-base ri ri-truck-line"></i>
+        <div data-i18n="ตรวจปล่อยสินค้า">ตรวจปล่อยสินค้า</div>
+      </a>
+      <ul class="menu-sub">
+        <li class='menu-item@(currentPage == "/GoodsRelease/Index" ? " active" : "")'>
+          <a asp-controller="GoodsRelease" asp-action="Index" class="menu-link">
+            <div data-i18n="ตรวจปล่อยสินค้า">ตรวจปล่อยสินค้า</div>
+          </a>
+        </li>
+      </ul>
+    </li>
+
+    <li class='menu-item@(currentPage.StartsWith("/SampleCollection") ? " active open" : "")'>
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon icon-base ri ri-test-tube-line"></i>
+        <div data-i18n="การเก็บตัวอย่างสินค้า">การเก็บตัวอย่างสินค้า</div>
+      </a>
+      <ul class="menu-sub">
+        <li class='menu-item@(currentPage == "/SampleCollection/Index" ? " active" : "")'>
+          <a asp-controller="SampleCollection" asp-action="Index" class="menu-link">
+            <div data-i18n="การเก็บตัวอย่างสินค้า">การเก็บตัวอย่างสินค้า</div>
+          </a>
+        </li>
+      </ul>
+    </li>
+
+    <li class='menu-item@(currentPage.StartsWith("/InspectionRiskAssessment") ? " active open" : "")'>
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon icon-base ri ri-radar-line"></i>
+        <div data-i18n="ประเมินความเสี่ยงเปิดตรวจสินค้า">ประเมินความเสี่ยงเปิดตรวจสินค้า</div>
+      </a>
+      <ul class="menu-sub">
+        <li class='menu-item@(currentPage == "/InspectionRiskAssessment/Index" ? " active" : "")'>
+          <a asp-controller="InspectionRiskAssessment" asp-action="Index" class="menu-link">
+            <div data-i18n="ประเมินความเสี่ยงเปิดตรวจสินค้า">ประเมินความเสี่ยงเปิดตรวจสินค้า</div>
+          </a>
+        </li>
+      </ul>
+    </li>
+
+    <li class='menu-item@(currentPage.StartsWith("/Admin") && currentPage != "/Admin/Index" ? " active open" : "")'>
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon icon-base ri ri-file-list-2-line"></i>
+        <div data-i18n="ระบบแจ้งตรวจสินค้า">ระบบแจ้งตรวจสินค้า</div>
+      </a>
+      <ul class="menu-sub">
+        <li class='menu-item@(currentPage == "/Admin/Index1" ? " active" : "")'>
+          <a asp-controller="Admin" asp-action="Index1" class="menu-link">
+            <div data-i18n="พิจารณาอนุมัติคำขอแจ้งตรวจสินค้า">พิจารณาอนุมัติคำขอแจ้งตรวจสินค้า</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/Admin/Index2" ? " active" : "")'>
+          <a asp-controller="Admin" asp-action="Index2" class="menu-link">
+            <div data-i18n="ใบแจ้งตรวจสินค้า">ใบแจ้งตรวจสินค้า</div>
+          </a>
+        </li>
+        <li class='menu-item@(currentPage == "/Admin/AdminCreateRequestinspection" ? " active" : "")'>
+          <a asp-controller="Admin" asp-action="AdminCreateRequestinspection" class="menu-link">
+            <div data-i18n="สร้างคำขอแจ้งตรวจสินค้า (บันทึกภายหลัง)">สร้างคำขอแจ้งตรวจสินค้า (บันทึกภายหลัง)</div>
+          </a>
+        </li>
+      </ul>
+    </li> 
+ </ul>
+</aside>
+
+
 
 
   <!-- / Menu -->

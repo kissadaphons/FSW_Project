@@ -1,0 +1,375 @@
+@{
+    ViewData["Title"] = "สร้างการประเมินความเสี่ยงตามมาตรการของประเทศคู่ค้า";
+}
+
+@section VendorStyles {
+<link rel="stylesheet" href="~/vendor/libs/select2/select2.css" />
+<link rel="stylesheet" href="~/vendor/libs/flatpickr/flatpickr.css" />
+}
+
+@section VendorScripts {
+<script src="~/vendor/libs/select2/select2.js"></script>
+<script src="~/vendor/libs/flatpickr/flatpickr.js"></script>
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <h4 class="mb-1">สร้างการประเมินความเสี่ยง</h4>
+    <p class="mb-1 text-muted">สร้างคำขอประเมินความเสี่ยงตามมาตรการของประเทศคู่ค้า</p>
+
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider: '>'; font-size: 0.75rem;">
+            <li class="breadcrumb-item">
+                <a href="@Url.Action("Index", "MemberRiskAssessment")" class="text-primary fw-semibold">การประเมินความเสี่ยงตามมาตรการของประเทศคู่ค้า</a>
+            </li>
+            <li class="breadcrumb-item active text-secondary">สร้างการประเมิน</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-12">
+            <form method="post" action="#">
+            <div class="nav-align-top nav-tabs-shadow mb-4">
+                <ul class="nav nav-tabs" role="tablist">
+                    <li class="nav-item">
+                        <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab"
+                            data-bs-target="#tab-info" aria-selected="true">
+                            <i class="ri ri-file-list-2-line me-1"></i> รายละเอียด
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button type="button" class="nav-link" role="tab" data-bs-toggle="tab"
+                            data-bs-target="#tab-evidence" aria-selected="false">
+                            <i class="ri ri-folder-open-line me-1"></i> หลักฐานประกอบ
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content">
+
+                    <!-- ===== TAB 1: รายละเอียด ===== -->
+                    <div id="tab-info" class="tab-pane fade show active" role="tabpanel">
+
+                        <!-- Accordion: ข้อมูลสินค้า -->
+                        <div class="accordion accordion-custom-button mb-4" id="accordionProduct">
+                            <div class="accordion-item active">
+                                <h2 class="accordion-header">
+                                    <button type="button" class="accordion-button" data-bs-toggle="collapse"
+                                        data-bs-target="#collapseProduct" aria-expanded="true">
+                                        <i class="icon-base ri ri-box-3-line me-2"></i>ข้อมูลสินค้า
+                                    </button>
+                                </h2>
+                                <div id="collapseProduct" class="accordion-collapse collapse show">
+                                    <div class="accordion-body p-0">
+                                        <div class="p-4">
+                                            <div class="row g-4">
+                                                <div class="col-md-6">
+                                                    <div class="form-floating form-floating-outline">
+                                                        <input type="text" id="hsCode" class="form-control" placeholder="0303.42" />
+                                                        <label for="hsCode">รหัสสินค้า (HS Code) <span class="text-danger">●</span></label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="form-floating form-floating-outline">
+                                                        <input type="text" id="productName" class="form-control" placeholder="ชื่อสินค้า" />
+                                                        <label for="productName">ชื่อสินค้า <span class="text-danger">●</span></label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="form-floating form-floating-outline">
+                                                        <select id="selectSpecies" class="select2 form-select" required>
+                                                            <option value="">-- เลือกชนิดสัตว์น้ำ --</option>
+                                                            <option value="tuna">ปลาทูน่า</option>
+                                                            <option value="shrimp">กุ้ง</option>
+                                                            <option value="squid">ปลาหมึก</option>
+                                                            <option value="fish">ปลาทะเล</option>
+                                                            <option value="other">อื่นๆ</option>
+                                                        </select>
+                                                        <label for="selectSpecies">ชนิดสัตว์น้ำ <span class="text-danger">●</span></label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <div class="form-floating form-floating-outline">
+                                                        <input type="text" id="quantity" class="form-control" placeholder="0.000" />
+                                                        <label for="quantity">ปริมาณ <span class="text-danger">●</span></label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <div class="form-floating form-floating-outline">
+                                                        <select id="selectUnit" class="select2 form-select">
+                                                            <option value="kg" selected>กิโลกรัม</option>
+                                                            <option value="ton">ตัน</option>
+                                                            <option value="piece">ชิ้น</option>
+                                                        </select>
+                                                        <label for="selectUnit">หน่วย</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Accordion: ประเทศคู่ค้า / มาตรการ -->
+                        <div class="accordion accordion-custom-button mb-4" id="accordionTradeMeasure">
+                            <div class="accordion-item active">
+                                <h2 class="accordion-header">
+                                    <button type="button" class="accordion-button" data-bs-toggle="collapse"
+                                        data-bs-target="#collapseTradeMeasure" aria-expanded="true">
+                                        <i class="icon-base ri ri-global-line me-2"></i>ประเทศคู่ค้า / มาตรการ
+                                    </button>
+                                </h2>
+                                <div id="collapseTradeMeasure" class="accordion-collapse collapse show">
+                                    <div class="accordion-body p-0">
+                                        <div class="p-4">
+                                            <div class="row g-4">
+                                                <div class="col-md-6">
+                                                    <div class="form-floating form-floating-outline">
+                                                        <select id="selectCountry" class="select2 form-select" required>
+                                                            <option value="">-- เลือกประเทศคู่ค้า --</option>
+                                                            <option value="eu">สหภาพยุโรป (EU)</option>
+                                                            <option value="us">สหรัฐอเมริกา</option>
+                                                            <option value="jp">ญี่ปุ่น</option>
+                                                            <option value="au">ออสเตรเลีย</option>
+                                                            <option value="cn">จีน</option>
+                                                            <option value="kr">เกาหลีใต้</option>
+                                                            <option value="other">อื่นๆ</option>
+                                                        </select>
+                                                        <label for="selectCountry">ประเทศคู่ค้า <span class="text-danger">●</span></label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="form-floating form-floating-outline">
+                                                        <input type="text" id="measureCode" class="form-control" placeholder="เช่น EU Regulation 2023/194" />
+                                                        <label for="measureCode">มาตรการที่เกี่ยวข้อง <span class="text-danger">●</span></label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="form-floating form-floating-outline">
+                                                        <select id="selectTradeType" class="select2 form-select">
+                                                            <option value="">-- เลือกประเภท --</option>
+                                                            <option value="import">นำเข้า</option>
+                                                            <option value="export">ส่งออก</option>
+                                                            <option value="transit">นำผ่าน</option>
+                                                        </select>
+                                                        <label for="selectTradeType">ประเภทการดำเนินการ <span class="text-danger">●</span></label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="form-floating form-floating-outline">
+                                                        <input type="text" id="assessmentDate" class="form-control flatpickr-date" placeholder="วว/ดด/ปปปป" />
+                                                        <label for="assessmentDate">วันที่ยื่นประเมิน <span class="text-danger">●</span></label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12">
+                                                    <label class="form-label">รายละเอียดเพิ่มเติม</label>
+                                                    <textarea id="remark" class="form-control" rows="3" placeholder="ระบุรายละเอียดเพิ่มเติม..."></textarea>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Accordion: ผลการประเมิน (ระบบประมวลผล) -->
+                        <div class="accordion accordion-custom-button mb-4" id="accordionRiskResult">
+                            <div class="accordion-item active">
+                                <h2 class="accordion-header">
+                                    <button type="button" class="accordion-button" data-bs-toggle="collapse"
+                                        data-bs-target="#collapseRiskResult" aria-expanded="true">
+                                        <i class="icon-base ri ri-shield-check-line me-2"></i>
+                                        ผลการประเมินความเสี่ยง
+                                        <span class="badge bg-label-secondary ms-2 small">ระบบประมวลผลอัตโนมัติ</span>
+                                    </button>
+                                </h2>
+                                <div id="collapseRiskResult" class="accordion-collapse collapse show">
+                                    <div class="accordion-body p-0">
+                                        <div class="p-4">
+                                            <div class="alert alert-warning py-2 mb-3 small">
+                                                <i class="ri ri-information-line me-1"></i>
+                                                ระบบจะประมวลผลระดับความเสี่ยงโดยอัตโนมัติหลังจากยื่นคำขอ
+                                            </div>
+                                            <div class="row g-4">
+                                                <div class="col-md-4">
+                                                    <div class="form-floating form-floating-outline">
+                                                        <input type="text" class="form-control bg-light" value="(รอผลการประมวลผล)" readonly />
+                                                        <label>ระดับความเสี่ยง</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <div class="form-floating form-floating-outline">
+                                                        <input type="text" class="form-control bg-light" value="(รอผลการประมวลผล)" readonly />
+                                                        <label>คะแนนความเสี่ยง</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <div class="form-floating form-floating-outline">
+                                                        <input type="text" class="form-control bg-light" value="(รอผลการประมวลผล)" readonly />
+                                                        <label>สถานะการประเมิน</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                    <!-- /TAB 1 -->
+
+                    <!-- ===== TAB 2: หลักฐานประกอบ ===== -->
+                    <div id="tab-evidence" class="tab-pane fade" role="tabpanel">
+                        <div class="p-3">
+                            <div class="d-flex align-items-center mb-3">
+                                <span class="badge bg-label-primary rounded-circle me-2 d-inline-flex align-items-center justify-content-center" style="width:2.2rem;height:2.2rem;">
+                                    <i class="ri ri-attachment-line fs-5"></i>
+                                </span>
+                                <h6 class="mb-0 fw-semibold">หลักฐานแสดงว่าสินค้าไม่มีความเสี่ยงตามมาตรการของประเทศคู่ค้า</h6>
+                            </div>
+
+                            <div class="alert alert-info py-2 mb-3 small">
+                                <i class="ri ri-information-line me-1"></i>
+                                กรุณาแนบหลักฐานหรือเอกสารที่แสดงได้ว่าสินค้าดังกล่าวไม่มีความเสี่ยงตามมาตรการของประเทศคู่ค้า
+                            </div>
+
+                            <div class="table-responsive mb-3">
+                                <table class="table table-bordered align-middle small">
+                                    <thead class="table-light text-center">
+                                        <tr>
+                                            <th style="width:2rem;">#</th>
+                                            <th>ประเภทหลักฐาน</th>
+                                            <th>ชื่อไฟล์ / ลิงก์</th>
+                                            <th>หมายเหตุ</th>
+                                            <th>วันที่แนบ</th>
+                                            <th style="width:100px">จัดการ</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="evidenceTableBody">
+                                        <tr id="evidenceEmpty">
+                                            <td colspan="6" class="text-center text-muted py-4">
+                                                <i class="ri ri-inbox-line fs-3 d-block mb-1"></i>
+                                                ยังไม่มีหลักฐานประกอบ
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Add evidence form -->
+                            <div class="card border">
+                                <div class="card-header py-2">
+                                    <h6 class="mb-0"><i class="ri ri-add-circle-line me-1"></i>เพิ่มหลักฐาน</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row g-3 align-items-end">
+                                        <div class="col-md-3">
+                                            <label class="form-label">ประเภทหลักฐาน <span class="text-danger">*</span></label>
+                                            <select id="selectEvidenceType" class="select2 form-select">
+                                                <option value="">-- เลือก --</option>
+                                                <option value="cert">ใบรับรองการวิเคราะห์ (CoA)</option>
+                                                <option value="health">ใบรับรองสุขอนามัย (HC)</option>
+                                                <option value="test">ผลการทดสอบจากห้องปฏิบัติการ</option>
+                                                <option value="audit">รายงานการตรวจประเมิน</option>
+                                                <option value="link">ลิงก์ข้อมูลอ้างอิง</option>
+                                                <option value="other">อื่นๆ</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label">ไฟล์แนบ</label>
+                                            <input type="file" id="evidenceFile" class="form-control" accept=".pdf,.jpg,.jpeg,.png,.xlsx" />
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">ลิงก์อ้างอิง (ถ้ามี)</label>
+                                            <input type="url" id="evidenceLink" class="form-control" placeholder="https://" />
+                                        </div>
+                                        <div class="col-md-2">
+                                            <button type="button" id="btnAddEvidence" class="btn btn-outline-primary w-100">
+                                                <i class="ri ri-upload-line me-1"></i>เพิ่ม
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="mt-2">
+                                        <label class="form-label">หมายเหตุ</label>
+                                        <input type="text" id="evidenceRemark" class="form-control" placeholder="อธิบายหลักฐานเพิ่มเติม..." />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- /TAB 2 -->
+
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex justify-content-end gap-2 mt-4 mb-6">
+                <a href="@Url.Action("Index", "MemberRiskAssessment")" class="btn btn-outline-secondary">
+                    <i class="ri ri-arrow-left-line me-1"></i>ยกเลิก
+                </a>
+                <button type="button" class="btn btn-outline-primary" id="btnSaveDraft">
+                    <i class="ri ri-save-line me-1"></i>บันทึกร่าง
+                </button>
+                <button type="submit" class="btn btn-primary" id="btnSubmit">
+                    <i class="ri ri-send-plane-line me-1"></i>ยื่นประเมิน
+                </button>
+            </div>
+
+            </form>
+        </div>
+    </div>
+
+</div>
+
+@section PageScripts {
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.jQuery && $.fn.select2) {
+        $('.select2').select2({ width: '100%' });
+    }
+    document.querySelectorAll('.flatpickr-date').forEach(function (el) {
+        flatpickr(el, { dateFormat: 'd/m/Y', allowInput: true });
+    });
+
+    var evidenceRows = [];
+
+    document.getElementById('btnAddEvidence').addEventListener('click', function () {
+        var type   = document.getElementById('selectEvidenceType');
+        var file   = document.getElementById('evidenceFile');
+        var link   = document.getElementById('evidenceLink').value.trim();
+        var remark = document.getElementById('evidenceRemark').value.trim();
+        var typeText = type.options[type.selectedIndex]?.text || '';
+
+        if (!type.value) { alert('กรุณาเลือกประเภทหลักฐาน'); return; }
+        if (!file.files.length && !link) { alert('กรุณาแนบไฟล์หรือระบุลิงก์อ้างอิง'); return; }
+
+        var name = file.files.length ? file.files[0].name : link;
+        var tbody = document.getElementById('evidenceTableBody');
+        var empty = document.getElementById('evidenceEmpty');
+        if (empty) empty.remove();
+
+        evidenceRows.push({ type: typeText, name: name, remark: remark });
+        var no = evidenceRows.length;
+        var tr = document.createElement('tr');
+        tr.innerHTML =
+            '<td class="text-center text-muted">' + no + '</td>' +
+            '<td>' + typeText + '</td>' +
+            '<td class="text-primary">' + name + '</td>' +
+            '<td>' + (remark || '-') + '</td>' +
+            '<td>23/04/2569</td>' +
+            '<td class="text-center"><button type="button" class="btn btn-sm btn-icon btn-outline-danger" onclick="this.closest(\'tr\').remove()">' +
+            '<i class="ri ri-delete-bin-line text-danger"></i></button></td>';
+        tbody.appendChild(tr);
+
+        type.value = '';
+        file.value = '';
+        document.getElementById('evidenceLink').value = '';
+        document.getElementById('evidenceRemark').value = '';
+        if (window.jQuery) { $(type).trigger('change'); }
+    });
+});
+</script>
+}

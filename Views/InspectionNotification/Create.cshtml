@@ -1,0 +1,247 @@
+@{
+    ViewData["Title"] = "สร้างใบแจ้งตรวจสินค้า";
+    var isEdit = false; // ปรับเป็น true เมื่อแก้ไข
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <h4 class="mb-1">@(isEdit ? "แก้ไข" : "สร้าง")ใบแจ้งตรวจสินค้า</h4>
+    <p class="mb-1 text-muted">กรอกข้อมูลการแจ้งตรวจสินค้าตามใบอนุญาต</p>
+
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider: '>'; font-size:0.75rem;">
+            <li class="breadcrumb-item">
+                <a asp-controller="InspectionNotification" asp-action="Index" class="text-primary fw-semibold">แจ้งตรวจสินค้า</a>
+            </li>
+            <li class="breadcrumb-item active text-secondary">@(isEdit ? "แก้ไข" : "สร้าง")ใบแจ้งตรวจ</li>
+        </ol>
+    </nav>
+
+    <form method="post" action="#">
+
+        <!-- ข้อมูลคำขอ/ใบอนุญาต -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="ri ri-file-list-2-line me-2"></i>ข้อมูลใบอนุญาต</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <select id="licenseNo" class="form-select select2">
+                                <option value="">-- เลือกเลขที่ใบอนุญาต --</option>
+                                <option value="IMP-2026-00022">IMP-2026-00022</option>
+                                <option value="EXP-2026-00021">EXP-2026-00021</option>
+                                <option value="TRN-2026-00010">TRN-2026-00010</option>
+                            </select>
+                            <label for="licenseNo">เลขที่ใบอนุญาต <span class="text-danger">*</span></label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <input type="text" id="operationType" class="form-control bg-light" value="นำเข้า" readonly />
+                            <label for="operationType">ประเภทการดำเนินการ</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <input type="text" id="productName" class="form-control bg-light" value="FROZEN SQUID" readonly />
+                            <label for="productName">ชื่อสินค้า</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <input type="text" id="quantity" class="form-control bg-light" value="5,000 กก." readonly />
+                            <label for="quantity">ปริมาณ (กก.)</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <input type="text" id="originCountry" class="form-control bg-light" value="ญี่ปุ่น" readonly />
+                            <label for="originCountry">ประเทศต้นทาง</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <input type="text" id="hsCode" class="form-control bg-light" value="0307.49.90" readonly />
+                            <label for="hsCode">HS Code</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ผลการประเมินความเสี่ยง (readonly) -->
+        <div class="card mb-4">
+            <div class="card-header d-flex align-items-center gap-2">
+                <h5 class="mb-0"><i class="ri ri-shield-check-line me-2"></i>ผลการประเมินความเสี่ยง</h5>
+                <span class="badge bg-label-danger">เปิดตรวจ</span>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <input type="text" class="form-control bg-light" value="เปิดตรวจ" readonly />
+                            <label>ผลการประเมิน</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <input type="text" class="form-control bg-light" value="สุ่มตัวอย่าง" readonly />
+                            <label>การสุ่มตัวอย่าง</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <input type="text" class="form-control bg-light" value="RA-2026-00088" readonly />
+                            <label>เลขที่การประเมิน</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ข้อมูลการแจ้งตรวจ -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="ri ri-file-check-line me-2"></i>ข้อมูลการแจ้งตรวจ</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <input type="text" id="inspectDate" class="form-control flatpickr-input" placeholder="วว/ดด/ปปปป" />
+                            <label for="inspectDate">วันที่ต้องการตรวจ <span class="text-danger">*</span></label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <input type="time" id="inspectTime" class="form-control" value="09:00" />
+                            <label for="inspectTime">เวลาที่ต้องการตรวจ <span class="text-danger">*</span></label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <select id="inspectLocation" class="form-select">
+                                <option value="">-- เลือกสถานที่ตรวจ --</option>
+                                <option value="port">ท่าเรือ / ด่านนำเข้า</option>
+                                <option value="facility">สถานที่ของผู้นำเข้า</option>
+                                <option value="warehouse">คลังสินค้า</option>
+                            </select>
+                            <label for="inspectLocation">สถานที่ตรวจ <span class="text-danger">*</span></label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-floating form-floating-outline">
+                            <input type="text" id="locationAddress" class="form-control" placeholder="ระบุที่อยู่สถานที่ตรวจ" />
+                            <label for="locationAddress">ที่อยู่สถานที่ตรวจ</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-floating form-floating-outline">
+                            <select id="inspector" class="form-select select2">
+                                <option value="">-- เลือกผู้นำตรวจ --</option>
+                                <option value="1">นายชำนาญ หาญชำเรือง</option>
+                                <option value="2">นายสมศักดิ์ ดีงาม</option>
+                                <option value="3">นายวิเชียร ใจกล้า</option>
+                            </select>
+                            <label for="inspector">ผู้นำตรวจ <span class="text-danger">*</span></label>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-floating form-floating-outline">
+                            <textarea id="remark" class="form-control" style="height:80px" placeholder="หมายเหตุ"></textarea>
+                            <label for="remark">หมายเหตุ</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- เอกสารแนบ -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="ri ri-folder-open-line me-2"></i>เอกสารแนบ</h5>
+                <button type="button" id="btnAddDoc" class="btn btn-sm btn-outline-primary">
+                    <i class="ri ri-add-line me-1"></i>เพิ่มเอกสาร
+                </button>
+            </div>
+            <div class="card-body">
+                <div id="docList">
+                    <div class="row g-2 mb-2 doc-row">
+                        <div class="col-md-4">
+                            <select class="form-select form-select-sm">
+                                <option value="">-- ประเภทเอกสาร --</option>
+                                <option>ใบรับรองสุขอนามัย (Health Certificate)</option>
+                                <option>ใบแจ้งราคา (Invoice)</option>
+                                <option>บัญชีสินค้า (Packing List)</option>
+                                <option>อื่นๆ</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <input type="file" class="form-control form-control-sm" accept=".pdf,.jpg,.png" />
+                        </div>
+                        <div class="col-md-2">
+                            <button type="button" class="btn btn-sm btn-outline-danger w-100 btn-remove-doc">
+                                <i class="ri ri-delete-bin-line"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="d-flex gap-2 justify-content-end mb-4">
+            <a asp-controller="InspectionNotification" asp-action="Index" class="btn btn-outline-secondary">
+                <i class="ri ri-arrow-left-line me-1"></i>ย้อนกลับ
+            </a>
+            <button type="submit" name="action" value="draft" class="btn btn-outline-primary">
+                <i class="ri ri-save-line me-1"></i>บันทึกร่าง
+            </button>
+            <button type="submit" name="action" value="submit" class="btn btn-primary">
+                <i class="ri ri-send-plane-line me-1"></i>ยื่นแจ้งตรวจ
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+@section VendorStyles {
+<link rel="stylesheet" href="~/vendor/libs/select2/select2.css" />
+<link rel="stylesheet" href="~/vendor/libs/flatpickr/flatpickr.css" />
+}
+
+@section VendorScripts {
+<script src="~/vendor/libs/select2/select2.js"></script>
+<script src="~/vendor/libs/flatpickr/flatpickr.js"></script>
+}
+
+@section PageScripts {
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.flatpickr) {
+        flatpickr('.flatpickr-input', { dateFormat: 'd/m/Y' });
+    }
+    if (window.$ && $.fn.select2) {
+        $('.select2').select2({ width: '100%', dropdownParent: $('body') });
+    }
+    document.getElementById('btnAddDoc').addEventListener('click', function () {
+        var clone = document.querySelector('.doc-row').cloneNode(true);
+        clone.querySelector('select').value = '';
+        clone.querySelector('input[type=file]').value = '';
+        clone.querySelector('.btn-remove-doc').addEventListener('click', function () {
+            clone.remove();
+        });
+        document.getElementById('docList').appendChild(clone);
+    });
+    document.querySelectorAll('.btn-remove-doc').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var rows = document.querySelectorAll('.doc-row');
+            if (rows.length > 1) btn.closest('.doc-row').remove();
+        });
+    });
+});
+</script>
+}

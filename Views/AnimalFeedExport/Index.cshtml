@@ -1,0 +1,229 @@
+@{
+    ViewData["Title"] = "คำขอแจ้งการส่งออกอาหารสัตว์ (สอ.1)";
+
+    var items = new[]
+    {
+        new { No=1, ReqNo="SO1-2026-00011", ExporterName="บริษัท ฟีดเอ็กซ์พอร์ต จำกัด",   ProductName="อาหารปลาป่น",        Quantity="10,000 กก.", DestCountry="ญี่ปุ่น",        ReqDate="18/04/2569", Status="so6_issued",   StatusText="ออก สอ.6 แล้ว",       StatusClass="bg-label-success"   },
+        new { No=2, ReqNo="SO1-2026-00010", ExporterName="บริษัท ซีฟู้ดฟีด จำกัด",        ProductName="อาหารกุ้งสำเร็จรูป", Quantity="5,000 กก.",  DestCountry="เกาหลีใต้",     ReqDate="19/04/2569", Status="inspecting",   StatusText="อยู่ระหว่างตรวจ",     StatusClass="bg-label-warning"   },
+        new { No=3, ReqNo="SO1-2026-00009", ExporterName="ห้างหุ้นส่วน ทะเลไทยฟีด",       ProductName="อาหารปลาแห้ง",       Quantity="2,000 กก.",  DestCountry="สาธารณรัฐเช็ก", ReqDate="20/04/2569", Status="notif_issued", StatusText="ออก สอ.1/1 แล้ว",     StatusClass="bg-label-info"      },
+        new { No=4, ReqNo="SO1-2026-00008", ExporterName="บริษัท แอควาฟีด จำกัด",         ProductName="อาหารกุ้งวัยอ่อน",   Quantity="1,500 กก.",  DestCountry="สหรัฐอเมริกา", ReqDate="21/04/2569", Status="draft",        StatusText="ร่าง / รอยื่น",       StatusClass="bg-label-secondary" },
+        new { No=5, ReqNo="SO1-2026-00007", ExporterName="บริษัท ซีฟู้ดฟีด จำกัด",        ProductName="อาหารปลาป่น",        Quantity="8,000 กก.",  DestCountry="จีน",           ReqDate="21/04/2569", Status="released",     StatusText="ตรวจปล่อยแล้ว",       StatusClass="bg-label-primary"   },
+        new { No=6, ReqNo="SO1-2026-00006", ExporterName="บริษัท ฟีดเอ็กซ์พอร์ต จำกัด",   ProductName="อาหารกุ้งพรีเมียม",  Quantity="3,000 กก.",  DestCountry="สหภาพยุโรป",   ReqDate="22/04/2569", Status="rejected",     StatusText="ไม่ผ่านการตรวจ",      StatusClass="bg-label-danger"    },
+    };
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <h4 class="fw-bold py-3 mb-4">คำขอแจ้งการส่งออกอาหารสัตว์ (สอ.1)</h4>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-2">
+            <div class="card text-center h-100">
+                <div class="card-body py-3">
+                    <div class="text-muted small mb-1">ทั้งหมด</div>
+                    <div class="fw-bold fs-4">@items.Length</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card text-center h-100 border-secondary">
+                <div class="card-body py-3">
+                    <div class="text-secondary small mb-1"><i class="ri ri-edit-2-line me-1"></i>ร่าง</div>
+                    <div class="fw-bold fs-4 text-secondary">@items.Count(x => x.Status == "draft")</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card text-center h-100 border-info">
+                <div class="card-body py-3">
+                    <div class="text-info small mb-1"><i class="ri ri-file-check-line me-1"></i>ออก สอ.1/1</div>
+                    <div class="fw-bold fs-4 text-info">@items.Count(x => x.Status == "notif_issued")</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card text-center h-100 border-warning">
+                <div class="card-body py-3">
+                    <div class="text-warning small mb-1"><i class="ri ri-search-line me-1"></i>อยู่ระหว่างตรวจ</div>
+                    <div class="fw-bold fs-4 text-warning">@items.Count(x => x.Status == "inspecting")</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card text-center h-100 border-primary">
+                <div class="card-body py-3">
+                    <div class="text-primary small mb-1"><i class="ri ri-checkbox-circle-line me-1"></i>ตรวจปล่อย</div>
+                    <div class="fw-bold fs-4 text-primary">@items.Count(x => x.Status == "released")</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card text-center h-100 border-success">
+                <div class="card-body py-3">
+                    <div class="text-success small mb-1"><i class="ri ri-award-line me-1"></i>ออก สอ.6</div>
+                    <div class="fw-bold fs-4 text-success">@items.Count(x => x.Status == "so6_issued")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Card -->
+    <div class="card mb-4">
+        <div class="card-header d-flex align-items-center">
+            <h5 class="mb-0"><i class="ri ri-search-line me-2"></i>ค้นหา</h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">เลขที่คำขอ (สอ.1)</label>
+                    <input type="text" id="filterReqNo" class="form-control" placeholder="ระบุเลขที่คำขอ" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">ชื่อผู้ส่งออก</label>
+                    <input type="text" id="filterExporter" class="form-control" placeholder="ระบุชื่อผู้ส่งออก" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">ประเทศปลายทาง</label>
+                    <input type="text" id="filterCountry" class="form-control" placeholder="ระบุประเทศ" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">สถานะ</label>
+                    <select id="filterStatus" class="form-select">
+                        <option value="">-- ทั้งหมด --</option>
+                        <option value="draft">ร่าง / รอยื่น</option>
+                        <option value="notif_issued">ออก สอ.1/1 แล้ว</option>
+                        <option value="inspecting">อยู่ระหว่างตรวจ</option>
+                        <option value="released">ตรวจปล่อยแล้ว</option>
+                        <option value="so6_issued">ออก สอ.6 แล้ว</option>
+                        <option value="rejected">ไม่ผ่านการตรวจ</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row mt-3">
+                <div class="col-12 d-flex gap-2">
+                    <button type="button" id="btnSearch" class="btn btn-primary">
+                        <i class="ri ri-search-line me-1"></i>ค้นหา
+                    </button>
+                    <button type="button" id="btnReset" class="btn btn-outline-secondary">
+                        <i class="ri ri-refresh-line me-1"></i>ล้างค่า
+                    </button>
+                    <a asp-controller="AnimalFeedExport" asp-action="Create" class="btn btn-success ms-auto">
+                        <i class="ri ri-add-circle-line me-1"></i>ยื่นคำขอ สอ.1 ใหม่
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table Card -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">รายการคำขอแจ้งการส่งออกอาหารสัตว์</h5>
+        </div>
+        <div class="card-datatable table-responsive">
+            <table class="table table-bordered afe-table">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width:40px" class="text-center">ลำดับ</th>
+                        <th>เลขที่คำขอ (สอ.1)</th>
+                        <th>ชื่อผู้ส่งออก</th>
+                        <th>ชื่อสินค้า</th>
+                        <th class="text-end">ปริมาณ</th>
+                        <th>ประเทศปลายทาง</th>
+                        <th>วันที่ยื่น</th>
+                        <th class="text-center">สถานะ</th>
+                        <th style="width:100px" class="text-center">จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody id="afeTableBody">
+                    @foreach (var item in items)
+                    {
+                        <tr data-status="@item.Status"
+                            data-reqno="@item.ReqNo.ToLower()"
+                            data-exporter="@item.ExporterName.ToLower()"
+                            data-country="@item.DestCountry.ToLower()">
+                            <td class="text-center">@item.No</td>
+                            <td class="fw-semibold text-primary">@item.ReqNo</td>
+                            <td>@item.ExporterName</td>
+                            <td>@item.ProductName</td>
+                            <td class="text-end">@item.Quantity</td>
+                            <td>@item.DestCountry</td>
+                            <td>@item.ReqDate</td>
+                            <td class="text-center"><span class="badge @item.StatusClass">@item.StatusText</span></td>
+                            <td class="text-center">
+                                <div class="d-flex gap-1 justify-content-center">
+                                    <a asp-controller="AnimalFeedExport" asp-action="Detail"
+                                       class="btn btn-icon btn-sm btn-outline-primary"
+                                       data-bs-toggle="tooltip" title="ดูรายละเอียด">
+                                        <i class="ri ri-eye-line"></i>
+                                    </a>
+                                    @if (item.Status == "draft")
+                                    {
+                                        <a asp-controller="AnimalFeedExport" asp-action="Create"
+                                           class="btn btn-icon btn-sm btn-outline-secondary"
+                                           data-bs-toggle="tooltip" title="แก้ไข">
+                                            <i class="ri ri-edit-line"></i>
+                                        </a>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <div id="afeTableEmpty" class="text-center py-4 d-none text-muted">
+                <i class="ri ri-inbox-line fs-3 d-block mb-2"></i>ไม่พบข้อมูล
+            </div>
+        </div>
+    </div>
+
+</div>
+
+@section PageStyles {
+<style>
+    .afe-table { font-size: 0.82rem; }
+    .afe-table th, .afe-table td { padding: 0.45rem 0.6rem; vertical-align: middle; }
+    .afe-table .btn-icon { width: 1.7rem; height: 1.7rem; }
+</style>
+}
+
+@section PageScripts {
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.bootstrap && bootstrap.Tooltip) {
+        document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));
+    }
+
+    function applyFilter() {
+        var reqno    = (document.getElementById('filterReqNo').value    || '').toLowerCase().trim();
+        var exporter = (document.getElementById('filterExporter').value || '').toLowerCase().trim();
+        var country  = (document.getElementById('filterCountry').value  || '').toLowerCase().trim();
+        var status   = (document.getElementById('filterStatus').value   || '').trim();
+        var rows     = document.querySelectorAll('#afeTableBody tr');
+        var visible  = 0;
+        rows.forEach(function (row) {
+            var match = true;
+            if (reqno    && !(row.dataset.reqno    || '').includes(reqno))    match = false;
+            if (exporter && !(row.dataset.exporter || '').includes(exporter)) match = false;
+            if (country  && !(row.dataset.country  || '').includes(country))  match = false;
+            if (status   && row.dataset.status !== status) match = false;
+            row.classList.toggle('d-none', !match);
+            if (match) visible++;
+        });
+        document.getElementById('afeTableEmpty').classList.toggle('d-none', visible !== 0);
+    }
+
+    document.getElementById('btnSearch').addEventListener('click', applyFilter);
+    ['filterReqNo','filterExporter','filterCountry','filterStatus'].forEach(function (id) {
+        var el = document.getElementById(id);
+        el.addEventListener('change', applyFilter);
+        el.addEventListener('keydown', function (e) { if (e.key === 'Enter') applyFilter(); });
+    });
+    document.getElementById('btnReset').addEventListener('click', function () {
+        ['filterReqNo','filterExporter','filterCountry','filterStatus'].forEach(id => document.getElementById(id).value = '');
+        applyFilter();
+    });
+});
+</script>
+}

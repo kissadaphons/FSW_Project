@@ -1,0 +1,251 @@
+@{
+    ViewData["Title"] = "ยื่นคำขอแจ้งการส่งออกอาหารสัตว์ (สอ.1)";
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <h4 class="mb-1">ยื่นคำขอแจ้งการส่งออกอาหารสัตว์</h4>
+    <p class="mb-1 text-muted">แบบคำขอแจ้งการส่งออกอาหารสัตว์ (สอ.1) ตามประกาศกรมประมง</p>
+
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider: '>'; font-size:0.75rem;">
+            <li class="breadcrumb-item">
+                <a asp-controller="AnimalFeedExport" asp-action="Index" class="text-primary fw-semibold">
+                    คำขอแจ้งการส่งออกอาหารสัตว์ (สอ.1)
+                </a>
+            </li>
+            <li class="breadcrumb-item active text-secondary">ยื่นคำขอใหม่</li>
+        </ol>
+    </nav>
+
+    <form method="post" action="#" id="formSO1" novalidate>
+
+        <!-- ===== ส่วนที่ 1: ข้อมูลผู้ส่งออก ===== -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="ri ri-building-2-line me-2"></i>ส่วนที่ 1 — ข้อมูลผู้ส่งออก</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">ชื่อผู้ส่งออก / บริษัท <span class="text-danger">*</span></label>
+                        <input type="text" id="exporterName" class="form-control" placeholder="ระบุชื่อผู้ส่งออก / บริษัท" required />
+                        <div class="invalid-feedback">กรุณาระบุชื่อผู้ส่งออก</div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">เลขประจำตัวผู้เสียภาษี <span class="text-danger">*</span></label>
+                        <input type="text" id="taxId" class="form-control" placeholder="เลข 13 หลัก" maxlength="13" required />
+                        <div class="invalid-feedback">กรุณาระบุเลขประจำตัวผู้เสียภาษี</div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">เบอร์โทรศัพท์</label>
+                        <input type="text" id="phone" class="form-control" placeholder="02-xxx-xxxx" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">ที่อยู่สถานประกอบการ <span class="text-danger">*</span></label>
+                        <textarea id="address" class="form-control" rows="2" placeholder="ระบุที่อยู่" required></textarea>
+                        <div class="invalid-feedback">กรุณาระบุที่อยู่</div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">เลขที่ใบอนุญาตประกอบกิจการ</label>
+                        <input type="text" id="bizLicNo" class="form-control" placeholder="ระบุเลขที่ใบอนุญาต" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">ด่านตรวจสินค้า <span class="text-danger">*</span></label>
+                        <select id="checkpoint" class="form-select" required>
+                            <option value="">-- เลือกด่าน --</option>
+                            <option>ท่าเรือกรุงเทพ</option>
+                            <option>ท่าเรือแหลมฉบัง</option>
+                            <option>สนามบินสุวรรณภูมิ</option>
+                            <option>ด่านพรมแดนหนองคาย</option>
+                            <option>ด่านอื่นๆ</option>
+                        </select>
+                        <div class="invalid-feedback">กรุณาเลือกด่านตรวจสินค้า</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== ส่วนที่ 2: รายละเอียดสินค้าอาหารสัตว์ ===== -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="ri ri-fish-line me-2"></i>ส่วนที่ 2 — รายละเอียดสินค้าอาหารสัตว์</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">ชื่อสินค้า (ภาษาไทย) <span class="text-danger">*</span></label>
+                        <input type="text" id="productNameTH" class="form-control" placeholder="เช่น อาหารปลาป่น" required />
+                        <div class="invalid-feedback">กรุณาระบุชื่อสินค้า</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">ชื่อสินค้า (ภาษาอังกฤษ)</label>
+                        <input type="text" id="productNameEN" class="form-control" placeholder="e.g. Fish Meal" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">รหัสสินค้า (HS Code)</label>
+                        <input type="text" id="hsCode" class="form-control" placeholder="เช่น 2301.20.00" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">ปริมาณ <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <input type="number" id="quantity" class="form-control" placeholder="0" min="0" required />
+                            <select id="qtyUnit" class="form-select" style="max-width:100px">
+                                <option>กก.</option>
+                                <option>ตัน</option>
+                                <option>ถัง</option>
+                            </select>
+                        </div>
+                        <div class="invalid-feedback">กรุณาระบุปริมาณ</div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">จำนวนหีบห่อ</label>
+                        <input type="number" id="packageCount" class="form-control" placeholder="0" min="0" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">ลักษณะบรรจุภัณฑ์</label>
+                        <input type="text" id="packaging" class="form-control" placeholder="เช่น กระสอบ, กล่อง" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">ประเทศปลายทาง <span class="text-danger">*</span></label>
+                        <input type="text" id="destCountry" class="form-control" placeholder="ระบุประเทศปลายทาง" required />
+                        <div class="invalid-feedback">กรุณาระบุประเทศปลายทาง</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">ชื่อผู้ซื้อ / Consignee</label>
+                        <input type="text" id="consignee" class="form-control" placeholder="ระบุชื่อผู้ซื้อ" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">วิธีการขนส่ง <span class="text-danger">*</span></label>
+                        <select id="transport" class="form-select" required>
+                            <option value="">-- เลือกวิธีขนส่ง --</option>
+                            <option value="sea">ทางเรือ</option>
+                            <option value="air">ทางอากาศ</option>
+                            <option value="land">ทางบก</option>
+                        </select>
+                        <div class="invalid-feedback">กรุณาเลือกวิธีการขนส่ง</div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">กำหนดส่งออก <span class="text-danger">*</span></label>
+                        <input type="text" id="exportDate" class="form-control flatpickr-date" placeholder="วว/ดด/ปปปป" required />
+                        <div class="invalid-feedback">กรุณาระบุกำหนดส่งออก</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">หมายเหตุ</label>
+                        <textarea id="remark" class="form-control" rows="2" placeholder="(ถ้ามี)"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== ส่วนที่ 3: เอกสารประกอบคำขอ สอ.1 ===== -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="ri ri-folder-open-line me-2"></i>ส่วนที่ 3 — เอกสารประกอบคำขอ สอ.1</h5>
+                <small class="text-muted">ตามประกาศกรมประมง เรื่อง กำหนดแบบเอกสารผ่านการตรวจสอบอาหารสัตว์ส่งออก</small>
+            </div>
+            <div class="card-body">
+                <div class="row g-4">
+
+                    <!-- 1. สำเนาใบสั่งซื้อ (Invoice) -->
+                    <div class="col-md-6">
+                        <div class="border rounded p-3 h-100">
+                            <div class="d-flex align-items-center mb-2">
+                                <span class="badge bg-primary me-2">1</span>
+                                <span class="fw-semibold">สำเนาใบสั่งซื้อ (Invoice) <span class="text-danger">*</span></span>
+                            </div>
+                            <input type="file" id="fileInvoice" class="form-control form-control-sm" accept=".pdf,.jpg,.png" required />
+                            <div class="form-text">รองรับไฟล์ PDF, JPG, PNG ขนาดไม่เกิน 10 MB</div>
+                            <div class="invalid-feedback">กรุณาแนบสำเนาใบสั่งซื้อ (Invoice)</div>
+                        </div>
+                    </div>
+
+                    <!-- 2. เอกสารอื่นๆ -->
+                    <div class="col-md-6">
+                        <div class="border rounded p-3 h-100">
+                            <div class="d-flex align-items-center mb-2">
+                                <span class="badge bg-secondary me-2">2</span>
+                                <span class="fw-semibold">เอกสารอื่นๆ (ถ้ามี)</span>
+                            </div>
+                            <input type="file" id="fileOther" class="form-control form-control-sm" accept=".pdf,.jpg,.png" multiple />
+                            <div class="form-text">สามารถแนบได้หลายไฟล์ PDF, JPG, PNG</div>
+                            <div id="fileOtherList" class="mt-2"></div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== ปุ่มดำเนินการ ===== -->
+        <div class="d-flex gap-2 justify-content-end mb-4">
+            <a asp-controller="AnimalFeedExport" asp-action="Index" class="btn btn-outline-secondary">
+                <i class="ri ri-arrow-left-line me-1"></i>ยกเลิก
+            </a>
+            <button type="button" id="btnSaveDraft" class="btn btn-outline-primary">
+                <i class="ri ri-save-3-line me-1"></i>บันทึกร่าง
+            </button>
+            <button type="submit" id="btnSubmit" class="btn btn-success">
+                <i class="ri ri-send-plane-line me-1"></i>ยื่นคำขอ สอ.1
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+@section VendorStyles {
+<link rel="stylesheet" href="~/vendor/libs/flatpickr/flatpickr.css" />
+}
+
+@section VendorScripts {
+<script src="~/vendor/libs/flatpickr/flatpickr.js"></script>
+}
+
+@section PageScripts {
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // Flatpickr date
+    if (window.flatpickr) {
+        flatpickr('#exportDate', { dateFormat: 'd/m/Y', locale: 'th' });
+    }
+
+    // Show selected file names for multi-file
+    document.getElementById('fileOther').addEventListener('change', function () {
+        var list = document.getElementById('fileOtherList');
+        list.innerHTML = '';
+        Array.from(this.files).forEach(function (f) {
+            var badge = document.createElement('span');
+            badge.className = 'badge bg-label-secondary me-1 mb-1';
+            badge.innerHTML = '<i class="ri ri-file-line me-1"></i>' + f.name;
+            list.appendChild(badge);
+        });
+    });
+
+    // Save draft
+    document.getElementById('btnSaveDraft').addEventListener('click', function () {
+        alert('บันทึกร่างเรียบร้อยแล้ว');
+    });
+
+    // Submit validation
+    document.getElementById('formSO1').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var required = this.querySelectorAll('[required]');
+        var valid = true;
+        required.forEach(function (el) {
+            if (!el.value.trim()) {
+                el.classList.add('is-invalid');
+                valid = false;
+            } else {
+                el.classList.remove('is-invalid');
+            }
+        });
+        if (!valid) {
+            this.querySelector('.is-invalid').focus();
+            return;
+        }
+        alert('ยื่นคำขอ สอ.1 เรียบร้อยแล้ว');
+    });
+});
+</script>
+}

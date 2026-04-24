@@ -1,0 +1,158 @@
+@{
+    ViewData["Title"] = "กำหนดค่าเริ่มต้นการประเมินความเสี่ยงในการพิจารณาอนุญาต";
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-1">กำหนดค่าเริ่มต้นการประเมินความเสี่ยงในการพิจารณาอนุญาต</h4>
+            <small class="text-muted">สร้าง เพิ่ม ระงับ ลบ แก้ไข ฐานข้อมูลปัจจัยความเสี่ยง (Single/Multi-factor) สำหรับการพิจารณาอนุญาต</small>
+        </div>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addApprovalRiskModal">
+            <i class="ri-add-line me-1"></i> เพิ่มปัจจัยความเสี่ยง
+        </button>
+    </div>
+
+    <!-- Filter -->
+    <div class="card mb-4">
+        <div class="card-body py-3">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label mb-1">ประเภทปัจจัย</label>
+                    <select class="form-select form-select-sm" id="riskFactorType">
+                        <option value="">-- ทั้งหมด --</option>
+                        <option value="single">Single Factor</option>
+                        <option value="multi">Multi-Factor</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label mb-1">สถานะ</label>
+                    <select class="form-select form-select-sm" id="riskStatus">
+                        <option value="">-- ทั้งหมด --</option>
+                        <option value="active">ใช้งาน</option>
+                        <option value="suspended">ระงับ</option>
+                        <option value="cancelled">ยกเลิก</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label mb-1">ค้นหา</label>
+                    <input type="text" class="form-control form-control-sm" id="riskSearch" placeholder="ชื่อปัจจัยความเสี่ยง..." />
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-sm btn-outline-secondary w-100" onclick="clearRiskFilters()">
+                        <i class="ri-refresh-line me-1"></i>ล้างตัวกรอง
+                    </button>
+                </div>
+                <div class="col-md-1 d-flex align-items-end">
+                    <button class="btn btn-sm btn-outline-success w-100" title="นำเข้าจาก Excel">
+                        <i class="ri-file-excel-2-line"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-datatable table-responsive pt-0">
+            <table class="table table-bordered" style="font-size:0.82rem;">
+                <thead class="table-light">
+                    <tr>
+                        <th class="text-center" style="width:50px;">#</th>
+                        <th>ชื่อปัจจัยความเสี่ยง</th>
+                        <th style="width:120px;" class="text-center">ประเภทปัจจัย</th>
+                        <th>เงื่อนไข / Web Service</th>
+                        <th style="width:120px;" class="text-center">วันที่เริ่มบังคับใช้</th>
+                        <th style="width:120px;" class="text-center">วันที่สิ้นสุด</th>
+                        <th style="width:90px;" class="text-center">สถานะ</th>
+                        <th style="width:130px;" class="text-center">จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td class="text-center text-muted" colspan="8">ไม่พบข้อมูล</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal fade" id="addApprovalRiskModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">เพิ่ม/แก้ไขปัจจัยความเสี่ยง (การพิจารณาอนุญาต)</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label">ชื่อปัจจัยความเสี่ยง <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="riskFactorName" required />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">ประเภทปัจจัย <span class="text-danger">*</span></label>
+                        <select class="form-select" id="factorType" required>
+                            <option value="">-- เลือก --</option>
+                            <option value="single">Single Factor</option>
+                            <option value="multi">Multi-Factor</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">วันที่เริ่มบังคับใช้</label>
+                        <input type="date" class="form-control" id="riskEffectiveStart" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">วันที่สิ้นสุด</label>
+                        <input type="date" class="form-control" id="riskEffectiveEnd" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">เงื่อนไข / รายละเอียด</label>
+                        <textarea class="form-control" id="riskCondition" rows="3" placeholder="ระบุเงื่อนไขหรือรายละเอียดของปัจจัยความเสี่ยง"></textarea>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="hasWebService" />
+                            <label class="form-check-label" for="hasWebService">มี Web Service สำหรับเชื่อมโยงข้อมูล</label>
+                        </div>
+                        <div class="mt-2" id="wsUrlGroup" style="display:none;">
+                            <input type="url" class="form-control" id="wsUrl" placeholder="URL ของ Web Service" />
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">สถานะ</label>
+                        <select class="form-select" id="approvalRiskStatus">
+                            <option value="active">ใช้งาน</option>
+                            <option value="suspended">ระงับ</option>
+                            <option value="cancelled">ยกเลิก</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-primary" onclick="saveApprovalRisk()">
+                    <i class="ri-save-line me-1"></i>บันทึก
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+    <script>
+        document.getElementById('hasWebService').addEventListener('change', function () {
+            document.getElementById('wsUrlGroup').style.display = this.checked ? '' : 'none';
+        });
+        function clearRiskFilters() {
+            ['riskFactorType','riskStatus','riskSearch'].forEach(id => {
+                const el = document.getElementById(id);
+                el.tagName === 'SELECT' ? el.value = '' : el.value = '';
+            });
+        }
+        function saveApprovalRisk() {
+            // TODO: AJAX save
+            bootstrap.Modal.getInstance(document.getElementById('addApprovalRiskModal')).hide();
+        }
+    </script>
+}

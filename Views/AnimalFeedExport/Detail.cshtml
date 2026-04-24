@@ -1,0 +1,560 @@
+@{
+    ViewData["Title"] = "รายละเอียดคำขอแจ้งการส่งออกอาหารสัตว์ (สอ.1)";
+
+    // Mock — request header
+    var req = new
+    {
+        ReqNo        = "SO1-2026-00011",
+        ExporterName = "บริษัท ฟีดเอ็กซ์พอร์ต จำกัด",
+        TaxId        = "0105562009876",
+        Address      = "99/9 ถ.สุขุมวิท แขวงพระโขนง เขตคลองเตย กรุงเทพฯ 10110",
+        Checkpoint   = "ท่าเรือกรุงเทพ",
+        ProductNameTH= "อาหารปลาป่น",
+        ProductNameEN= "Fish Meal",
+        HsCode       = "2301.20.00",
+        Quantity     = "10,000 กก.",
+        Packaging    = "กระสอบ / 200 กระสอบ",
+        DestCountry  = "ญี่ปุ่น",
+        Consignee    = "NIPPON FEED CO., LTD.",
+        Transport    = "ทางเรือ",
+        ExportDate   = "25/04/2569",
+        ReqDate      = "18/04/2569",
+        Status       = "so6_issued",
+        StatusText   = "ออก สอ.6 แล้ว",
+        StatusClass  = "alert-success",
+        StatusIcon   = "ri-award-line",
+    };
+
+    // Mock: สอ.1/1 — ใบรับแจ้งการส่งออกอาหารสัตว์
+    var so11 = new
+    {
+        NotifNo     = "SO11-2026-00011",
+        IssuedDate  = "18/04/2569",
+        IssuedBy    = "นางสาวสมศรี ดีใจ",
+        ValidUntil  = "18/05/2569",
+        Remark      = "ผ่านการรับแจ้งเรียบร้อย",
+    };
+
+    // Mock: Invoice / Supporting docs
+    var supportDocs = new[]
+    {
+        new { DocType="สำเนาใบสั่งซื้อ (Invoice)", DocNo="INV-JP-20260418", IssueDate="17/04/2569", FileType="PDF", FileSize="0.9 MB", Required=true  },
+        new { DocType="เอกสารอื่นๆ",               DocNo="PKG-LIST-001",    IssueDate="17/04/2569", FileType="PDF", FileSize="0.4 MB", Required=false },
+    };
+
+    // Mock: แจ้งตรวจ (Inspection Notification)
+    var inspNotif = new
+    {
+        NotifNo     = "INS-SO-2026-00041",
+        InspDate    = "19/04/2569",
+        Inspector   = "นายชำนาญ หาญชำเรือง",
+        InspLocation= "ท่าเรือกรุงเทพ โรงพัก E",
+        InspType    = "ตรวจสอบเอกสารและสินค้า",
+        Status      = "ตรวจเสร็จสิ้น",
+        StatusClass = "bg-label-success",
+        Result      = "ผ่านการตรวจ",
+        ResultClass = "bg-label-success",
+    };
+
+    // Mock: ตรวจปล่อย (Inspection Release)
+    var inspRelease = new
+    {
+        ReleaseNo   = "REL-SO-2026-00041",
+        ReleaseDate = "20/04/2569",
+        ReleasedBy  = "นายชำนาญ หาญชำเรือง",
+        Remark      = "สินค้าตรงตามคำขอ ปล่อยผ่านได้",
+        Status      = "ปล่อยแล้ว",
+        StatusClass = "bg-label-success",
+    };
+
+    // Mock: สอ.6 — หนังสือรับรองการตรวจสอบอาหารสัตว์ส่งออก
+    var so6 = new
+    {
+        CertNo      = "SO6-2026-00011",
+        IssuedDate  = "20/04/2569",
+        IssuedBy    = "นายสมชาย วิชาการ",
+        ValidUntil  = "20/05/2569",
+        ProductNameEN= "Fish Meal",
+        Quantity    = "10,000 กก.",
+        DestCountry = "ญี่ปุ่น",
+        Consignee   = "NIPPON FEED CO., LTD.",
+        Remark      = "หนังสือรับรองการตรวจสอบอาหารสัตว์ส่งออกไปนอกราชอาณาจักร",
+    };
+
+    // Mock: History
+    var history = new[]
+    {
+        new { Date="18/04/2569 09:00", Action="ยื่นคำขอ สอ.1",              By="บริษัท ฟีดเอ็กซ์พอร์ต จำกัด", StatusClass="bg-label-secondary" },
+        new { Date="18/04/2569 10:30", Action="ออกใบรับแจ้ง สอ.1/1",        By="นางสาวสมศรี ดีใจ",              StatusClass="bg-label-info"      },
+        new { Date="19/04/2569 09:00", Action="แจ้งตรวจสินค้า",              By="นายชำนาญ หาญชำเรือง",           StatusClass="bg-label-warning"   },
+        new { Date="20/04/2569 13:00", Action="ตรวจปล่อยสินค้า",            By="นายชำนาญ หาญชำเรือง",           StatusClass="bg-label-primary"   },
+        new { Date="20/04/2569 14:30", Action="ออกหนังสือรับรอง สอ.6",      By="นายสมชาย วิชาการ",              StatusClass="bg-label-success"   },
+    };
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <h4 class="mb-1">รายละเอียดคำขอแจ้งการส่งออกอาหารสัตว์ (สอ.1)</h4>
+    <p class="mb-1 text-muted">@req.ReqNo</p>
+
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider: '>'; font-size:0.75rem;">
+            <li class="breadcrumb-item">
+                <a asp-controller="AnimalFeedExport" asp-action="Index" class="text-primary fw-semibold">
+                    คำขอแจ้งการส่งออกอาหารสัตว์ (สอ.1)
+                </a>
+            </li>
+            <li class="breadcrumb-item active text-secondary">รายละเอียด @req.ReqNo</li>
+        </ol>
+    </nav>
+
+    <!-- Status Banner -->
+    <div class="alert @req.StatusClass d-flex align-items-center justify-content-between mb-4 py-3 flex-wrap gap-2" role="alert">
+        <div class="d-flex align-items-center gap-2">
+            <i class="ri @req.StatusIcon fs-5"></i>
+            <div>
+                <div class="fw-bold">@req.StatusText</div>
+                <div class="small">@req.ReqNo | วันที่ยื่น @req.ReqDate | ผู้ส่งออก: @req.ExporterName</div>
+            </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            @if (req.Status == "so6_issued")
+            {
+                <button type="button" class="btn btn-sm btn-outline-success btn-print-so6">
+                    <i class="ri ri-printer-line me-1"></i>พิมพ์ สอ.6
+                </button>
+            }
+            @if (req.Status == "notif_issued")
+            {
+                <button type="button" class="btn btn-sm btn-outline-primary btn-open-notif">
+                    <i class="ri ri-notification-3-line me-1"></i>แจ้งตรวจ
+                </button>
+            }
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <ul class="nav nav-tabs nav-fill mb-0" role="tablist" id="so1Tabs">
+        <li class="nav-item">
+            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabSO1" role="tab">
+                <i class="ri ri-file-list-2-line me-1"></i>แบบคำขอ สอ.1
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabDocs" role="tab">
+                <i class="ri ri-folder-open-line me-1"></i>เอกสารประกอบ
+                <span class="badge bg-primary ms-1">@supportDocs.Length</span>
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabSO11" role="tab">
+                <i class="ri ri-file-check-line me-1"></i>ใบรับแจ้ง สอ.1/1
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabNotif" role="tab">
+                <i class="ri ri-search-line me-1"></i>แจ้งตรวจ
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabRelease" role="tab">
+                <i class="ri ri-checkbox-circle-line me-1"></i>ตรวจปล่อย
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabSO6" role="tab">
+                <i class="ri ri-award-line me-1"></i>หนังสือรับรอง สอ.6
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabHistory" role="tab">
+                <i class="ri ri-history-line me-1"></i>ประวัติ
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content card mb-4" style="border-top-left-radius:0; border-top-right-radius:0;">
+        <div class="card-body p-3">
+
+            <!-- ===== Tab 1: แบบคำขอ สอ.1 ===== -->
+            <div class="tab-pane fade show active" id="tabSO1" role="tabpanel">
+                <h6 class="mb-3 fw-semibold"><i class="ri ri-building-2-line me-2 text-primary"></i>ข้อมูลผู้ส่งออก</h6>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small">ชื่อผู้ส่งออก / บริษัท</label>
+                        <div class="fw-semibold">@req.ExporterName</div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-muted small">เลขประจำตัวผู้เสียภาษี</label>
+                        <div>@req.TaxId</div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-muted small">ด่านตรวจสินค้า</label>
+                        <div>@req.Checkpoint</div>
+                    </div>
+                    <div class="col-md-12">
+                        <label class="form-label text-muted small">ที่อยู่สถานประกอบการ</label>
+                        <div>@req.Address</div>
+                    </div>
+                </div>
+                <hr />
+                <h6 class="mb-3 fw-semibold"><i class="ri ri-fish-line me-2 text-primary"></i>รายละเอียดสินค้าอาหารสัตว์</h6>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">ชื่อสินค้า (ภาษาไทย)</label>
+                        <div class="fw-semibold">@req.ProductNameTH</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">ชื่อสินค้า (ภาษาอังกฤษ)</label>
+                        <div>@req.ProductNameEN</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">รหัส HS Code</label>
+                        <div>@req.HsCode</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">ปริมาณ</label>
+                        <div class="fw-semibold">@req.Quantity</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">ลักษณะบรรจุภัณฑ์</label>
+                        <div>@req.Packaging</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">วิธีการขนส่ง</label>
+                        <div>@req.Transport</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">ประเทศปลายทาง</label>
+                        <div class="fw-semibold">@req.DestCountry</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">ชื่อผู้ซื้อ / Consignee</label>
+                        <div>@req.Consignee</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">กำหนดส่งออก</label>
+                        <div>@req.ExportDate</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== Tab 2: เอกสารประกอบ (Invoice + อื่นๆ) ===== -->
+            <div class="tab-pane fade" id="tabDocs" role="tabpanel">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h6 class="mb-0 fw-semibold"><i class="ri ri-folder-open-line me-2 text-primary"></i>เอกสารประกอบคำขอ สอ.1</h6>
+                    <small class="text-muted">ตามประกาศกรมประมง เรื่อง กำหนดแบบเอกสารผ่านการตรวจสอบอาหารสัตว์ส่งออก</small>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-sm">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ประเภทเอกสาร</th>
+                                <th>เลขที่เอกสาร</th>
+                                <th>วันที่ออก</th>
+                                <th class="text-center">ประเภทไฟล์</th>
+                                <th>ขนาด</th>
+                                <th class="text-center">จำเป็น</th>
+                                <th class="text-center" style="width:80px">ดาวน์โหลด</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var doc in supportDocs)
+                            {
+                                <tr>
+                                    <td><i class="ri ri-file-pdf-line text-danger me-1"></i>@doc.DocType</td>
+                                    <td class="fw-semibold">@doc.DocNo</td>
+                                    <td>@doc.IssueDate</td>
+                                    <td class="text-center"><span class="badge bg-label-secondary">@doc.FileType</span></td>
+                                    <td>@doc.FileSize</td>
+                                    <td class="text-center">
+                                        @if (doc.Required)
+                                        { <span class="badge bg-label-danger">จำเป็น</span> }
+                                        else
+                                        { <span class="badge bg-label-secondary">ไม่บังคับ</span> }
+                                    </td>
+                                    <td class="text-center">
+                                        <a href="#" class="btn btn-icon btn-sm btn-outline-secondary" title="ดาวน์โหลด">
+                                            <i class="ri ri-download-line"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-3">
+                    <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalUploadDoc">
+                        <i class="ri ri-upload-line me-1"></i>เพิ่ม / แนบเอกสารเพิ่มเติม
+                    </button>
+                </div>
+            </div>
+
+            <!-- ===== Tab 3: ใบรับแจ้งการส่งออกอาหารสัตว์ (สอ.1/1) ===== -->
+            <div class="tab-pane fade" id="tabSO11" role="tabpanel">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h6 class="mb-0 fw-semibold"><i class="ri ri-file-check-line me-2 text-info"></i>ใบรับแจ้งการส่งออกอาหารสัตว์ (สอ.1/1)</h6>
+                    <span class="badge bg-label-success"><i class="ri ri-check-line me-1"></i>ออกใบรับแจ้งแล้ว</span>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">เลขที่ใบรับแจ้ง</label>
+                        <div class="fw-semibold text-info">@so11.NotifNo</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">วันที่ออก</label>
+                        <div>@so11.IssuedDate</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">โดย</label>
+                        <div>@so11.IssuedBy</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">ใช้ได้ถึง</label>
+                        <div class="fw-semibold">@so11.ValidUntil</div>
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label text-muted small">หมายเหตุ</label>
+                        <div>@so11.Remark</div>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="#" class="btn btn-sm btn-outline-secondary">
+                        <i class="ri ri-download-line me-1"></i>ดาวน์โหลด สอ.1/1 (PDF)
+                    </a>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="window.print()">
+                        <i class="ri ri-printer-line me-1"></i>พิมพ์ สอ.1/1
+                    </button>
+                </div>
+            </div>
+
+            <!-- ===== Tab 4: แจ้งตรวจ ===== -->
+            <div class="tab-pane fade" id="tabNotif" role="tabpanel">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h6 class="mb-0 fw-semibold"><i class="ri ri-search-line me-2 text-primary"></i>ข้อมูลการแจ้งตรวจสินค้า</h6>
+                    <span class="badge @inspNotif.ResultClass"><i class="ri ri-check-line me-1"></i>@inspNotif.Result</span>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">เลขที่ใบแจ้งตรวจ</label>
+                        <div class="fw-semibold text-primary">@inspNotif.NotifNo</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">วันที่ตรวจ</label>
+                        <div>@inspNotif.InspDate</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">เจ้าหน้าที่ตรวจสอบ</label>
+                        <div>@inspNotif.Inspector</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">สถานที่ตรวจ</label>
+                        <div>@inspNotif.InspLocation</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">ประเภทการตรวจ</label>
+                        <div>@inspNotif.InspType</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">สถานะการตรวจ</label>
+                        <div><span class="badge @inspNotif.StatusClass">@inspNotif.Status</span></div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">ผลการตรวจ</label>
+                        <div><span class="badge @inspNotif.ResultClass">@inspNotif.Result</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== Tab 5: ตรวจปล่อย ===== -->
+            <div class="tab-pane fade" id="tabRelease" role="tabpanel">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h6 class="mb-0 fw-semibold"><i class="ri ri-checkbox-circle-line me-2 text-success"></i>ข้อมูลการตรวจปล่อยสินค้า</h6>
+                    <span class="badge @inspRelease.StatusClass">@inspRelease.Status</span>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">เลขที่ใบตรวจปล่อย</label>
+                        <div class="fw-semibold text-success">@inspRelease.ReleaseNo</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">วันที่ตรวจปล่อย</label>
+                        <div>@inspRelease.ReleaseDate</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">เจ้าหน้าที่</label>
+                        <div>@inspRelease.ReleasedBy</div>
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label text-muted small">หมายเหตุ</label>
+                        <div>@inspRelease.Remark</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== Tab 6: หนังสือรับรองการตรวจสอบอาหารสัตว์ส่งออก (สอ.6) ===== -->
+            <div class="tab-pane fade" id="tabSO6" role="tabpanel">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h6 class="mb-0 fw-semibold">
+                        <i class="ri ri-award-line me-2 text-success"></i>
+                        หนังสือรับรองการตรวจสอบอาหารสัตว์ส่งออกไปนอกราชอาณาจักร (สอ.6)
+                    </h6>
+                    <span class="badge bg-label-success"><i class="ri ri-check-line me-1"></i>ออกใบรับรองแล้ว</span>
+                </div>
+
+                <!-- สอ.6 preview card -->
+                <div class="border rounded p-4 mb-4 bg-light">
+                    <div class="text-center mb-3">
+                        <div class="fw-bold fs-6">กรมประมง</div>
+                        <div class="fw-bold">หนังสือรับรองการตรวจสอบอาหารสัตว์ส่งออกไปนอกราชอาณาจักร</div>
+                        <div class="text-muted small">Certificate of Inspection for Animal Feed Export</div>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">เลขที่หนังสือรับรอง</label>
+                            <div class="fw-bold text-success fs-6">@so6.CertNo</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">วันที่ออก</label>
+                            <div class="fw-semibold">@so6.IssuedDate</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">ใช้ได้ถึง</label>
+                            <div class="fw-semibold">@so6.ValidUntil</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">ชื่อสินค้า</label>
+                            <div>@so6.ProductNameEN</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">ปริมาณ</label>
+                            <div class="fw-semibold">@so6.Quantity</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">ประเทศปลายทาง</label>
+                            <div>@so6.DestCountry</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted small">Consignee</label>
+                            <div>@so6.Consignee</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">ออกโดย</label>
+                            <div>@so6.IssuedBy</div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label text-muted small">หมายเหตุ</label>
+                            <div class="small fst-italic">@so6.Remark</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <a href="#" class="btn btn-sm btn-outline-success">
+                        <i class="ri ri-download-line me-1"></i>ดาวน์โหลด สอ.6 (PDF)
+                    </a>
+                    <button type="button" class="btn btn-sm btn-outline-secondary btn-print-so6">
+                        <i class="ri ri-printer-line me-1"></i>พิมพ์ สอ.6
+                    </button>
+                </div>
+            </div>
+
+            <!-- ===== Tab 7: ประวัติการดำเนินการ ===== -->
+            <div class="tab-pane fade" id="tabHistory" role="tabpanel">
+                <h6 class="mb-3 fw-semibold"><i class="ri ri-history-line me-2 text-primary"></i>ประวัติการดำเนินการ</h6>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-sm">
+                        <thead class="table-light">
+                            <tr>
+                                <th>วันที่ / เวลา</th>
+                                <th>การดำเนินการ</th>
+                                <th>โดย</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var h in history)
+                            {
+                                <tr>
+                                    <td>@h.Date</td>
+                                    <td><span class="badge @h.StatusClass">@h.Action</span></td>
+                                    <td>@h.By</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div><!-- /card-body -->
+    </div><!-- /tab-content card -->
+
+</div>
+
+<!-- Modal: เพิ่มเอกสารแนบ -->
+<div class="modal fade" id="modalUploadDoc" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="ri ri-upload-line me-2"></i>เพิ่ม / แนบเอกสารเพิ่มเติม</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">ประเภทเอกสาร <span class="text-danger">*</span></label>
+                    <select id="uploadDocType" class="form-select">
+                        <option value="">-- เลือกประเภทเอกสาร --</option>
+                        <option value="invoice">สำเนาใบสั่งซื้อ (Invoice)</option>
+                        <option value="other">เอกสารอื่นๆ</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">เลขที่เอกสาร</label>
+                    <input type="text" id="uploadDocNo" class="form-control" placeholder="ระบุเลขที่เอกสาร" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">ไฟล์เอกสาร <span class="text-danger">*</span></label>
+                    <input type="file" id="uploadDocFile" class="form-control" accept=".pdf,.jpg,.png" />
+                    <div class="form-text">รองรับไฟล์ PDF, JPG, PNG ขนาดไม่เกิน 10 MB</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-primary" id="btnConfirmUpload">
+                    <i class="ri ri-upload-line me-1"></i>บันทึกเอกสาร
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageStyles {
+<style>
+    .nav-tabs .nav-link { font-size: 0.82rem; }
+    .tab-content.card { border-top: none; }
+</style>
+}
+
+@section PageScripts {
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.bootstrap && bootstrap.Tooltip) {
+        document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));
+    }
+
+    document.querySelectorAll('.btn-print-so6').forEach(function (btn) {
+        btn.addEventListener('click', function () { window.print(); });
+    });
+
+    document.getElementById('btnConfirmUpload').addEventListener('click', function () {
+        var type = document.getElementById('uploadDocType').value;
+        var file = document.getElementById('uploadDocFile').files.length;
+        if (!type || !file) {
+            alert('กรุณาเลือกประเภทเอกสารและแนบไฟล์');
+            return;
+        }
+        bootstrap.Modal.getInstance(document.getElementById('modalUploadDoc')).hide();
+        alert('บันทึกเอกสารเรียบร้อยแล้ว');
+    });
+});
+</script>
+}

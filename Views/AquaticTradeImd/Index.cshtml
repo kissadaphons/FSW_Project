@@ -1,0 +1,166 @@
+@{
+    ViewData["Title"] = "การซื้อขายสัตว์น้ำนำเข้า (IMD)";
+}
+
+@section PageStyles {
+    <style>
+        .imd-table { font-size: 0.82rem; }
+        .imd-table th, .imd-table td { padding: 0.5rem 0.6rem; vertical-align: middle; }
+    </style>
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+        <div>
+            <h4 class="mb-0">การซื้อขายสัตว์น้ำนำเข้า (IMD)</h4>
+            <p class="text-muted small mb-0">หนังสือกำกับสัตว์น้ำนำเข้า (IMD) และหนังสือกำกับการซื้อขายสัตว์น้ำนำเข้า (IMPD)</p>
+        </div>
+        <a asp-controller="AquaticTradeImd" asp-action="Create" class="btn btn-primary">
+            <i class="ri ri-add-line me-1"></i>สร้าง IMD ใหม่
+        </a>
+    </div>
+
+    <ul class="nav nav-tabs mb-4" role="tablist">
+        <li class="nav-item">
+            <a class="nav-link active" data-bs-toggle="tab" href="#tab-imd">
+                <i class="ri-file-list-3-line me-1"></i>IMD (ผู้นำเข้า/ผู้ขาย)
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" href="#tab-impd">
+                <i class="ri-file-transfer-line me-1"></i>IMPD (ผู้ซื้อ)
+            </a>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+
+        <!-- Tab IMD -->
+        <div class="tab-pane fade show active" id="tab-imd">
+            <!-- Filter -->
+            <div class="card mb-3">
+                <div class="card-body py-3">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-3">
+                            <label class="form-label mb-1">เลขที่ IMD / ใบอนุญาต</label>
+                            <input type="text" class="form-control form-control-sm" id="filterImdNo" placeholder="ค้นหา..." />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label mb-1">สถานะ</label>
+                            <select class="form-select form-select-sm" id="filterImdStatus">
+                                <option value="">-- ทั้งหมด --</option>
+                                <option>ใช้งานอยู่</option>
+                                <option>ขายออกแล้วบางส่วน</option>
+                                <option>ขายออกทั้งหมดแล้ว</option>
+                                <option>ยกเลิก</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label mb-1">วันที่ (จาก - ถึง)</label>
+                            <div class="d-flex gap-1">
+                                <input type="date" class="form-control form-control-sm" id="filterImdDateFrom" />
+                                <input type="date" class="form-control form-control-sm" id="filterImdDateTo" />
+                            </div>
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button class="btn btn-sm btn-outline-secondary w-100" onclick="clearImdFilter()">
+                                <i class="ri-refresh-line me-1"></i>ล้างตัวกรอง
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-datatable table-responsive pt-0">
+                    <table class="table table-bordered imd-table">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="text-center" style="width:50px;">#</th>
+                                <th>เลขที่ IMD</th>
+                                <th>เลขที่ใบอนุญาตนำเข้า</th>
+                                <th>ชนิดสัตว์น้ำ</th>
+                                <th class="text-end" style="width:110px;">น้ำหนักรวม (กก.)</th>
+                                <th class="text-end" style="width:120px;">คงเหลือ (กก.)</th>
+                                <th class="text-center" style="width:120px;">วันที่ออก</th>
+                                <th class="text-center" style="width:90px;">สถานะ</th>
+                                <th class="text-center" style="width:130px;">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td class="text-center text-muted" colspan="9">ไม่พบข้อมูล</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab IMPD -->
+        <div class="tab-pane fade" id="tab-impd">
+            <div class="d-flex justify-content-end mb-3">
+                <a asp-controller="AquaticTradeImd" asp-action="ImpdCreate" class="btn btn-primary btn-sm">
+                    <i class="ri-add-line me-1"></i>สร้าง IMPD ใหม่
+                </a>
+            </div>
+            <div class="card mb-3">
+                <div class="card-body py-3">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-3">
+                            <label class="form-label mb-1">เลขที่ IMPD / IMD ต้นทาง</label>
+                            <input type="text" class="form-control form-control-sm" id="filterImpdNo" placeholder="ค้นหา..." />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label mb-1">สถานะ</label>
+                            <select class="form-select form-select-sm" id="filterImpdStatus">
+                                <option value="">-- ทั้งหมด --</option>
+                                <option>ใช้งานอยู่</option>
+                                <option>ขายออกแล้วบางส่วน</option>
+                                <option>ขายออกทั้งหมดแล้ว</option>
+                                <option>ยกเลิก</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button class="btn btn-sm btn-outline-secondary w-100">
+                                <i class="ri-refresh-line me-1"></i>ล้างตัวกรอง
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-datatable table-responsive pt-0">
+                    <table class="table table-bordered imd-table">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="text-center" style="width:50px;">#</th>
+                                <th>เลขที่ IMPD</th>
+                                <th>อ้างอิง IMD / IMPD ต้นทาง</th>
+                                <th>ผู้ขาย</th>
+                                <th>ชนิดสัตว์น้ำ</th>
+                                <th class="text-end" style="width:110px;">น้ำหนัก (กก.)</th>
+                                <th class="text-end" style="width:110px;">คงเหลือ (กก.)</th>
+                                <th class="text-center" style="width:120px;">วันที่ออก</th>
+                                <th class="text-center" style="width:90px;">สถานะ</th>
+                                <th class="text-center" style="width:130px;">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td class="text-center text-muted" colspan="10">ไม่พบข้อมูล</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+@section PageScripts {
+    <script>
+        function clearImdFilter() {
+            ['filterImdNo','filterImdDateFrom','filterImdDateTo'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('filterImdStatus').value = '';
+        }
+    </script>
+}

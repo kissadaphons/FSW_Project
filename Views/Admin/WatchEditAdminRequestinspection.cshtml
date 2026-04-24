@@ -1,0 +1,60 @@
+@{
+    ViewData["Title"] = "ประวัติการแจ้งแก้ไขข้อมูลสมัครสมาชิก";
+}
+
+@* ************** Content ************** *@
+<h4 class="mb-1"><i class="ri ri-history-line me-2 text-primary"></i>ประวัติการแจ้งแก้ไขข้อมูลสมัครสมาชิก</h4>
+<p class="mb-4 text-muted">รายการประวัติการแจ้งแก้ไขข้อมูลสมัครสมาชิก</p>
+
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb" class="mb-6">
+    <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider: '>'; font-size: 0.75rem;">
+        <li class="breadcrumb-item">
+            <a href="@Url.Action("Index", "Admin")" class="text-primary fw-semibold">Admin</a>
+        </li>
+        <li class="breadcrumb-item active text-secondary">ประวัติการแจ้งแก้ไขข้อมูลสมัครสมาชิก</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <!-- Card Header -->
+            <div class="card-header d-flex align-items-center justify-content-between py-3">
+                <h5 class="card-title mb-0 text-primary">
+                    <i class="ri ri-history-line me-2"></i>ประวัติการแจ้งแก้ไขข้อมูลสมัครสมาชิก
+                </h5>
+                <a href="@Url.Action("Index", "Admin")" class="btn btn-sm btn-secondary">
+                    <i class="ri ri-close-line me-1"></i> ปิด
+                </a>
+            </div>
+
+            <!-- Card Body -->
+            <div class="card-body">
+                <div class="border border-danger rounded">
+                    <table class="table table-bordered table-hover mb-0">
+                        <thead>
+                            <tr class="table-primary">
+                                <th class="text-center" style="width:60px;">ลำดับ</th>
+                                <th style="width:180px;">วันที่ - เวลาที่แจ้ง</th>
+                                <th style="width:220px;">ผู้แจ้ง</th>
+                                <th>รายละเอียด</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="text-center">1</td>
+                                <td>09/01/2563 (08:01:57)</td>
+                                <td>นางสาวศิริวรรณ นิยมชีน</td>
+                                <td>แก้ไขเอกสารให้ชัดเจน</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="text-end mt-2">
+                    <small class="text-muted">ผลลัพธ์ 1 ถึง 1 จาก 1</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

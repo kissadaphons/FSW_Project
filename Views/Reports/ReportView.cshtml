@@ -1,0 +1,326 @@
+@{
+    // Determine which report to show based on route id
+    string reportCode = ViewContext.RouteData.Values["id"]?.ToString() ?? "R01";
+
+    var reportMeta = new Dictionary<string, (string Name, string Group, string Type, string Desc)>
+    {
+        ["R01"]  = ("รายงานค่าพารามิเตอร์การตรวจวิเคราะห์",                                                       "การตรวจวิเคราะห์",    "Static",  "แสดงรายการพารามิเตอร์ มาตรฐาน และหน่วยนับทั้งหมด"),
+        ["R02"]  = ("รายงานการประเมินความเสี่ยงในการพิจารณาอนุญาต",                                                "การประเมินความเสี่ยง","Dynamic","สรุปผลการประเมินความเสี่ยงเพื่อประกอบการพิจารณาออกใบอนุญาต"),
+        ["R03"]  = ("รายงานการประเมินความเสี่ยงในการพิจารณาเปิดตรวจสินค้า",                                        "การประเมินความเสี่ยง","Dynamic","สรุปผลการประเมินความเสี่ยงเพื่อเปิดตรวจสินค้า"),
+        ["R04"]  = ("รายงานการประเมินความเสี่ยงในการสุ่มตัวอย่างตรวจกายภาพ/โรค",                                   "การประเมินความเสี่ยง","Dynamic","สรุปผลการประเมินความเสี่ยงในการสุ่มตัวอย่าง"),
+        ["R05"]  = ("รายงานการขอแจ้งตรวจสินค้า",                                                                    "การแจ้งตรวจ",         "Static", "แสดงรายการคำขอแจ้งตรวจสินค้าทั้งหมดพร้อมสถานะ"),
+        ["R06"]  = ("รายงานการออกใบแจ้งตรวจสินค้า",                                                                 "การแจ้งตรวจ",         "Static", "แสดงรายการใบแจ้งตรวจสินค้าที่ออกแล้ว"),
+        ["R07"]  = ("รายงานอัตราการเปิดตรวจสินค้า",                                                                  "การแจ้งตรวจ",         "Dynamic","สถิติอัตราการเปิดตรวจสินค้า"),
+        ["R08"]  = ("รายงานฐานข้อมูลปัจจัยความเสี่ยง",                                                               "ฐานข้อมูลความเสี่ยง", "Static", "รายการปัจจัยความเสี่ยงทั้งหมดในระบบ"),
+        ["R09"]  = ("รายงานฐานข้อมูลผู้ประกอบการที่ให้ความร่วมมือดี",                                                "ฐานข้อมูลความเสี่ยง", "Static", "รายชื่อผู้ประกอบการที่ผ่านเกณฑ์ความร่วมมือดี"),
+        ["R10"]  = ("รายงานฐานข้อมูลผู้ประกอบการที่ไม่ให้ความร่วมมือ",                                               "ฐานข้อมูลความเสี่ยง", "Static", "รายชื่อผู้ประกอบการที่ไม่ผ่านเกณฑ์ความร่วมมือ"),
+        ["R11"]  = ("รายงานการประเมินความเสี่ยงสำหรับผู้บริหาร",                                                      "รายงานผู้บริหาร",     "Dynamic","Dashboard ผู้บริหาร: ภาพรวมความเสี่ยงและแนวโน้ม"),
+        ["R12"]  = ("รายงานประวัติการดำเนินการของผู้ใช้งาน",                                                           "ระบบ / Audit",        "Static", "Audit Log การดำเนินการของผู้ใช้งานในระบบ"),
+        ["R13"]  = ("รายงานสรุปผลการประเมินความเสี่ยงการเปิดตรวจและการตรวจปล่อย",                                      "รายงานผู้บริหาร",     "Dynamic","สรุปผลการประเมินความเสี่ยงเปิดตรวจสินค้าและผลการตรวจปล่อย"),
+        ["R14"]  = ("รายงานสรุปผู้บริหาร — การประเมินอนุญาตและเปิดตรวจ รายหน่วยงาน/เดือน/ปี",                         "รายงานผู้บริหาร",     "Dynamic","สรุปสำหรับผู้บริหาร แยกรายหน่วยงาน รายเดือน รายปีปฏิทิน รายปีงบประมาณ"),
+        ["R15"]  = ("รายงานพิกัดสินค้าประมง",                                                                           "ใบอนุญาต / สินค้า",   "Static", "รายการพิกัด HS Code สินค้าประมง"),
+        ["R16"]  = ("รายงานใบอนุญาตนำเข้า นำผ่าน ส่งออกสินค้าประมง",                                                   "ใบอนุญาต / สินค้า",   "Static", "รายการใบอนุญาตทั้งหมด"),
+        ["R17"]  = ("รายงานการนำเข้า นำผ่าน ส่งออกสินค้าประมง",                                                         "ใบอนุญาต / สินค้า",   "Dynamic","สถิติการนำเข้า นำผ่าน ส่งออก"),
+        ["R18"]  = ("รายงานเอกสารประกอบการพิจารณานำเข้าสินค้าประมง",                                                     "เอกสาร / ตรวจสอบ",    "Static", "รายการเอกสารประกอบคำขอนำเข้า"),
+        ["R19"]  = ("รายงานแหล่งที่มาในการส่งออกสินค้าประมง",                                                             "เอกสาร / ตรวจสอบ",    "Static", "รายการแหล่งที่มาสินค้าส่งออก"),
+        ["R20"]  = ("รายงานการตรวจสอบย้อนกลับสินค้าประมง",                                                               "เอกสาร / ตรวจสอบ",    "Dynamic","ระบบ Traceability สินค้าประมง"),
+        ["R21"]  = ("รายงานมาตรการของประเทศคู่ค้า",                                                                       "เอกสาร / ตรวจสอบ",    "Static", "มาตรการและเงื่อนไขที่ประเทศคู่ค้ากำหนด"),
+    };
+
+    var metaTuple = reportMeta.ContainsKey(reportCode) ? reportMeta[reportCode]
+               : ("รายงานไม่ระบุ", "-", "Static", "");
+    string metaName  = metaTuple.Item1;
+    string metaGroup = metaTuple.Item2;
+    string metaType  = metaTuple.Item3;
+    string metaDesc  = metaTuple.Item4;
+
+    ViewData["Title"] = metaName;
+
+    // Determine which filter fields to show (Dynamic reports get date range + more)
+    bool isDynamic = metaType == "Dynamic";
+
+    // Show period selector for R14
+    bool hasPeriodSelector = reportCode == "R14";
+    // Show org selector for R14
+    bool hasOrgSelector = reportCode == "R14";
+    // Show traceability product lookup for R20
+    bool isTraceability = reportCode == "R20";
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-1">
+        <div>
+            <h4 class="mb-1">@metaName</h4>
+            <p class="mb-0 text-muted small">@metaDesc</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <span class="badge @(isDynamic ? "bg-label-primary" : "bg-label-info") align-self-center">@metaType</span>
+            <button type="button" class="btn btn-sm btn-outline-secondary btn-export-excel">
+                <i class="ri ri-file-excel-2-line me-1"></i>Excel
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-danger btn-export-pdf">
+                <i class="ri ri-file-pdf-line me-1"></i>PDF
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="window.print()">
+                <i class="ri ri-printer-line me-1"></i>พิมพ์
+            </button>
+        </div>
+    </div>
+
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider: '>'; font-size:0.75rem;">
+            <li class="breadcrumb-item">
+                <a asp-controller="Reports" asp-action="Index" class="text-primary fw-semibold">รายงาน</a>
+            </li>
+            <li class="breadcrumb-item text-muted">@metaGroup</li>
+            <li class="breadcrumb-item active text-secondary">@reportCode</li>
+        </ol>
+    </nav>
+
+    <!-- ===== Filter Panel ===== -->
+    <div class="card mb-4">
+        <div class="card-header d-flex align-items-center">
+            <h6 class="mb-0"><i class="ri ri-filter-3-line me-2"></i>เงื่อนไขการค้นหา / กรองข้อมูล</h6>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+
+                @if (isDynamic || reportCode is "R05" or "R06" or "R16" or "R17" or "R18" or "R19")
+                {
+                    <!-- Date range -->
+                    <div class="col-md-3">
+                        <label class="form-label">วันที่เริ่มต้น</label>
+                        <input type="text" id="dateFrom" class="form-control flatpickr-date" placeholder="วว/ดด/ปปปป" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">วันที่สิ้นสุด</label>
+                        <input type="text" id="dateTo" class="form-control flatpickr-date" placeholder="วว/ดด/ปปปป" />
+                    </div>
+                }
+
+                @if (reportCode is "R02" or "R03" or "R04" or "R07" or "R13" or "R14")
+                {
+                    <!-- OperationType -->
+                    <div class="col-md-3">
+                        <label class="form-label">ประเภทการดำเนินการ</label>
+                        <select id="filterOpType" class="form-select">
+                            <option value="">-- ทั้งหมด --</option>
+                            <option value="import">นำเข้า</option>
+                            <option value="transit">นำผ่าน</option>
+                            <option value="export">ส่งออก</option>
+                        </select>
+                    </div>
+                }
+
+                @if (reportCode is "R16" or "R17" or "R18")
+                {
+                    <!-- Country -->
+                    <div class="col-md-3">
+                        <label class="form-label">ประเทศ</label>
+                        <input type="text" id="filterCountry" class="form-control" placeholder="ระบุประเทศ" />
+                    </div>
+                }
+
+                @if (hasPeriodSelector)
+                {
+                    <!-- Period type for R14 -->
+                    <div class="col-md-3">
+                        <label class="form-label">ช่วงเวลา</label>
+                        <select id="filterPeriod" class="form-select">
+                            <option value="month">รายเดือน</option>
+                            <option value="year_cal">รายปีปฏิทิน</option>
+                            <option value="year_budget">รายปีงบประมาณ</option>
+                        </select>
+                    </div>
+                }
+
+                @if (hasOrgSelector)
+                {
+                    <!-- Org for R14 -->
+                    <div class="col-md-3">
+                        <label class="form-label">หน่วยงาน</label>
+                        <select id="filterOrg" class="form-select">
+                            <option value="">-- ทั้งหมด --</option>
+                            <option>กองตรวจสอบเรือประมงฯ</option>
+                            <option>ศูนย์บริหารจัดการทรัพยากรทางทะเล</option>
+                            <option>สำนักงานประมงจังหวัด</option>
+                        </select>
+                    </div>
+                }
+
+                @if (isTraceability)
+                {
+                    <!-- Traceability product search for R20 -->
+                    <div class="col-md-4">
+                        <label class="form-label">เลขที่ใบอนุญาต / เลขที่ล็อต</label>
+                        <input type="text" id="filterTraceId" class="form-control" placeholder="ระบุเลขที่ใบอนุญาต หรือ Lot No." />
+                    </div>
+                }
+
+                @if (reportCode is "R09" or "R10" or "R12")
+                {
+                    <!-- Operator -->
+                    <div class="col-md-4">
+                        <label class="form-label">ชื่อผู้ประกอบการ / ผู้ใช้งาน</label>
+                        <input type="text" id="filterOperator" class="form-control" placeholder="ระบุชื่อ" />
+                    </div>
+                }
+
+                <div class="col-md-3 d-flex align-items-end gap-2">
+                    <button type="button" id="btnGenerate" class="btn btn-primary">
+                        <i class="ri ri-play-circle-line me-1"></i>แสดงรายงาน
+                    </button>
+                    <button type="button" id="btnClearFilter" class="btn btn-outline-secondary">
+                        <i class="ri ri-refresh-line me-1"></i>ล้าง
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Report Output Area ===== -->
+    <div class="card" id="reportOutputCard">
+        <div class="card-header d-flex align-items-center justify-content-between">
+            <h6 class="mb-0"><i class="ri ri-table-line me-2"></i>ผลลัพธ์รายงาน</h6>
+            <small class="text-muted" id="reportGenTime"></small>
+        </div>
+        <div class="card-body" id="reportOutput">
+            <div class="text-center text-muted py-5" id="reportPlaceholder">
+                <i class="ri ri-bar-chart-box-line fs-1 d-block mb-2"></i>
+                <div>กดปุ่ม <strong>แสดงรายงาน</strong> เพื่อดูข้อมูล</div>
+            </div>
+
+            <!-- Mock report table — shown after "แสดงรายงาน" is clicked -->
+            <div id="reportTable" class="d-none">
+
+                @if (reportCode == "R01")
+                {
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-sm">
+                            <thead class="table-light">
+                                <tr><th>รหัส</th><th>ชื่อพารามิเตอร์</th><th>กลุ่ม</th><th class="text-center">หน่วยนับ</th><th class="text-center">ค่ามาตรฐาน</th><th>วิธีทดสอบ</th><th class="text-center">สถานะ</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>P001</td><td>โรคปลวกน้ำขาว (WSSV)</td><td>โรคสัตว์น้ำ</td><td class="text-center">Pass/Fail</td><td class="text-center">Not Detected</td><td>PCR</td><td class="text-center"><span class="badge bg-label-success">ใช้งาน</span></td></tr>
+                                <tr><td>P003</td><td>คลอแรมเฟนิคอล</td><td>สารตกค้าง</td><td class="text-center">µg/kg</td><td class="text-center">≤ 0.3</td><td>LC-MS/MS</td><td class="text-center"><span class="badge bg-label-success">ใช้งาน</span></td></tr>
+                                <tr><td>P007</td><td>สารหนู (Arsenic)</td><td>โลหะหนัก</td><td class="text-center">mg/kg</td><td class="text-center">≤ 2.0</td><td>ICP-MS</td><td class="text-center"><span class="badge bg-label-success">ใช้งาน</span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else if (reportCode is "R02" or "R03" or "R04")
+                {
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-3"><div class="card text-center"><div class="card-body py-3"><div class="text-muted small">ทั้งหมด</div><div class="fw-bold fs-4">248</div></div></div></div>
+                        <div class="col-md-3"><div class="card text-center border-danger"><div class="card-body py-3"><div class="text-danger small">ความเสี่ยงสูง</div><div class="fw-bold fs-4 text-danger">32</div></div></div></div>
+                        <div class="col-md-3"><div class="card text-center border-warning"><div class="card-body py-3"><div class="text-warning small">ความเสี่ยงปานกลาง</div><div class="fw-bold fs-4 text-warning">87</div></div></div></div>
+                        <div class="col-md-3"><div class="card text-center border-success"><div class="card-body py-3"><div class="text-success small">ความเสี่ยงต่ำ</div><div class="fw-bold fs-4 text-success">129</div></div></div></div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-sm">
+                            <thead class="table-light">
+                                <tr><th>เลขที่คำขอ</th><th>ผู้ประกอบการ</th><th>สินค้า</th><th class="text-center">คะแนนความเสี่ยง</th><th class="text-center">ระดับ</th><th>วันที่</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>REQ-2026-00041</td><td>บริษัท ซีฟู้ด เอ็กซ์พอร์ต จำกัด</td><td>FROZEN SQUID</td><td class="text-center fw-bold text-danger">85</td><td class="text-center"><span class="badge bg-label-danger">สูง</span></td><td>18/04/2569</td></tr>
+                                <tr><td>REQ-2026-00040</td><td>บริษัท ทะเลไทย จำกัด</td><td>TUNA FREEZE DRIED</td><td class="text-center fw-bold text-warning">55</td><td class="text-center"><span class="badge bg-label-warning">ปานกลาง</span></td><td>19/04/2569</td></tr>
+                                <tr><td>REQ-2026-00039</td><td>ห้างหุ้นส่วน ประมงไทย</td><td>FROZEN SHRIMP</td><td class="text-center fw-bold text-success">20</td><td class="text-center"><span class="badge bg-label-success">ต่ำ</span></td><td>20/04/2569</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <!-- Generic placeholder table for other reports -->
+                    <div class="alert alert-info d-flex align-items-center gap-2 py-2 mb-3">
+                        <i class="ri ri-information-line"></i>
+                        <div class="small">รายงาน <strong>@reportCode — @metaName</strong> (Mock Data)</div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-sm">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ลำดับ</th>
+                                    <th>รายการ</th>
+                                    <th>ข้อมูล 1</th>
+                                    <th>ข้อมูล 2</th>
+                                    <th class="text-center">สถานะ</th>
+                                    <th>วันที่</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    <tr>
+                                        <td>@i</td>
+                                        <td>รายการตัวอย่าง @i</td>
+                                        <td>ข้อมูล A@i</td>
+                                        <td>ข้อมูล B@i</td>
+                                        <td class="text-center"><span class="badge bg-label-primary">ปกติ</span></td>
+                                        <td>@(18+i)/04/2569</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+
+                <div class="d-flex align-items-center justify-content-between mt-3">
+                    <small class="text-muted">แสดง @(reportCode is "R02" or "R03" or "R04" ? "3" : "5") รายการ</small>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-secondary btn-export-excel">
+                            <i class="ri ri-file-excel-2-line me-1"></i>Export Excel
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-danger btn-export-pdf">
+                            <i class="ri ri-file-pdf-line me-1"></i>Export PDF
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+@section VendorStyles {
+<link rel="stylesheet" href="~/vendor/libs/flatpickr/flatpickr.css" />
+}
+
+@section VendorScripts {
+<script src="~/vendor/libs/flatpickr/flatpickr.js"></script>
+}
+
+@section PageScripts {
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.flatpickr) {
+        document.querySelectorAll('.flatpickr-date').forEach(function (el) {
+            flatpickr(el, { dateFormat: 'd/m/Y' });
+        });
+    }
+
+    document.getElementById('btnGenerate').addEventListener('click', function () {
+        document.getElementById('reportPlaceholder').classList.add('d-none');
+        document.getElementById('reportTable').classList.remove('d-none');
+        document.getElementById('reportGenTime').textContent =
+            'สร้างเมื่อ ' + new Date().toLocaleTimeString('th-TH');
+    });
+
+    document.getElementById('btnClearFilter').addEventListener('click', function () {
+        document.querySelectorAll('#reportOutputCard input, #reportOutputCard select').forEach(function (el) {
+            el.value = '';
+        });
+        document.getElementById('reportPlaceholder').classList.remove('d-none');
+        document.getElementById('reportTable').classList.add('d-none');
+    });
+
+    document.querySelectorAll('.btn-export-excel').forEach(function (btn) {
+        btn.addEventListener('click', function () { alert('Export Excel (TODO)'); });
+    });
+    document.querySelectorAll('.btn-export-pdf').forEach(function (btn) {
+        btn.addEventListener('click', function () { alert('Export PDF (TODO)'); });
+    });
+});
+</script>
+}

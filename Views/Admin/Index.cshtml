@@ -19,7 +19,7 @@
             StatusClass = "bg-label-success",
             
             SignatureStatusClass = "bg-label-success",
-            DetailUrl = Url.Action("CreateDeclaration", "PSDeclaration"),
+            DetailUrl = Url.Action("WatchEditAdminRequestinspection", "Admin"),
             AllowClone = true,
             AllowEdit = true,
             AllowCancel = true,
@@ -283,22 +283,26 @@
     </div>
     <div class="card-body py-3">
         <div class="row g-2 align-items-center mb-2">
-            <label class="col-md-3 col-form-label col-form-label-sm text-md-end">ผู้ประกอบการ</label>
+            <label class="col-md-3 col-form-label col-form-label-sm text-md-end">ผู้ประกอบการ: </label>
             <div class="col-md-9">
-                <input type="text" id="filterOperator" 
-                       placeholder="ชื่อผู้ประกอบการ" />
+                <small id="summaryCard2Label">เรือทองสำเภาเกล้า</small>
             </div>
         </div>
         <div class="row g-2 align-items-center mb-2">
             <label class="col-md-3 col-form-label col-form-label-sm text-md-end">เลขประจำตัวผู้เสียภาษี /
-                เลขที่เอกสาร</label>
+                เลขที่เอกสาร: </label>
                 <div class="col-md-9">
-                    <input type="text" id="filterTaxId" class="form-control form-control-sm"
-                           placeholder="เลขประจำตัวผู้เสียภาษี / เลขที่เอกสาร" />
+                    <small id="summaryCard2Label">115454665889</small>
                 </div>
             </div>
             <div class="row g-2 align-items-center mb-2">
-                <label class="col-md-3 col-form-label col-form-label-sm text-md-end">ประเภทใบมอบฉันทะหรือใบรับรอง</label>
+                <label class="col-md-3 col-form-label col-form-label-sm text-md-end">ประเภทใบมอบฉันทะหรือใบรับรอง: </label>
+                <div class="col-md-9">
+                    <small id="summaryCard2Label">ใบรับรองสัตว์น้ำไม่แปรรูป (Declaration)</small>
+                </div>
+            </div>
+            <div class="row g-2 align-items-center mb-2">
+                <label class="col-md-3 col-form-label col-form-label-sm text-md-end">ประเภทใบมอบฉันทะหรือใบรับรอง: </label>
                 <div class="col-md-9">
                     <div class="input-group input-group-sm">
                         <select id="filterCertificate" class="form-select form-select-sm">
@@ -312,21 +316,21 @@
                     </div>
                 </div>
                 <div class="row g-2 align-items-center mb-2">
-                    <label class="col-md-3 col-form-label col-form-label-sm text-md-end">เลขที่ใบมอบฉันทะหรือใบรับรอง</label>
+                    <label class="col-md-3 col-form-label col-form-label-sm text-md-end">เลขที่ใบมอบฉันทะหรือใบรับรอง: </label>
                     <div class="col-md-9">
                         <input type="text" id="filterCertNo" class="form-control form-control-sm"
                                placeholder="เลขที่ใบมอบฉันทะหรือใบรับรอง" />
                     </div>
                 </div>
                 <div class="row g-2 align-items-center mb-2">
-                    <label class="col-md-3 col-form-label col-form-label-sm text-md-end">เลขที่ทะเบียนสินค้าจรดสินค้า</label>
+                    <label class="col-md-3 col-form-label col-form-label-sm text-md-end">เลขที่ทะเบียนสินค้าจรดสินค้า: </label>
                     <div class="col-md-9">
                         <input type="text" id="filterRegNo" class="form-control form-control-sm"
                                placeholder="เลขที่ทะเบียนสินค้าจรดสินค้า" />
                     </div>
                 </div>
                 <div class="row g-2 align-items-center mb-2">
-                    <label class="col-md-3 col-form-label col-form-label-sm text-md-end">สถานะการดำเนินการ</label>
+                    <label class="col-md-3 col-form-label col-form-label-sm text-md-end">สถานะการดำเนินการ: </label>
                     <div class="col-md-9">
                         <div class="input-group input-group-sm">
                             <select id="filterStatus" class="form-select form-select-sm">
@@ -339,7 +343,7 @@
                     </div>
                     <div class="row g-2 align-items-center mb-2">
                         <label class="col-md-3 col-form-label col-form-label-sm text-md-end">วันที่นำเข้า / ส่งออก /
-                            นำเข้าจริง</label>
+                            นำเข้าจริง: </label>
                             <div class="col-md-9">
                                 <div class="d-flex align-items-center gap-2">
                                     <div class="input-group input-group-sm" style="max-width:160px;">
@@ -357,7 +361,7 @@
                             </div>
                         </div>
                         <div class="row g-2 align-items-center mb-2">
-                            <label class="col-md-3 col-form-label col-form-label-sm text-md-end">วันที่และเวลาของบรรจุภัณฑ์</label>
+                            <label class="col-md-3 col-form-label col-form-label-sm text-md-end">วันที่และเวลาของบรรจุภัณฑ์: </label>
                             <div class="col-md-9">
                                 <div class="d-flex align-items-center gap-2">
                                     <div class="input-group input-group-sm" style="max-width:160px;">
@@ -375,7 +379,7 @@
                             </div>
                         </div>
                         <div class="row g-2 align-items-center mb-2">
-                            <label class="col-md-3 col-form-label col-form-label-sm text-md-end">วันที่บันทึกรายการ</label>
+                            <label class="col-md-3 col-form-label col-form-label-sm text-md-end">วันที่บันทึกรายการ: </label>
                             <div class="col-md-9">
                                 <div class="d-flex align-items-center gap-2">
                                     <div class="input-group input-group-sm" style="max-width:160px;">
@@ -410,7 +414,7 @@
                         </div>
         
                         <div class="d-flex align-items-center gap-2">
-                            <a href="@Url.Action("CreateRequestinspection", "Requestinspection")" class="btn btn-primary btn-sm">
+                            <a href="@Url.Action("CreateAdminRequestinspection", "Admin")" class="btn btn-primary btn-sm">
                                 <i class="align-items-right ri ri-add-line me-1"></i> สร้างคำขอ
                             </a>
                         </div>
@@ -474,7 +478,7 @@
                                                 <td class="text-center">@request.HealthCertificateNumber</td>
                                                 <td class="text-center">@request.HsCode</td>
                                                 <td class="text-center">
-                                                    <a href="@Url.Action("WatchRequestinspection", "Requestinspection")">@request.Country</a>
+                                                    <a href="@Url.Action("WatchAdminRequestinspection", "Admin")">@request.Country</a>
                                                 </td>
                                                 <td>@request.FisheryProducts</td>
                                                 <td>@request.Establishment</td>
@@ -483,9 +487,9 @@
                         
                                                 <td>
                                                     <div class="d-flex flex-wrap gap-1 justify-content-center">
-                                                        <a href="@request.DetailUrl" class="btn btn-sm btn-icon btn-outline-info"
-                                                               title="รายละเอียดข้อมูล" data-bs-toggle="tooltip" data-bs-placement="top"
-                                                               aria-label="รายละเอียดข้อมูล">
+                                                        <a href="@Url.Action("WatchEditAdminRequestinspection", "Admin")" type="button" class="btn btn-sm btn-icon btn-outline-info"
+                                                               title="รายละเอียดการแก้ไข" data-bs-toggle="tooltip" data-bs-placement="top"
+                                                               aria-label="รายละเอียดการแก้ไข">
                                                             <i class="ri ri-eye-line text-info"></i>
                                                         </a>
                                                         @if (request.AllowClone)
@@ -494,7 +498,7 @@
                                                         }
                                                         @if (request.AllowEdit)
                                                         {
-                                                            <a href="@request.DetailUrl" class="btn btn-sm btn-icon btn-outline-warning"
+                                                            <a href="@request.DetailUrl"  class="btn btn-sm btn-icon btn-outline-warning"
                                                                    title="แก้ไขคำขอ" data-bs-toggle="tooltip" data-bs-placement="top"
                                                                    aria-label="แก้ไขคำขอ">
                                                                 <i class="ri ri-pencil-line text-warning"></i>

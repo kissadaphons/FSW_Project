@@ -1,0 +1,458 @@
+@{
+    ViewData["Title"] = "ออกใบอนุญาตนำเข้า นำผ่าน ส่งออกสินค้าประมง";
+}
+
+@section VendorStyles {
+    <link rel="stylesheet" href="~/vendor/libs/select2/select2.css" />
+    <link rel="stylesheet" href="~/vendor/libs/flatpickr/flatpickr.css" />
+}
+
+@section VendorScripts {
+    <script src="~/vendor/libs/select2/select2.js"></script>
+    <script src="~/vendor/libs/flatpickr/flatpickr.js"></script>
+}
+
+<h4 class="mb-1">ออกใบอนุญาต</h4>
+<p class="mb-1">สร้างคำขอใบอนุญาตนำเข้า นำผ่าน ส่งออกสินค้าประมง</p>
+
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb" class="mb-6">
+    <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider: '>'; font-size: 0.75rem;">
+        <li class="breadcrumb-item">
+            <a href="@Url.Action("Index", "ImportLicense")" class="text-primary fw-semibold">การออกใบอนุญาตนำเข้า นำผ่าน ส่งออกสินค้าประมง</a>
+        </li>
+        <li class="breadcrumb-item active text-secondary">ออกใบอนุญาต</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <div class="col-12">
+        <form method="post" action="#">
+        <div class="nav-align-top nav-tabs-shadow mb-4">
+            <ul class="nav nav-tabs" role="tablist">
+                <li class="nav-item">
+                    <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab"
+                        data-bs-target="#tab-info" aria-controls="tab-info" aria-selected="true">
+                        <i class="ri ri-file-list-2-line me-1"></i> รายละเอียดคำขอ
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button type="button" class="nav-link" role="tab" data-bs-toggle="tab"
+                        data-bs-target="#tab-products" aria-controls="tab-products" aria-selected="false">
+                        <i class="ri ri-list-check-3 me-1"></i> รายการสินค้า
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button type="button" class="nav-link" role="tab" data-bs-toggle="tab"
+                        data-bs-target="#tab-documents" aria-controls="tab-documents" aria-selected="false">
+                        <i class="ri ri-folder-open-line me-1"></i> เอกสารประกอบ
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content">
+
+                <!-- ===== TAB 1: รายละเอียดคำขอ ===== -->
+                <div id="tab-info" class="tab-pane fade show active" role="tabpanel">
+
+                    <!-- Accordion: ประเภทใบอนุญาต -->
+                    <div class="accordion accordion-custom-button mb-4" id="accordionLicenseType">
+                        <div class="accordion-item active">
+                            <h2 class="accordion-header">
+                                <button type="button" class="accordion-button" data-bs-toggle="collapse"
+                                    data-bs-target="#collapseLicenseType" aria-expanded="true">
+                                    <i class="icon-base ri ri-file-paper-2-line me-2"></i>
+                                    ประเภทใบอนุญาต
+                                </button>
+                            </h2>
+                            <div id="collapseLicenseType" class="accordion-collapse collapse show">
+                                <div class="accordion-body p-0">
+                                    <div class="p-4">
+                                        <div class="row g-4">
+                                            <div class="col-md-6">
+                                                <div class="form-floating form-floating-outline">
+                                                    <select id="selectLicenseType" class="select2 form-select" required>
+                                                        <option value="">-- เลือกประเภทใบอนุญาต --</option>
+                                                        <option value="import">D01F03001 : ใบอนุญาตให้นำเข้าสัตว์น้ำหรือผลิตภัณฑ์สัตว์น้ำ</option>
+                                                        <option value="export">D01F04001 : ใบอนุญาตให้ส่งออกสัตว์น้ำหรือผลิตภัณฑ์สัตว์น้ำ</option>
+                                                        <option value="transit">D01F05001 : ใบอนุญาตให้นำผ่านสัตว์น้ำหรือผลิตภัณฑ์สัตว์น้ำ</option>
+                                                    </select>
+                                                    <label for="selectLicenseType">ประเภทใบอนุญาต <span class="text-danger">●</span></label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-floating form-floating-outline">
+                                                    <input type="text" id="licenseNo" class="form-control bg-light"
+                                                        value="(ระบบออกให้อัตโนมัติ)"/>
+                                                    <label for="licenseNo">เลขที่ใบอนุญาต</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-floating form-floating-outline">
+                                                    <input type="text" id="issueDate" class="form-control flatpickr-date"
+                                                        placeholder="วว/ดด/ปปปป" />
+                                                    <label for="issueDate">วันที่ออกใบอนุญาต <span class="text-danger">●</span></label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-floating form-floating-outline">
+                                                    <input type="text" id="expireDate" class="form-control flatpickr-date"
+                                                        placeholder="วว/ดด/ปปปป" />
+                                                    <label for="expireDate">วันที่หมดอายุ <span class="text-danger">●</span></label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Accordion: ข้อมูลผู้ยื่นคำขอ -->
+                    <div class="accordion accordion-custom-button mb-4" id="accordionApplicant">
+                        <div class="accordion-item active">
+                            <h2 class="accordion-header">
+                                <button type="button" class="accordion-button" data-bs-toggle="collapse"
+                                    data-bs-target="#collapseApplicant" aria-expanded="true">
+                                    <i class="icon-base ri ri-user-line me-2"></i>
+                                    ข้อมูลผู้ยื่นคำขอ
+                                </button>
+                            </h2>
+                            <div id="collapseApplicant" class="accordion-collapse collapse show">
+                                <div class="accordion-body p-0">
+                                    <div class="p-4 border-bottom">
+                                        <div class="d-flex align-items-center mb-3">
+                                            <span class="badge bg-label-primary rounded-circle me-2 d-inline-flex align-items-center justify-content-center" style="width:2.2rem;height:2.2rem;">
+                                                <i class="ri ri-building-2-line fs-5"></i>
+                                            </span>
+                                            <h6 class="mb-0 fw-semibold">ข้อมูลนิติบุคคล / ผู้ประกอบการ</h6>
+                                        </div>
+                                        <div class="row g-4">
+                                            <div class="col-md-6">
+                                                <div class="form-floating form-floating-outline">
+                                                    <select id="selectCompany" class="select2 form-select" required>
+                                                        <option value="1" selected>บริษัท อินโนเวชั่นส์ โซลูชั่น แอนด์ เซอร์วิส จำกัด</option>
+                                                    </select>
+                                                    <label for="selectCompany">ชื่อผู้ประกอบการ <span class="text-danger">●</span></label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-floating form-floating-outline">
+                                                    <input type="text" id="taxId" class="form-control "
+                                                        value="1113343546445645"  />
+                                                    <label for="taxId">เลขประจำตัวผู้เสียภาษี</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-12">
+                                                <div class="form-floating form-floating-outline">
+                                                    <input type="text" id="companyAddress" class="form-control "
+                                                        value="45 หมู่ 7 ตำบลน้ำย้อย อำเภอพรหมพิราม จังหวัดพิษณุโลก 65120"  />
+                                                    <label for="companyAddress">ที่อยู่</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="p-4">
+                                        <div class="d-flex align-items-center mb-3">
+                                            <span class="badge bg-label-primary rounded-circle me-2 d-inline-flex align-items-center justify-content-center" style="width:2.2rem;height:2.2rem;">
+                                                <i class="ri ri-user-star-line fs-5"></i>
+                                            </span>
+                                            <h6 class="mb-0 fw-semibold">ผู้ผ่านพิธีการ / ผู้รับมอบอำนาจ</h6>
+                                        </div>
+                                        <div class="row g-4">
+                                            <div class="col-md-6">
+                                                <div class="form-floating form-floating-outline">
+                                                    <select id="selectBroker" class="select2 form-select" required>
+                                                        <option value="1" selected>นาย ชำนาญ หาญชำเรือง</option>
+                                                    </select>
+                                                    <label for="selectBroker">ผู้รับมอบอำนาจ <span class="text-danger">●</span></label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-floating form-floating-outline">
+                                                    <input type="text" id="brokerIdCard" class="form-control "
+                                                        value="121214343434454"  />
+                                                    <label for="brokerIdCard">เลขประจำตัวประชาชน</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-floating form-floating-outline">
+                                                    <input type="text" id="brokerPhone" class="form-control"
+                                                        placeholder="08-XXXX-XXXX" value="08-3561-5689" />
+                                                    <label for="brokerPhone">เบอร์โทรศัพท์ <span class="text-danger">●</span></label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Accordion: ข้อมูลด่าน / การขนส่ง -->
+                    <div class="accordion accordion-custom-button mb-4" id="accordionTransport">
+                        <div class="accordion-item active">
+                            <h2 class="accordion-header">
+                                <button type="button" class="accordion-button" data-bs-toggle="collapse"
+                                    data-bs-target="#collapseTransport" aria-expanded="true">
+                                    <i class="icon-base ri ri-truck-line me-2"></i>
+                                    ข้อมูลด่าน / การขนส่ง
+                                </button>
+                            </h2>
+                            <div id="collapseTransport" class="accordion-collapse collapse show">
+                                <div class="accordion-body p-0">
+                                    <div class="p-4">
+                                        <div class="row g-4">
+                                            <div class="col-md-6">
+                                                <div class="form-floating form-floating-outline">
+                                                    <select id="selectCheckpoint" class="select2 form-select" required>
+                                                        <option value="">-- เลือกด่านตรวจสัตว์น้ำ --</option>
+                                                        <option value="1" selected>ด่านตรวจสัตว์น้ำท่าอากาศยานสุวรรณภูมิ</option>
+                                                        <option value="2">ด่านตรวจสัตว์น้ำท่าเรือกรุงเทพ</option>
+                                                        <option value="3">ด่านตรวจสัตว์น้ำท่าเรือแหลมฉบัง</option>
+                                                        <option value="4">ด่านตรวจสัตว์น้ำสะเดา</option>
+                                                    </select>
+                                                    <label for="selectCheckpoint">หน่วยงานที่ตรวจปล่อย <span class="text-danger">●</span></label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-floating form-floating-outline">
+                                                    <select id="selectCustoms" class="select2 form-select" required>
+                                                        <option value="">-- เลือกด่านศุลกากร --</option>
+                                                        <option value="1" selected>คลังสินค้า บ.การบินไทย จำกัด (มหาชน)</option>
+                                                        <option value="2">ด่านศุลกากรท่าเรือกรุงเทพ</option>
+                                                        <option value="3">ด่านศุลกากรแหลมฉบัง</option>
+                                                    </select>
+                                                    <label for="selectCustoms">ด่านศุลกากร <span class="text-danger">●</span></label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-floating form-floating-outline">
+                                                    <input type="text" id="countryOrigin" class="form-control"
+                                                        placeholder="ประเทศต้นทาง" />
+                                                    <label for="countryOrigin">ประเทศต้นทาง <span class="text-danger">●</span></label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-floating form-floating-outline">
+                                                    <input type="text" id="countryDest" class="form-control"
+                                                        placeholder="ประเทศปลายทาง" />
+                                                    <label for="countryDest">ประเทศปลายทาง <span class="text-danger">●</span></label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-floating form-floating-outline">
+                                                    <input type="text" id="importExportDate" class="form-control flatpickr-date"
+                                                        placeholder="วว/ดด/ปปปป" />
+                                                    <label for="importExportDate">วันที่นำเข้า / ส่งออก / นำผ่านจริง <span class="text-danger">●</span></label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-floating form-floating-outline">
+                                                    <input type="text" id="transportMethod" class="form-control"
+                                                        placeholder="วิธีการขนส่ง" />
+                                                    <label for="transportMethod">วิธีการขนส่ง</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                <!-- /TAB 1 -->
+
+                <!-- ===== TAB 2: รายการสินค้า ===== -->
+                <div id="tab-products" class="tab-pane fade" role="tabpanel">
+                    <div class="p-3">
+                        <!-- Toolbar -->
+                        <div class="d-flex align-items-center justify-content-end mb-3">
+                            <button type="button" class="btn btn-outline-primary btn-sm" id="btnAddProduct">
+                                <i class="ri ri-add-line me-1"></i> เพิ่มรายการสินค้า
+                            </button>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-bordered align-middle mb-0 small" id="productTable">
+                                <thead class="table-light text-center">
+                                    <tr>
+                                        <th style="width:2rem;">#</th>
+                                        <th>รหัสสินค้า (HS Code)</th>
+                                        <th>ชื่อสินค้า</th>
+                                        <th>ชนิดสัตว์น้ำ</th>
+                                        <th class="text-end">ปริมาณ (กก.)</th>
+                                        <th>หน่วย</th>
+                                        <th class="text-end">มูลค่า (บาท)</th>
+                                        <th style="width:80px"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="productTableBody">
+                                    <tr data-rowid="p1">
+                                        <td class="text-center text-muted">1</td>
+                                        <td>0303.42</td>
+                                        <td>TUNA FREEZE DRIED</td>
+                                        <td>ปลาทูน่า</td>
+                                        <td class="text-end">5,000.000</td>
+                                        <td>กิโลกรัม</td>
+                                        <td class="text-end">350,000.00</td>
+                                        <td class="text-center">
+                                            <div class="d-flex gap-1 justify-content-center">
+                                                <button type="button" class="btn btn-sm btn-icon btn-outline-warning" title="แก้ไข">
+                                                    <i class="ri ri-pencil-line text-warning"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-sm btn-icon btn-outline-danger" title="ลบ">
+                                                    <i class="ri ri-delete-bin-line text-danger"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr class="table-light fw-bold">
+                                        <td colspan="4" class="text-end">รวมทั้งหมด</td>
+                                        <td class="text-end" id="totalQty">5,000.000</td>
+                                        <td></td>
+                                        <td class="text-end" id="totalValue">350,000.00</td>
+                                        <td></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- /TAB 2 -->
+
+                <!-- ===== TAB 3: เอกสารประกอบ ===== -->
+                <div id="tab-documents" class="tab-pane fade" role="tabpanel">
+                    <div class="p-3">
+                        <div class="mb-4">
+                            <div class="d-flex align-items-center mb-3">
+                                <span class="badge bg-label-primary rounded-circle me-2 d-inline-flex align-items-center justify-content-center" style="width:2.2rem;height:2.2rem;">
+                                    <i class="ri ri-attachment-line fs-5"></i>
+                                </span>
+                                <h6 class="mb-0 fw-semibold">แนบเอกสารประกอบคำขอ</h6>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="table table-bordered align-middle small">
+                                    <thead class="table-light text-center">
+                                        <tr>
+                                            <th style="width:2rem;">#</th>
+                                            <th>ประเภทเอกสาร</th>
+                                            <th>ชื่อไฟล์</th>
+                                            <th>วันที่แนบ</th>
+                                            <th style="width:120px">จัดการ</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="docTableBody">
+                                        <tr>
+                                            <td class="text-center text-muted">1</td>
+                                            <td>Invoice</td>
+                                            <td class="text-primary">Invoice_2026_001.pdf</td>
+                                            <td>23/04/2569</td>
+                                            <td class="text-center">
+                                                <div class="d-flex gap-1 justify-content-center">
+                                                    <button type="button" class="btn btn-sm btn-icon btn-outline-primary" title="ดูไฟล์">
+                                                        <i class="ri ri-eye-line"></i>
+                                                    </button>
+                                                    <button type="button" class="btn btn-sm btn-icon btn-outline-danger" title="ลบ">
+                                                        <i class="ri ri-delete-bin-line text-danger"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center text-muted">2</td>
+                                            <td>Packing List</td>
+                                            <td class="text-primary">PackingList_2026_001.pdf</td>
+                                            <td>23/04/2569</td>
+                                            <td class="text-center">
+                                                <div class="d-flex gap-1 justify-content-center">
+                                                    <button type="button" class="btn btn-sm btn-icon btn-outline-primary" title="ดูไฟล์">
+                                                        <i class="ri ri-eye-line"></i>
+                                                    </button>
+                                                    <button type="button" class="btn btn-sm btn-icon btn-outline-danger" title="ลบ">
+                                                        <i class="ri ri-delete-bin-line text-danger"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Upload area -->
+                            <div class="mt-3">
+                                <div class="row g-3 align-items-end">
+                                    <div class="col-md-4">
+                                        <label class="form-label">ประเภทเอกสาร <span class="text-danger">●</span></label>
+                                        <select id="selectDocType" class="select2 form-select">
+                                            <option value="">-- เลือกประเภทเอกสาร --</option>
+                                            <option value="invoice">Invoice</option>
+                                            <option value="packing">Packing List</option>
+                                            <option value="bill">Bill of Lading / Air Waybill</option>
+                                            <option value="phyto">ใบรับรองสุขอนามัย (Health Certificate)</option>
+                                            <option value="cert">ใบรับรองการวิเคราะห์ (Certificate of Analysis)</option>
+                                            <option value="other">อื่นๆ</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <label class="form-label">เลือกไฟล์</label>
+                                        <input type="file" id="fileUpload" class="form-control" accept=".pdf,.jpg,.jpeg,.png" />
+                                    </div>
+                                    <div class="col-md-3">
+                                        <button type="button" id="btnUpload" class="btn btn-outline-primary w-100">
+                                            <i class="ri ri-upload-line me-1"></i>แนบเอกสาร
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- /TAB 3 -->
+
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="d-flex justify-content-end gap-2 mt-4 mb-6">
+            <a href="@Url.Action("Index", "ImportLicense")" class="btn btn-outline-secondary">
+                <i class="ri ri-arrow-left-line me-1"></i>ยกเลิก
+            </a>
+            <button type="button" class="btn btn-outline-primary" id="btnSaveDraft">
+                <i class="ri ri-save-line me-1"></i>บันทึกร่าง
+            </button>
+            <button type="submit" class="btn btn-primary" id="btnSubmit">
+                <i class="ri ri-send-plane-line me-1"></i>ส่งคำขอ
+            </button>
+        </div>
+
+        </form>
+    </div>
+</div>
+
+@section PageScripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Init select2
+            if (window.jQuery && $.fn.select2) {
+                $('.select2').select2({ width: '100%' });
+            }
+
+            // Init flatpickr
+            document.querySelectorAll('.flatpickr-date').forEach(function (el) {
+                flatpickr(el, { dateFormat: 'd/m/Y', allowInput: true });
+            });
+
+            // Tooltips
+            if (window.bootstrap && bootstrap.Tooltip) {
+                document.querySelectorAll('[title]').forEach(function (el) {
+                    new bootstrap.Tooltip(el);
+                });
+            }
+        });
+    </script>
+}

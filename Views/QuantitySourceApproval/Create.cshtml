@@ -1,0 +1,257 @@
+﻿@{
+    ViewData["Title"] = "สร้างรายการอนุมัติปรับปรุงปริมาณ";
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <h4 class="mb-1">สร้างรายการอนุมัติปรับปรุงปริมาณและแหล่งที่มา</h4>
+    <p class="mb-1 text-muted">ยื่นขอปรับปรุงปริมาณและแหล่งที่มาของสัตว์น้ำในการส่งออก</p>
+
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider: '>'; font-size:0.75rem;">
+            <li class="breadcrumb-item">
+                <a asp-controller="QuantitySourceApproval" asp-action="Index" class="text-primary fw-semibold">การอนุมัติปรับปรุงปริมาณและแหล่งที่มา</a>
+            </li>
+            <li class="breadcrumb-item active text-secondary">สร้างรายการใหม่</li>
+        </ol>
+    </nav>
+
+    <form method="post" action="#">
+
+        <!-- ข้อมูลใบอนุญาตส่งออก -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="ri ri-file-list-2-line me-2"></i>ข้อมูลใบอนุญาตส่งออก</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <select id="licenseNo" class="form-select select2">
+                                <option value="">-- เลือกเลขที่ใบอนุญาตส่งออก --</option>
+                                <option value="EXP-2026-00021">EXP-2026-00021</option>
+                                <option value="EXP-2026-00020">EXP-2026-00020</option>
+                                <option value="EXP-2026-00019">EXP-2026-00019</option>
+                            </select>
+                            <label for="licenseNo">เลขที่ใบอนุญาตส่งออก <span class="text-danger">*</span></label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <input type="text" id="exporterName" class="form-control bg-light" value="บริษัท มหาชัยฟูด จำกัด" readonly />
+                            <label for="exporterName">ชื่อผู้ส่งออก</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <input type="text" id="productName" class="form-control bg-light" value="FROZEN SHRIMP" readonly />
+                            <label for="productName">ชื่อสินค้า</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <input type="text" id="hsCode" class="form-control bg-light" value="0306.17.90" readonly />
+                            <label for="hsCode">HS Code</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <input type="text" id="destCountry" class="form-control bg-light" value="ญี่ปุ่น" readonly />
+                            <label for="destCountry">ประเทศปลายทาง</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- รายละเอียดการปรับปรุงปริมาณ -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="ri ri-scales-line me-2"></i>รายละเอียดการปรับปรุงปริมาณ</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <input type="text" id="originalQty" class="form-control bg-light" value="5,000" readonly />
+                            <label for="originalQty">ปริมาณตามใบอนุญาต (กก.)</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <input type="number" id="adjustedQty" class="form-control" placeholder="ระบุปริมาณที่ปรับ" min="0" />
+                            <label for="adjustedQty">ปริมาณที่ขอปรับ (กก.) <span class="text-danger">*</span></label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <input type="text" id="diffQty" class="form-control bg-light" placeholder="คำนวณอัตโนมัติ" readonly />
+                            <label for="diffQty">ผลต่าง (กก.)</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <select id="adjustReason" class="form-select">
+                                <option value="">-- เลือกเหตุผล --</option>
+                                <option value="damage">สินค้าเสียหาย</option>
+                                <option value="loss">สินค้าสูญหาย</option>
+                                <option value="measurement">ความคลาดเคลื่อนในการวัด</option>
+                                <option value="other">อื่นๆ</option>
+                            </select>
+                            <label for="adjustReason">เหตุผลการปรับปรุง <span class="text-danger">*</span></label>
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="form-floating form-floating-outline">
+                            <input type="text" id="adjustReasonDetail" class="form-control" placeholder="ระบุรายละเอียดเหตุผล" />
+                            <label for="adjustReasonDetail">รายละเอียดเพิ่มเติม</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- แหล่งที่มาของสัตว์น้ำ -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="ri ri-map-pin-line me-2"></i>แหล่งที่มาของสัตว์น้ำ</h5>
+                <button type="button" id="btnAddSource" class="btn btn-sm btn-outline-primary">
+                    <i class="ri ri-add-line me-1"></i>เพิ่มแหล่งที่มา
+                </button>
+            </div>
+            <div class="card-body">
+                <div id="sourceList">
+                    <div class="row g-2 mb-2 source-row align-items-end">
+                        <div class="col-md-3">
+                            <label class="form-label small">ประเภทแหล่งที่มา</label>
+                            <select class="form-select form-select-sm">
+                                <option value="">-- เลือก --</option>
+                                <option>ฟาร์มเพาะเลี้ยง</option>
+                                <option>ประมงพื้นบ้าน</option>
+                                <option>ประมงพาณิชย์</option>
+                                <option>นำเข้าวัตถุดิบ</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small">จังหวัด / ประเทศ</label>
+                            <input type="text" class="form-control form-control-sm" placeholder="ระบุจังหวัดหรือประเทศ" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small">ปริมาณ (กก.)</label>
+                            <input type="number" class="form-control form-control-sm" placeholder="0" min="0" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small">เอกสารอ้างอิง</label>
+                            <input type="text" class="form-control form-control-sm" placeholder="เลขที่เอกสาร" />
+                        </div>
+                        <div class="col-md-1">
+                            <button type="button" class="btn btn-sm btn-outline-danger w-100 btn-remove-source">
+                                <i class="ri ri-delete-bin-line"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- เอกสารแนบ -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="ri ri-folder-open-line me-2"></i>เอกสารแนบ</h5>
+                <button type="button" id="btnAddDoc" class="btn btn-sm btn-outline-primary">
+                    <i class="ri ri-add-line me-1"></i>เพิ่มเอกสาร
+                </button>
+            </div>
+            <div class="card-body">
+                <div id="docList">
+                    <div class="row g-2 mb-2 doc-row">
+                        <div class="col-md-4">
+                            <select class="form-select form-select-sm">
+                                <option value="">-- ประเภทเอกสาร --</option>
+                                <option>ใบรับรองแหล่งที่มา</option>
+                                <option>ใบแจ้งปริมาณ</option>
+                                <option>รายงานการตรวจสอบ</option>
+                                <option>อื่นๆ</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <input type="file" class="form-control form-control-sm" accept=".pdf,.jpg,.png" />
+                        </div>
+                        <div class="col-md-2">
+                            <button type="button" class="btn btn-sm btn-outline-danger w-100 btn-remove-doc">
+                                <i class="ri ri-delete-bin-line"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="d-flex gap-2 justify-content-end mb-4">
+            <a asp-controller="QuantitySourceApproval" asp-action="Index" class="btn btn-outline-secondary">
+                <i class="ri ri-arrow-left-line me-1"></i>ย้อนกลับ
+            </a>
+            <button type="submit" name="action" value="draft" class="btn btn-outline-primary">
+                <i class="ri ri-save-line me-1"></i>บันทึกร่าง
+            </button>
+            <button type="submit" name="action" value="submit" class="btn btn-primary">
+                <i class="ri ri-send-plane-line me-1"></i>ยื่นขออนุมัติ
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+@section VendorStyles {
+<link rel="stylesheet" href="~/vendor/libs/select2/select2.css" />
+}
+
+@section VendorScripts {
+<script src="~/vendor/libs/select2/select2.js"></script>
+}
+
+@section PageScripts {
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.$ && $.fn.select2) {
+        $('.select2').select2({ width: '100%', dropdownParent: $('body') });
+    }
+
+    // คำนวณผลต่าง
+    document.getElementById('adjustedQty').addEventListener('input', function () {
+        var orig = parseFloat('5000');
+        var adj  = parseFloat(this.value) || 0;
+        document.getElementById('diffQty').value = (adj - orig).toLocaleString('th-TH') + ' กก.';
+    });
+
+    // เพิ่ม/ลบแหล่งที่มา
+    document.getElementById('btnAddSource').addEventListener('click', function () {
+        var clone = document.querySelector('.source-row').cloneNode(true);
+        clone.querySelectorAll('input, select').forEach(function (el) { el.value = ''; });
+        clone.querySelector('.btn-remove-source').addEventListener('click', function () { clone.remove(); });
+        document.getElementById('sourceList').appendChild(clone);
+    });
+    document.querySelectorAll('.btn-remove-source').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            if (document.querySelectorAll('.source-row').length > 1) btn.closest('.source-row').remove();
+        });
+    });
+
+    // เพิ่ม/ลบเอกสาร
+    document.getElementById('btnAddDoc').addEventListener('click', function () {
+        var clone = document.querySelector('.doc-row').cloneNode(true);
+        clone.querySelector('select').value = '';
+        clone.querySelector('input[type=file]').value = '';
+        clone.querySelector('.btn-remove-doc').addEventListener('click', function () { clone.remove(); });
+        document.getElementById('docList').appendChild(clone);
+    });
+    document.querySelectorAll('.btn-remove-doc').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            if (document.querySelectorAll('.doc-row').length > 1) btn.closest('.doc-row').remove();
+        });
+    });
+});
+</script>
+}

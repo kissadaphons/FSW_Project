@@ -1,0 +1,196 @@
+@{
+    ViewData["Title"] = "กำหนดค่าเริ่มต้นการประเมินความเสี่ยงตามมาตรการของประเทศคู่ค้า";
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-1">กำหนดค่าเริ่มต้นการประเมินความเสี่ยงตามมาตรการของประเทศคู่ค้า</h4>
+            <small class="text-muted">สร้าง เพิ่ม ลบ แก้ไข กำหนดสถานะ ฐานข้อมูลปัจจัยความเสี่ยงและมาตรการของประเทศคู่ค้า</small>
+        </div>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addTradingRiskModal">
+            <i class="ri-add-line me-1"></i> เพิ่มมาตรการ/ปัจจัยความเสี่ยง
+        </button>
+    </div>
+
+    <ul class="nav nav-tabs mb-4" role="tablist">
+        <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#tab-risk-factors">ปัจจัยความเสี่ยง</a></li>
+        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-measures">มาตรการตามหน่วยงาน</a></li>
+    </ul>
+
+    <div class="tab-content">
+
+        <!-- Tab 1: ปัจจัยความเสี่ยง -->
+        <div class="tab-pane fade show active" id="tab-risk-factors">
+            <div class="card mb-3">
+                <div class="card-body py-3">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-3">
+                            <label class="form-label mb-1">ประเทศคู่ค้า</label>
+                            <select class="form-select form-select-sm" id="tradingCountryFilter">
+                                <option value="">-- ทั้งหมด --</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label mb-1">ประเภทปัจจัย</label>
+                            <select class="form-select form-select-sm" id="tradingRiskFactorType">
+                                <option value="">-- ทั้งหมด --</option>
+                                <option value="single">Single Factor</option>
+                                <option value="multi">Multi-Factor</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label mb-1">สถานะ</label>
+                            <select class="form-select form-select-sm" id="tradingRiskStatus">
+                                <option value="">-- ทั้งหมด --</option>
+                                <option>ใช้งาน</option>
+                                <option>ระงับ</option>
+                                <option>ยกเลิก</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button class="btn btn-sm btn-outline-success w-100" title="นำเข้าจาก Excel">
+                                <i class="ri-file-excel-2-line me-1"></i>Import
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-datatable table-responsive pt-0">
+                    <table class="table table-bordered" style="font-size:0.82rem;">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="text-center" style="width:50px;">#</th>
+                                <th>ชื่อปัจจัยความเสี่ยง</th>
+                                <th>ประเทศคู่ค้า</th>
+                                <th style="width:120px;" class="text-center">ประเภทปัจจัย</th>
+                                <th style="width:120px;" class="text-center">วันที่เริ่มบังคับใช้</th>
+                                <th style="width:120px;" class="text-center">วันที่สิ้นสุด</th>
+                                <th style="width:90px;" class="text-center">สถานะ</th>
+                                <th style="width:130px;" class="text-center">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody><tr><td class="text-center text-muted" colspan="8">ไม่พบข้อมูล</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: มาตรการตามหน่วยงาน -->
+        <div class="tab-pane fade" id="tab-measures">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0">มาตรการตามหน่วยงานภายใต้สังกัด</h6>
+                    <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addTradingRiskModal">
+                        <i class="ri-add-line me-1"></i>เพิ่มมาตรการ
+                    </button>
+                </div>
+                <div class="card-datatable table-responsive pt-0">
+                    <table class="table table-bordered" style="font-size:0.82rem;">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="text-center" style="width:50px;">#</th>
+                                <th>หน่วยงาน</th>
+                                <th>มาตรการ</th>
+                                <th>ประเทศคู่ค้า</th>
+                                <th style="width:120px;" class="text-center">วันที่มีผล</th>
+                                <th style="width:90px;" class="text-center">สถานะ</th>
+                                <th style="width:110px;" class="text-center">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody><tr><td class="text-center text-muted" colspan="7">ไม่พบข้อมูล</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal fade" id="addTradingRiskModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">เพิ่ม/แก้ไขปัจจัยความเสี่ยง (ประเทศคู่ค้า)</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label">ชื่อปัจจัยความเสี่ยง <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="tradingRiskName" required />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">ประเทศคู่ค้า <span class="text-danger">*</span></label>
+                        <select class="form-select" id="tradingCountryRef" required>
+                            <option value="">-- เลือกประเทศ --</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">ประเภทปัจจัย</label>
+                        <select class="form-select" id="tradingFactorType">
+                            <option value="single">Single Factor</option>
+                            <option value="multi">Multi-Factor</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">หน่วยงาน</label>
+                        <select class="form-select" id="tradingAgencyRef">
+                            <option value="">-- ทุกหน่วยงาน --</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">วันที่เริ่มบังคับใช้</label>
+                        <input type="date" class="form-control" id="tradingEffectiveStart" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">วันที่สิ้นสุด</label>
+                        <input type="date" class="form-control" id="tradingEffectiveEnd" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">สถานะ</label>
+                        <select class="form-select" id="tradingRiskStatusModal">
+                            <option value="active">ใช้งาน</option>
+                            <option value="suspended">ระงับ</option>
+                            <option value="cancelled">ยกเลิก</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">รายละเอียดมาตรการ</label>
+                        <textarea class="form-control" id="tradingMeasureDetail" rows="3"></textarea>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="tradingHasWs" />
+                            <label class="form-check-label" for="tradingHasWs">มี Web Service สำหรับเชื่อมโยงข้อมูล</label>
+                        </div>
+                        <div id="tradingWsUrlGroup" class="mt-2" style="display:none;">
+                            <input type="url" class="form-control" id="tradingWsUrl" placeholder="URL ของ Web Service" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-primary" onclick="saveTradingRisk()">
+                    <i class="ri-save-line me-1"></i>บันทึก
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+    <script>
+        document.getElementById('tradingHasWs').addEventListener('change', function () {
+            document.getElementById('tradingWsUrlGroup').style.display = this.checked ? '' : 'none';
+        });
+        function saveTradingRisk() {
+            // TODO: AJAX save
+            bootstrap.Modal.getInstance(document.getElementById('addTradingRiskModal')).hide();
+        }
+    </script>
+}

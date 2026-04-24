@@ -1,0 +1,382 @@
+﻿@{
+    ViewData["Title"] = "การเก็บตัวอย่างสินค้า";
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <h4 class="mb-1">การเก็บตัวอย่างสินค้า</h4>
+    <p class="mb-1 text-muted">รายการเก็บตัวอย่างสินค้าเพื่อตรวจวิเคราะห์</p>
+
+    <!-- Summary Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card text-center h-100">
+                <div class="card-body py-3">
+                    <div class="fs-3 fw-bold text-primary">24</div>
+                    <div class="text-muted small">ทั้งหมด</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card text-center h-100">
+                <div class="card-body py-3">
+                    <div class="fs-3 fw-bold text-warning">8</div>
+                    <div class="text-muted small">รอผลวิเคราะห์</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card text-center h-100">
+                <div class="card-body py-3">
+                    <div class="fs-3 fw-bold text-success">14</div>
+                    <div class="text-muted small">มีผลวิเคราะห์แล้ว</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card text-center h-100">
+                <div class="card-body py-3">
+                    <div class="fs-3 fw-bold text-danger">2</div>
+                    <div class="text-muted small">ผลผิดปกติ</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter & Action -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" id="filterRefNo" class="form-control" placeholder="เลขที่อ้างอิง" />
+                        <label for="filterRefNo">เลขที่อ้างอิงใบอนุญาต</label>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-floating form-floating-outline">
+                        <select id="filterSampleType" class="form-select">
+                            <option value="">-- ทั้งหมด --</option>
+                            <option value="physical">กายภาพ</option>
+                            <option value="species">ชนิดพันธุ์</option>
+                            <option value="residue">สารตกค้าง</option>
+                            <option value="disease">โรคสัตว์น้ำ</option>
+                        </select>
+                        <label for="filterSampleType">ประเภทการตรวจ</label>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-floating form-floating-outline">
+                        <select id="filterStatus" class="form-select">
+                            <option value="">-- ทั้งหมด --</option>
+                            <option value="pending">รอผลวิเคราะห์</option>
+                            <option value="completed">มีผลแล้ว</option>
+                            <option value="abnormal">ผลผิดปกติ</option>
+                            <option value="draft">ร่าง</option>
+                        </select>
+                        <label for="filterStatus">สถานะ</label>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-floating form-floating-outline">
+                        <input type="date" id="filterDateFrom" class="form-control" />
+                        <label for="filterDateFrom">วันที่เก็บตัวอย่าง (จาก)</label>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-floating form-floating-outline">
+                        <input type="date" id="filterDateTo" class="form-control" />
+                        <label for="filterDateTo">ถึง</label>
+                    </div>
+                </div>
+                <div class="col-md-1">
+                    <button type="button" class="btn btn-primary w-100">
+                        <i class="ri ri-search-line"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">รายการเก็บตัวอย่างสินค้า</h5>
+            <a asp-controller="SampleCollection" asp-action="Create" class="btn btn-primary btn-sm">
+                <i class="ri ri-add-line me-1"></i>สร้างรายการ
+            </a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width:140px">เลขที่ตัวอย่าง</th>
+                        <th>ใบอนุญาต/คำขอ</th>
+                        <th>ชื่อสินค้า</th>
+                        <th class="text-center">ประเภทการตรวจ</th>
+                        <th>วันที่เก็บ</th>
+                        <th>หน่วยงานตรวจ</th>
+                        <th class="text-center">ผลการวิเคราะห์</th>
+                        <th class="text-center">สถานะ</th>
+                        <th class="text-center" style="width:100px">จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="fw-semibold">SC-2026-00001</td>
+                        <td>IMP-2026-00022</td>
+                        <td>FROZEN SQUID</td>
+                        <td class="text-center">
+                            <span class="badge bg-label-info">กายภาพ</span>
+                        </td>
+                        <td>21/04/2569</td>
+                        <td>กองตรวจสอบคุณภาพสินค้าประมง</td>
+                        <td class="text-center"><span class="badge bg-label-success">ผ่าน</span></td>
+                        <td class="text-center"><span class="badge bg-label-success">มีผลแล้ว</span></td>
+                        <td class="text-center">
+                            <div class="dropdown">
+                                <button type="button" class="btn btn-icon btn-sm btn-outline-secondary dropdown-toggle hide-arrow"
+                                    data-bs-toggle="dropdown">
+                                    <i class="ri ri-more-2-line"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li>
+                                        <a asp-controller="SampleCollection" asp-action="Detail" class="dropdown-item">
+                                            <i class="ri ri-eye-line me-2"></i>ดูรายละเอียด
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-controller="SampleCollection" asp-action="Create" class="dropdown-item">
+                                            <i class="ri ri-edit-line me-2"></i>แก้ไข
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="#" class="dropdown-item text-success" data-bs-toggle="modal" data-bs-target="#modalESign">
+                                            <i class="ri ri-pen-nib-line me-2"></i>ลงนาม
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li>
+                                        <a href="#" class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#modalDelete">
+                                            <i class="ri ri-delete-bin-line me-2"></i>ลบ
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold">SC-2026-00002</td>
+                        <td>IMP-2026-00023</td>
+                        <td>FRESH SHRIMP</td>
+                        <td class="text-center">
+                            <span class="badge bg-label-warning">สารตกค้าง</span>
+                        </td>
+                        <td>20/04/2569</td>
+                        <td>กรมวิทยาศาสตร์การแพทย์</td>
+                        <td class="text-center"><span class="badge bg-label-secondary">-</span></td>
+                        <td class="text-center"><span class="badge bg-label-warning">รอผลวิเคราะห์</span></td>
+                        <td class="text-center">
+                            <div class="dropdown">
+                                <button type="button" class="btn btn-icon btn-sm btn-outline-secondary dropdown-toggle hide-arrow"
+                                    data-bs-toggle="dropdown">
+                                    <i class="ri ri-more-2-line"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li>
+                                        <a asp-controller="SampleCollection" asp-action="Detail" class="dropdown-item">
+                                            <i class="ri ri-eye-line me-2"></i>ดูรายละเอียด
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-controller="SampleCollection" asp-action="Create" class="dropdown-item">
+                                            <i class="ri ri-edit-line me-2"></i>แก้ไข
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li>
+                                        <a href="#" class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#modalDelete">
+                                            <i class="ri ri-delete-bin-line me-2"></i>ลบ
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold">SC-2026-00003</td>
+                        <td>IMP-2026-00025</td>
+                        <td>FROZEN TILAPIA FILLET</td>
+                        <td class="text-center">
+                            <span class="badge bg-label-danger">โรคสัตว์น้ำ</span>
+                        </td>
+                        <td>18/04/2569</td>
+                        <td>กองวิจัยและพัฒนาสุขภาพสัตว์น้ำ</td>
+                        <td class="text-center"><span class="badge bg-label-danger">ผิดปกติ</span></td>
+                        <td class="text-center"><span class="badge bg-label-danger">ผลผิดปกติ</span></td>
+                        <td class="text-center">
+                            <div class="dropdown">
+                                <button type="button" class="btn btn-icon btn-sm btn-outline-secondary dropdown-toggle hide-arrow"
+                                    data-bs-toggle="dropdown">
+                                    <i class="ri ri-more-2-line"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li>
+                                        <a asp-controller="SampleCollection" asp-action="Detail" class="dropdown-item">
+                                            <i class="ri ri-eye-line me-2"></i>ดูรายละเอียด
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-controller="SampleCollection" asp-action="Create" class="dropdown-item">
+                                            <i class="ri ri-edit-line me-2"></i>แก้ไข
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li>
+                                        <a href="#" class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#modalDelete">
+                                            <i class="ri ri-delete-bin-line me-2"></i>ลบ
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold">SC-2026-00004</td>
+                        <td>IMP-2026-00027</td>
+                        <td>DRIED ANCHOVY</td>
+                        <td class="text-center">
+                            <span class="badge bg-label-primary">ชนิดพันธุ์</span>
+                        </td>
+                        <td>17/04/2569</td>
+                        <td>กองตรวจสอบคุณภาพสินค้าประมง</td>
+                        <td class="text-center"><span class="badge bg-label-success">ผ่าน</span></td>
+                        <td class="text-center"><span class="badge bg-label-success">มีผลแล้ว</span></td>
+                        <td class="text-center">
+                            <div class="dropdown">
+                                <button type="button" class="btn btn-icon btn-sm btn-outline-secondary dropdown-toggle hide-arrow"
+                                    data-bs-toggle="dropdown">
+                                    <i class="ri ri-more-2-line"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li>
+                                        <a asp-controller="SampleCollection" asp-action="Detail" class="dropdown-item">
+                                            <i class="ri ri-eye-line me-2"></i>ดูรายละเอียด
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-controller="SampleCollection" asp-action="Create" class="dropdown-item">
+                                            <i class="ri ri-edit-line me-2"></i>แก้ไข
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="#" class="dropdown-item text-success" data-bs-toggle="modal" data-bs-target="#modalESign">
+                                            <i class="ri ri-pen-nib-line me-2"></i>ลงนาม
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li>
+                                        <a href="#" class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#modalDelete">
+                                            <i class="ri ri-delete-bin-line me-2"></i>ลบ
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold">SC-2026-00005</td>
+                        <td>IMP-2026-00028</td>
+                        <td>FROZEN OCTOPUS</td>
+                        <td class="text-center">
+                            <span class="badge bg-label-info">กายภาพ</span>
+                        </td>
+                        <td>16/04/2569</td>
+                        <td>กองตรวจสอบคุณภาพสินค้าประมง</td>
+                        <td class="text-center"><span class="badge bg-label-secondary">-</span></td>
+                        <td class="text-center"><span class="badge bg-label-secondary">ร่าง</span></td>
+                        <td class="text-center">
+                            <div class="dropdown">
+                                <button type="button" class="btn btn-icon btn-sm btn-outline-secondary dropdown-toggle hide-arrow"
+                                    data-bs-toggle="dropdown">
+                                    <i class="ri ri-more-2-line"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li>
+                                        <a asp-controller="SampleCollection" asp-action="Detail" class="dropdown-item">
+                                            <i class="ri ri-eye-line me-2"></i>ดูรายละเอียด
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-controller="SampleCollection" asp-action="Create" class="dropdown-item">
+                                            <i class="ri ri-edit-line me-2"></i>แก้ไข
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li>
+                                        <a href="#" class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#modalDelete">
+                                            <i class="ri ri-delete-bin-line me-2"></i>ลบ
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- Modal: Delete -->
+<div class="modal fade" id="modalDelete" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">ยืนยันการลบรายการ</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>คุณต้องการลบรายการเก็บตัวอย่างนี้ใช่หรือไม่?</p>
+                <p class="text-muted small">การดำเนินการนี้ไม่สามารถยกเลิกได้</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-danger">ยืนยันการลบ</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: E-Sign -->
+<div class="modal fade" id="modalESign" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="ri ri-pen-nib-line me-2"></i>ลงลายมือชื่ออิเล็กทรอนิกส์</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">ชื่อผู้ลงนาม</label>
+                    <input type="text" class="form-control bg-light" value="นายชำนาญ หาญชำเรือง" readonly />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">ตำแหน่ง</label>
+                    <input type="text" class="form-control bg-light" value="นักวิชาการประมงชำนาญการ" readonly />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">รหัส PIN <span class="text-danger">*</span></label>
+                    <input type="password" class="form-control" placeholder="กรอก PIN 6 หลัก" maxlength="6" />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-success">
+                    <i class="ri ri-pen-nib-line me-1"></i>ยืนยันลงนาม
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

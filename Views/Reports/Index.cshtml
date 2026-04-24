@@ -1,0 +1,202 @@
+@{
+    ViewData["Title"] = "รายงาน Static และ Dynamic";
+
+    var reports = new[]
+    {
+        // 4.10(1): กำหนดค่าพารามิเตอร์ (รายงานจากฐานข้อมูลโรคสัตว์น้ำและสารตกค้าง)
+        new { Code="R01",  Group="การตรวจวิเคราะห์",   NameTH="รายงานค่าพารามิเตอร์การตรวจวิเคราะห์ (ฐานข้อมูลโรคสัตว์น้ำและสารตกค้าง)", Type="Static",  Icon="ri-flask-line",          Desc="แสดงรายการพารามิเตอร์ มาตรฐาน และหน่วยนับทั้งหมด"                              },
+        // 4.10(2)
+        new { Code="R02",  Group="การประเมินความเสี่ยง", NameTH="รายงานการประเมินความเสี่ยงในการพิจารณาอนุญาต",               Type="Dynamic", Icon="ri-shield-check-line",    Desc="สรุปผลการประเมินความเสี่ยงเพื่อประกอบการพิจารณาออกใบอนุญาต"                     },
+        // 4.10(3)
+        new { Code="R03",  Group="การประเมินความเสี่ยง", NameTH="รายงานการประเมินความเสี่ยงในการพิจารณาเปิดตรวจสินค้า",       Type="Dynamic", Icon="ri-radar-line",            Desc="สรุปผลการประเมินความเสี่ยงเพื่อเปิดตรวจสินค้า"                                  },
+        // 4.10(4)
+        new { Code="R04",  Group="การประเมินความเสี่ยง", NameTH="รายงานการประเมินความเสี่ยงในการสุ่มตัวอย่างตรวจกายภาพ/โรค", Type="Dynamic", Icon="ri-test-tube-line",         Desc="สรุปผลการประเมินความเสี่ยงในการสุ่มตัวอย่างเพื่อตรวจกายภาพและตรวจวิเคราะห์โรค"  },
+        // 4.10(5)
+        new { Code="R05",  Group="การแจ้งตรวจ",          NameTH="รายงานการขอแจ้งตรวจสินค้า",                                  Type="Static",  Icon="ri-file-list-2-line",      Desc="แสดงรายการคำขอแจ้งตรวจสินค้าทั้งหมดพร้อมสถานะ"                                 },
+        // 4.10(6)
+        new { Code="R06",  Group="การแจ้งตรวจ",          NameTH="รายงานการออกใบแจ้งตรวจสินค้า",                               Type="Static",  Icon="ri-file-check-line",       Desc="แสดงรายการใบแจ้งตรวจสินค้าที่ออกแล้ว"                                          },
+        // 4.10(7)
+        new { Code="R07",  Group="การแจ้งตรวจ",          NameTH="รายงานอัตราการเปิดตรวจสินค้า",                               Type="Dynamic", Icon="ri-percent-line",          Desc="สถิติอัตราการเปิดตรวจสินค้า แยกตามประเภท ช่วงเวลา"                              },
+        // 4.10(8)
+        new { Code="R08",  Group="ฐานข้อมูลความเสี่ยง",  NameTH="รายงานฐานข้อมูลปัจจัยความเสี่ยง",                            Type="Static",  Icon="ri-database-2-line",       Desc="รายการปัจจัยความเสี่ยงทั้งหมดในระบบพร้อมน้ำหนักคะแนน"                          },
+        // 4.10(9)
+        new { Code="R09",  Group="ฐานข้อมูลความเสี่ยง",  NameTH="รายงานฐานข้อมูลผู้ประกอบการที่ให้ความร่วมมือดี",             Type="Static",  Icon="ri-user-star-line",        Desc="รายชื่อผู้ประกอบการที่ผ่านเกณฑ์ความร่วมมือดี"                                   },
+        // 4.10(10)
+        new { Code="R10",  Group="ฐานข้อมูลความเสี่ยง",  NameTH="รายงานฐานข้อมูลผู้ประกอบการที่ไม่ให้ความร่วมมือ",            Type="Static",  Icon="ri-user-forbid-line",      Desc="รายชื่อผู้ประกอบการที่ไม่ผ่านเกณฑ์ความร่วมมือ"                                 },
+        // 4.10(11)
+        new { Code="R11",  Group="รายงานผู้บริหาร",       NameTH="รายงานการประเมินความเสี่ยงสำหรับผู้บริหาร",                   Type="Dynamic", Icon="ri-dashboard-line",        Desc="Dashboard ผู้บริหาร: ภาพรวมความเสี่ยงและแนวโน้ม"                               },
+        // 4.10(12)
+        new { Code="R12",  Group="ระบบ / Audit",          NameTH="รายงานประวัติการดำเนินการของผู้ใช้งาน",                       Type="Static",  Icon="ri-user-search-line",      Desc="Audit Log การดำเนินการของผู้ใช้งานในระบบ"                                       },
+        // 4.10(13)
+        new { Code="R13",  Group="รายงานผู้บริหาร",       NameTH="รายงานสรุปผลการประเมินความเสี่ยงการเปิดตรวจและการตรวจปล่อย",  Type="Dynamic", Icon="ri-bar-chart-box-line",    Desc="สรุปผลการประเมินความเสี่ยงเปิดตรวจสินค้าและผลการตรวจปล่อย"                      },
+        // 4.10(14)
+        new { Code="R14",  Group="รายงานผู้บริหาร",       NameTH="รายงานสรุปผู้บริหาร — การประเมินอนุญาตและเปิดตรวจ รายหน่วยงาน/เดือน/ปี", Type="Dynamic", Icon="ri-pie-chart-2-line", Desc="สรุปสำหรับผู้บริหาร แยกรายหน่วยงาน รายเดือน รายปีปฏิทิน รายปีงบประมาณ"   },
+        // 4.10(15)
+        new { Code="R15",  Group="ใบอนุญาต / สินค้า",    NameTH="รายงานพิกัดสินค้าประมง",                                      Type="Static",  Icon="ri-map-pin-line",          Desc="รายการพิกัด HS Code สินค้าประมงทั้งหมดในระบบ"                                   },
+        // 4.10(16)
+        new { Code="R16",  Group="ใบอนุญาต / สินค้า",    NameTH="รายงานใบอนุญาตนำเข้า นำผ่าน ส่งออกสินค้าประมง",              Type="Static",  Icon="ri-file-paper-2-line",     Desc="รายการใบอนุญาตทั้งหมด แยกตามประเภทและสถานะ"                                    },
+        // 4.10(17)
+        new { Code="R17",  Group="ใบอนุญาต / สินค้า",    NameTH="รายงานการนำเข้า นำผ่าน ส่งออกสินค้าประมง",                   Type="Dynamic", Icon="ri-ship-line",             Desc="สถิติการนำเข้า นำผ่าน ส่งออก แยกตามประเภท ช่วงเวลา ประเทศ"                     },
+        // 4.10(18)
+        new { Code="R18",  Group="เอกสาร / ตรวจสอบ",     NameTH="รายงานเอกสารประกอบการพิจารณานำเข้าสินค้าประมง",               Type="Static",  Icon="ri-folder-open-line",      Desc="รายการเอกสารประกอบคำขอนำเข้าสินค้าประมง"                                       },
+        // 4.10(19)
+        new { Code="R19",  Group="เอกสาร / ตรวจสอบ",     NameTH="รายงานแหล่งที่มาในการส่งออกสินค้าประมง",                     Type="Static",  Icon="ri-anchor-line",           Desc="รายการแหล่งที่มา (เรือประมง / แหล่งผลิต) สำหรับสินค้าส่งออก"                   },
+        // 4.10(20)
+        new { Code="R20",  Group="เอกสาร / ตรวจสอบ",     NameTH="รายงานการตรวจสอบย้อนกลับสินค้าประมง",                        Type="Dynamic", Icon="ri-search-eye-line",        Desc="ระบบ Traceability — ย้อนกลับเส้นทางสินค้าประมงตลอด supply chain"                },
+        // 4.10(21)
+        new { Code="R21",  Group="เอกสาร / ตรวจสอบ",     NameTH="รายงานมาตรการของประเทศคู่ค้า",                                Type="Static",  Icon="ri-global-line",           Desc="มาตรการและเงื่อนไขที่ประเทศคู่ค้ากำหนดสำหรับสินค้าประมง"                       },
+    };
+
+    var groups = reports.Select(r => r.Group).Distinct().ToArray();
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <h4 class="fw-bold py-3 mb-2">รายงาน Static และ Dynamic</h4>
+    <p class="text-muted mb-4">รายงานทั้งหมด <strong>@reports.Length</strong> รายงาน ครอบคลุมการประเมินความเสี่ยง ใบอนุญาต การตรวจสอบ และข้อมูลเพื่อการบริหาร</p>
+
+    <!-- Quick Filter -->
+    <div class="card mb-4">
+        <div class="card-body py-2">
+            <div class="row g-2 align-items-center">
+                <div class="col-md-4">
+                    <input type="text" id="filterReport" class="form-control" placeholder="ค้นหารายงาน..." />
+                </div>
+                <div class="col-md-3">
+                    <select id="filterGroup" class="form-select">
+                        <option value="">-- ทุกกลุ่ม --</option>
+                        @foreach (var g in groups)
+                        { <option value="@g">@g</option> }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select id="filterType" class="form-select">
+                        <option value="">-- Static / Dynamic --</option>
+                        <option value="Static">Static</option>
+                        <option value="Dynamic">Dynamic</option>
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="button" id="btnFilter" class="btn btn-primary">
+                        <i class="ri ri-search-line me-1"></i>ค้นหา
+                    </button>
+                    <button type="button" id="btnFilterReset" class="btn btn-outline-secondary">
+                        <i class="ri ri-refresh-line me-1"></i>ล้าง
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Groups -->
+    @foreach (var group in groups)
+    {
+        var groupReports = reports.Where(r => r.Group == group).ToArray();
+        <div class="mb-4 report-group" data-group="@group">
+            <h6 class="fw-bold mb-3 text-uppercase text-muted" style="font-size:0.75rem; letter-spacing:1px;">
+                <i class="ri ri-folder-2-line me-1"></i>@group
+                <span class="badge bg-label-secondary ms-1">@groupReports.Length</span>
+            </h6>
+            <div class="row g-3" id="group-@group.Replace(" ", "-").Replace("/", "-")">
+                @foreach (var rpt in groupReports)
+                {
+                    <div class="col-md-6 col-xl-4 report-card"
+                         data-group="@rpt.Group"
+                         data-type="@rpt.Type"
+                         data-name="@rpt.NameTH.ToLower()">
+                        <div class="card h-100 border report-item-card">
+                            <div class="card-body">
+                                <div class="d-flex align-items-start gap-3">
+                                    <div class="flex-shrink-0 rounded-2 d-flex align-items-center justify-content-center"
+                                         style="width:44px; height:44px; background:var(--bs-primary-bg-subtle);">
+                                        <i class="ri @rpt.Icon text-primary fs-5"></i>
+                                    </div>
+                                    <div class="flex-grow-1 min-width-0">
+                                        <div class="d-flex align-items-center gap-2 mb-1">
+                                            <span class="badge bg-label-secondary" style="font-size:0.7rem;">@rpt.Code</span>
+                                            @if (rpt.Type == "Dynamic")
+                                            { <span class="badge bg-label-primary" style="font-size:0.7rem;">Dynamic</span> }
+                                            else
+                                            { <span class="badge bg-label-info" style="font-size:0.7rem;">Static</span> }
+                                        </div>
+                                        <div class="fw-semibold mb-1" style="font-size:0.85rem; line-height:1.3;">@rpt.NameTH</div>
+                                        <div class="text-muted" style="font-size:0.78rem;">@rpt.Desc</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-footer py-2 d-flex gap-2">
+                                <a asp-controller="Reports" asp-action="View" asp-route-id="@rpt.Code"
+                                   class="btn btn-sm btn-primary flex-grow-1">
+                                    <i class="ri ri-eye-line me-1"></i>เปิดรายงาน
+                                </a>
+                                <button type="button" class="btn btn-sm btn-outline-secondary btn-export-report"
+                                        data-code="@rpt.Code" data-bs-toggle="tooltip" title="ส่งออก Excel/PDF">
+                                    <i class="ri ri-download-line"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    <!-- Empty state -->
+    <div id="reportEmpty" class="text-center py-5 d-none text-muted">
+        <i class="ri ri-inbox-line fs-1 d-block mb-2"></i>ไม่พบรายงานที่ตรงกับเงื่อนไข
+    </div>
+
+</div>
+
+@section PageStyles {
+<style>
+    .report-item-card { transition: box-shadow .15s; }
+    .report-item-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,.08); }
+</style>
+}
+
+@section PageScripts {
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.bootstrap && bootstrap.Tooltip) {
+        document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));
+    }
+
+    function applyFilter() {
+        var name  = (document.getElementById('filterReport').value  || '').toLowerCase().trim();
+        var group = (document.getElementById('filterGroup').value   || '').trim();
+        var type  = (document.getElementById('filterType').value    || '').trim();
+        var cards = document.querySelectorAll('.report-card');
+        var visible = 0;
+        cards.forEach(function (card) {
+            var match = true;
+            if (name  && !(card.dataset.name  || '').includes(name))  match = false;
+            if (group && card.dataset.group !== group)                 match = false;
+            if (type  && card.dataset.type  !== type)                  match = false;
+            card.style.display = match ? '' : 'none';
+            if (match) visible++;
+        });
+        // hide empty groups
+        document.querySelectorAll('.report-group').forEach(function (grp) {
+            var hasVisible = Array.from(grp.querySelectorAll('.report-card')).some(c => c.style.display !== 'none');
+            grp.style.display = hasVisible ? '' : 'none';
+        });
+        document.getElementById('reportEmpty').classList.toggle('d-none', visible !== 0);
+    }
+
+    document.getElementById('btnFilter').addEventListener('click', applyFilter);
+    document.getElementById('filterReport').addEventListener('keydown', function (e) { if (e.key === 'Enter') applyFilter(); });
+    ['filterGroup','filterType'].forEach(id => document.getElementById(id).addEventListener('change', applyFilter));
+    document.getElementById('btnFilterReset').addEventListener('click', function () {
+        ['filterReport','filterGroup','filterType'].forEach(id => document.getElementById(id).value = '');
+        applyFilter();
+    });
+
+    document.querySelectorAll('.btn-export-report').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            alert('ส่งออกรายงาน ' + this.dataset.code + ' (TODO: ระบุรูปแบบไฟล์และ generate)');
+        });
+    });
+});
+</script>
+}

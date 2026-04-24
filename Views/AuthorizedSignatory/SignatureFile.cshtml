@@ -1,0 +1,173 @@
+@{
+    ViewData["Title"] = "จัดการไฟล์ลายมือชื่ออิเล็กทรอนิกส์";
+}
+
+@section PageStyles {
+    <style>
+        .signature-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            transition: box-shadow 0.2s;
+        }
+        .signature-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .signature-preview {
+            height: 100px;
+            object-fit: contain;
+            background: #f8f8f8;
+            border-radius: 4px;
+            border: 1px dashed #ccc;
+            width: 100%;
+        }
+        .drop-zone {
+            border: 2px dashed #a0a0a0;
+            border-radius: 8px;
+            background: #fafafa;
+            text-align: center;
+            padding: 2rem;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+        }
+        .drop-zone.drag-over {
+            background: #e8f4ff;
+            border-color: #3b82f6;
+        }
+    </style>
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-1">จัดการไฟล์ลายมือชื่ออิเล็กทรอนิกส์</h4>
+            <small class="text-muted">เพิ่ม ลบ แก้ไข ไฟล์ลายมือชื่ออิเล็กทรอนิกส์ของหน่วยงาน (รวมทั้งผู้รักษาการ/ปฏิบัติหน้าที่)</small>
+        </div>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#uploadSignatureModal">
+            <i class="ri-upload-2-line me-1"></i> อัปโหลดลายมือชื่อ
+        </button>
+    </div>
+
+    <!-- Filter -->
+    <div class="card mb-4">
+        <div class="card-body py-3">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label mb-1">หน่วยงาน</label>
+                    <select class="form-select form-select-sm" id="filterAgency">
+                        <option value="">-- ทุกหน่วยงาน --</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label mb-1">ค้นหาชื่อผู้ลงนาม</label>
+                    <input type="text" class="form-control form-control-sm" id="filterName" placeholder="ชื่อ-นามสกุล..." />
+                </div>
+                <div class="col-md-2">
+                    <button type="button" class="btn btn-sm btn-outline-secondary w-100" onclick="clearFilters()">
+                        <i class="ri-refresh-line me-1"></i>ล้างตัวกรอง
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Signature File List -->
+    <div class="row g-4" id="signatureGrid">
+        <!-- Placeholder (no data) -->
+        <div class="col-12 text-center text-muted py-5" id="noDataPlaceholder">
+            <i class="ri-pen-nib-line" style="font-size:3rem; opacity:0.3;"></i>
+            <p class="mt-2">ไม่พบข้อมูลไฟล์ลายมือชื่ออิเล็กทรอนิกส์</p>
+        </div>
+    </div>
+</div>
+
+<!-- Upload Signature Modal -->
+<div class="modal fade" id="uploadSignatureModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="uploadModalTitle">อัปโหลดไฟล์ลายมือชื่ออิเล็กทรอนิกส์</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="signatureFileForm" enctype="multipart/form-data">
+                    <input type="hidden" id="signatureFileId" />
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">ผู้มีอำนาจลงนาม <span class="text-danger">*</span></label>
+                            <select class="form-select" id="signatoryRef" required>
+                                <option value="">-- เลือกผู้ลงนาม --</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">หน่วยงาน <span class="text-danger">*</span></label>
+                            <select class="form-select" id="agencyRef" required>
+                                <option value="">-- เลือกหน่วยงาน --</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">ไฟล์ลายมือชื่อ (PNG / JPG) <span class="text-danger">*</span></label>
+                            <div class="drop-zone" id="dropZone" onclick="document.getElementById('signatureFileInput').click()">
+                                <i class="ri-image-add-line" style="font-size:2rem; color:#aaa;"></i>
+                                <p class="mb-0 mt-2 text-muted">คลิกหรือลากไฟล์มาวางที่นี่</p>
+                                <small class="text-muted">รองรับ PNG, JPG (ขนาดสูงสุด 2 MB, พื้นหลังโปร่งใสแนะนำ)</small>
+                                <input type="file" id="signatureFileInput" accept="image/png,image/jpeg" class="d-none" onchange="previewFile(this)" />
+                            </div>
+                            <div class="mt-2 text-center" id="previewContainer" style="display:none!important;">
+                                <img id="signaturePreview" src="#" alt="ตัวอย่างลายมือชื่อ" class="signature-preview" style="max-width:300px;" />
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">หมายเหตุ</label>
+                            <input type="text" class="form-control" id="signatureNote" placeholder="หมายเหตุ (ถ้ามี)" />
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-primary" onclick="saveSignatureFile()">
+                    <i class="ri-save-line me-1"></i>บันทึก
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+    <script>
+        // Drag-and-drop highlight
+        const dropZone = document.getElementById('dropZone');
+        dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+        dropZone.addEventListener('drop', e => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+            const file = e.dataTransfer.files[0];
+            if (file) previewFromFile(file);
+        });
+
+        function previewFile(input) {
+            if (input.files && input.files[0]) previewFromFile(input.files[0]);
+        }
+
+        function previewFromFile(file) {
+            const reader = new FileReader();
+            reader.onload = e => {
+                document.getElementById('signaturePreview').src = e.target.result;
+                document.getElementById('previewContainer').style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearFilters() {
+            document.getElementById('filterAgency').value = '';
+            document.getElementById('filterName').value = '';
+        }
+
+        function saveSignatureFile() {
+            // TODO: implement upload via AJAX / form post
+            bootstrap.Modal.getInstance(document.getElementById('uploadSignatureModal')).hide();
+        }
+    </script>
+}

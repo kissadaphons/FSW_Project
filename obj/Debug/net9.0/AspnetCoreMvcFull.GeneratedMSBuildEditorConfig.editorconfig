@@ -48,8 +48,72 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjZXNzXFJvbGVzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/Admin/AdminCreateRequestinspection.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cQWRtaW5DcmVhdGVSZXF1ZXN0aW5zcGVjdGlvbi5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/Admin/AdminEditRequestinspection.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cQWRtaW5FZGl0UmVxdWVzdGluc3BlY3Rpb24uY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/Admin/AdminViewRequestinspection.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cQWRtaW5WaWV3UmVxdWVzdGluc3BlY3Rpb24uY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/Admin/CreateAdminRequestinspection.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cQ3JlYXRlQWRtaW5SZXF1ZXN0aW5zcGVjdGlvbi5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/Admin/EditAdminViewRequestinspection.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cRWRpdEFkbWluVmlld1JlcXVlc3RpbnNwZWN0aW9uLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/INNO-Dev06/Project/FSW_Project/Views/Admin/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/Admin/Index1.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cSW5kZXgxLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/Admin/Index2.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cSW5kZXgyLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/Admin/WatchAdminRequestinspection.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cV2F0Y2hBZG1pblJlcXVlc3RpbnNwZWN0aW9uLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/Admin/WatchEditAdminRequestinspection.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cV2F0Y2hFZGl0QWRtaW5SZXF1ZXN0aW5zcGVjdGlvbi5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/Admin/WorkInbox.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cV29ya0luYm94LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/AnalysisConfig/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQW5hbHlzaXNDb25maWdcQ3JlYXRlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/AnalysisConfig/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQW5hbHlzaXNDb25maWdcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/AnimalFeedExport/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQW5pbWFsRmVlZEV4cG9ydFxDcmVhdGUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/AnimalFeedExport/Detail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQW5pbWFsRmVlZEV4cG9ydFxEZXRhaWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/AnimalFeedExport/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQW5pbWFsRmVlZEV4cG9ydFxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/ApprovalRiskDefault/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXBwcm92YWxSaXNrRGVmYXVsdFxJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/INNO-Dev06/Project/FSW_Project/Views/Apps/Calendar.cshtml]
@@ -66,6 +130,30 @@ build_metadata.AdditionalFiles.CssScope =
 
 [C:/Users/INNO-Dev06/Project/FSW_Project/Views/Apps/Kanban.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXBwc1xLYW5iYW4uY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/AquaticTradeImd/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXF1YXRpY1RyYWRlSW1kXENyZWF0ZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/AquaticTradeImd/Impd.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXF1YXRpY1RyYWRlSW1kXEltcGQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/AquaticTradeImd/ImpdCreate.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXF1YXRpY1RyYWRlSW1kXEltcGRDcmVhdGUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/AquaticTradeImd/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXF1YXRpY1RyYWRlSW1kXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/AuthorizedSignatory/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXV0aG9yaXplZFNpZ25hdG9yeVxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/AuthorizedSignatory/SignatureFile.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXV0aG9yaXplZFNpZ25hdG9yeVxTaWduYXR1cmVGaWxlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/INNO-Dev06/Project/FSW_Project/Views/Auth/ForgotPasswordBasic.cshtml]
@@ -158,6 +246,18 @@ build_metadata.AdditionalFiles.CssScope =
 
 [C:/Users/INNO-Dev06/Project/FSW_Project/Views/Dashboards/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRGFzaGJvYXJkc1xJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/DocRequirementConfig/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRG9jUmVxdWlyZW1lbnRDb25maWdcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/DocumentVerification/Detail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRG9jdW1lbnRWZXJpZmljYXRpb25cRGV0YWlsLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/DocumentVerification/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRG9jdW1lbnRWZXJpZmljYXRpb25cSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/INNO-Dev06/Project/FSW_Project/Views/Ecommerce/CustomerAll.cshtml]
@@ -376,6 +476,18 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRnJvbnRQYWdlc1xQcmljaW5nUGFnZS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/GoodsRelease/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcR29vZHNSZWxlYXNlXENyZWF0ZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/GoodsRelease/Detail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcR29vZHNSZWxlYXNlXERldGFpbC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/GoodsRelease/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcR29vZHNSZWxlYXNlXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/INNO-Dev06/Project/FSW_Project/Views/Home/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
@@ -394,6 +506,50 @@ build_metadata.AdditionalFiles.CssScope =
 
 [C:/Users/INNO-Dev06/Project/FSW_Project/Views/ImportAdjustment/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW1wb3J0QWRqdXN0bWVudFxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/ImportLicense/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW1wb3J0TGljZW5zZVxDcmVhdGUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/ImportLicense/Detail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW1wb3J0TGljZW5zZVxEZXRhaWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/ImportLicense/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW1wb3J0TGljZW5zZVxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/InspectionDefault/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW5zcGVjdGlvbkRlZmF1bHRcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/InspectionNotification/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW5zcGVjdGlvbk5vdGlmaWNhdGlvblxDcmVhdGUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/InspectionNotification/Detail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW5zcGVjdGlvbk5vdGlmaWNhdGlvblxEZXRhaWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/InspectionNotification/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW5zcGVjdGlvbk5vdGlmaWNhdGlvblxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/InspectionOpenRisk/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW5zcGVjdGlvbk9wZW5SaXNrXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/InspectionRiskAssessment/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW5zcGVjdGlvblJpc2tBc3Nlc3NtZW50XENyZWF0ZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/InspectionRiskAssessment/Detail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW5zcGVjdGlvblJpc2tBc3Nlc3NtZW50XERldGFpbC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/InspectionRiskAssessment/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW5zcGVjdGlvblJpc2tBc3Nlc3NtZW50XEluZGV4LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/INNO-Dev06/Project/FSW_Project/Views/Invoice/Add.cshtml]
@@ -452,6 +608,22 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTGF5b3V0RXhhbXBsZXNcV2l0aG91dE5hdmJhci5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/LicenseFormatConfig/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTGljZW5zZUZvcm1hdENvbmZpZ1xJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/LicenseNswConfig/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTGljZW5zZU5zd0NvbmZpZ1xJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/LicenseRecord/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTGljZW5zZVJlY29yZFxDcmVhdGUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/LicenseRecord/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTGljZW5zZVJlY29yZFxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/INNO-Dev06/Project/FSW_Project/Views/Logistics/Dashboard.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTG9naXN0aWNzXERhc2hib2FyZC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
@@ -462,6 +634,34 @@ build_metadata.AdditionalFiles.CssScope =
 
 [C:/Users/INNO-Dev06/Project/FSW_Project/Views/Maps/Leaflet.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWFwc1xMZWFmbGV0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/MemberLicense/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVtYmVyTGljZW5zZVxDcmVhdGUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/MemberLicense/Detail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVtYmVyTGljZW5zZVxEZXRhaWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/MemberLicense/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVtYmVyTGljZW5zZVxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/MemberRiskAssessment/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVtYmVyUmlza0Fzc2Vzc21lbnRcQ3JlYXRlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/MemberRiskAssessment/Detail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVtYmVyUmlza0Fzc2Vzc21lbnRcRGV0YWlsLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/MemberRiskAssessment/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVtYmVyUmlza0Fzc2Vzc21lbnRcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/MemberRiskAssessment/UnlockRequest.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVtYmVyUmlza0Fzc2Vzc21lbnRcVW5sb2NrUmVxdWVzdC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/INNO-Dev06/Project/FSW_Project/Views/Modals/Examples.cshtml]
@@ -552,6 +752,26 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNEZWNsYXJhdGlvblxTZWxlY3RUeXBlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/QuantitySourceApproval/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUXVhbnRpdHlTb3VyY2VBcHByb3ZhbFxDcmVhdGUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/QuantitySourceApproval/Detail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUXVhbnRpdHlTb3VyY2VBcHByb3ZhbFxEZXRhaWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/QuantitySourceApproval/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUXVhbnRpdHlTb3VyY2VBcHByb3ZhbFxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/Reports/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVwb3J0c1xJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/Reports/ReportView.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVwb3J0c1xSZXBvcnRWaWV3LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/INNO-Dev06/Project/FSW_Project/Views/Requestinspection/CreateRequestinspection.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVxdWVzdGluc3BlY3Rpb25cQ3JlYXRlUmVxdWVzdGluc3BlY3Rpb24uY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
@@ -570,6 +790,34 @@ build_metadata.AdditionalFiles.CssScope =
 
 [C:/Users/INNO-Dev06/Project/FSW_Project/Views/Requestinspection/WatchRequestinspection.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVxdWVzdGluc3BlY3Rpb25cV2F0Y2hSZXF1ZXN0aW5zcGVjdGlvbi5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/RiskAssessment/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmlza0Fzc2Vzc21lbnRcQ3JlYXRlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/RiskAssessment/Detail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmlza0Fzc2Vzc21lbnRcRGV0YWlsLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/RiskAssessment/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmlza0Fzc2Vzc21lbnRcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/RiskAssessment/UnlockRequest.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmlza0Fzc2Vzc21lbnRcVW5sb2NrUmVxdWVzdC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/SampleCollection/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2FtcGxlQ29sbGVjdGlvblxDcmVhdGUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/SampleCollection/Detail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2FtcGxlQ29sbGVjdGlvblxEZXRhaWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/SampleCollection/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2FtcGxlQ29sbGVjdGlvblxJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/INNO-Dev06/Project/FSW_Project/Views/Shared/Error.cshtml]
@@ -664,6 +912,14 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9WYWxpZGF0aW9uU2NyaXB0c1BhcnRpYWwuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/SupportingDocRecord/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3VwcG9ydGluZ0RvY1JlY29yZFxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/SystemDefault/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3lzdGVtRGVmYXVsdFxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/INNO-Dev06/Project/FSW_Project/Views/Tables/Basic.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVGFibGVzXEJhc2ljLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
@@ -678,6 +934,10 @@ build_metadata.AdditionalFiles.CssScope =
 
 [C:/Users/INNO-Dev06/Project/FSW_Project/Views/Tables/DatatablesExtensions.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVGFibGVzXERhdGF0YWJsZXNFeHRlbnNpb25zLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/INNO-Dev06/Project/FSW_Project/Views/TradingRiskDefault/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVHJhZGluZ1Jpc2tEZWZhdWx0XEluZGV4LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/INNO-Dev06/Project/FSW_Project/Views/Transactions/Add.cshtml]

@@ -1,0 +1,137 @@
+@{
+    ViewData["Title"] = "กำหนดรูปแบบการจัดทำใบอนุญาต";
+}
+
+@section PageStyles {
+    <style>
+        .format-badge { font-size: 0.75rem; padding: 3px 8px; border-radius: 20px; }
+    </style>
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-1">กำหนดรูปแบบการจัดทำใบอนุญาต</h4>
+            <small class="text-muted">กำหนด แก้ไข ยกเลิก รูปแบบการจัดทำใบอนุญาต ลายมือชื่ออิเล็กทรอนิกส์ และช่วงวันที่มีผล</small>
+        </div>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addLicenseFormatModal">
+            <i class="ri-add-line me-1"></i> เพิ่มรูปแบบ
+        </button>
+    </div>
+
+    <div class="card">
+        <div class="card-datatable table-responsive pt-0">
+            <table class="table table-bordered" style="font-size:0.82rem;">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width:50px;" class="text-center">#</th>
+                        <th>ประเภทใบอนุญาต</th>
+                        <th>รูปแบบการจัดทำ</th>
+                        <th>ลายมือชื่ออิเล็กทรอนิกส์</th>
+                        <th style="width:120px;" class="text-center">วันที่เริ่มมีผล</th>
+                        <th style="width:120px;" class="text-center">วันที่สิ้นสุด</th>
+                        <th style="width:90px;" class="text-center">สถานะ</th>
+                        <th style="width:110px;" class="text-center">จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="text-center text-muted" colspan="8">ไม่พบข้อมูล</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal fade" id="addLicenseFormatModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">เพิ่ม/แก้ไขรูปแบบการจัดทำใบอนุญาต</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">ประเภทใบอนุญาต <span class="text-danger">*</span></label>
+                        <select class="form-select" id="licenseTypeRef" required>
+                            <option value="">-- เลือกประเภทใบอนุญาต --</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">รูปแบบการจัดทำ <span class="text-danger">*</span></label>
+                        <select class="form-select" id="formatType" required>
+                            <option value="">-- เลือกรูปแบบ --</option>
+                            <option value="officer">เจ้าหน้าที่จัดทำ</option>
+                            <option value="full_auto">อัตโนมัติทั้งกระบวนการ</option>
+                            <option value="semi_auto_receive">อัตโนมัติหลังรับคำขอ</option>
+                            <option value="semi_auto_fee">อัตโนมัติออกเลขที่หลังชำระค่าธรรมเนียม</option>
+                        </select>
+                    </div>
+
+                    <!-- Electronic Signature section (show when auto) -->
+                    <div class="col-12" id="eSignSection">
+                        <hr class="my-1" />
+                        <p class="fw-semibold mb-2 text-primary"><i class="ri-pen-nib-line me-1"></i>ลายมือชื่ออิเล็กทรอนิกส์</p>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">ผู้ลงนาม</label>
+                                <select class="form-select" id="eSignatoryRef">
+                                    <option value="">-- เลือกผู้ลงนาม --</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">ไฟล์ลายมือชื่อ</label>
+                                <select class="form-select" id="eSignFileRef">
+                                    <option value="">-- เลือกไฟล์ลายมือชื่อ --</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="showESign" />
+                                    <label class="form-check-label" for="showESign">
+                                        แสดงลายมือชื่ออิเล็กทรอนิกส์บนใบอนุญาต/ใบรับรอง
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">วันที่เริ่มมีผล <span class="text-danger">*</span></label>
+                        <input type="date" class="form-control" id="formatEffectiveStart" required />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">วันที่สิ้นสุด</label>
+                        <input type="date" class="form-control" id="formatEffectiveEnd" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">สถานะ</label>
+                        <select class="form-select" id="formatStatus">
+                            <option value="active">ใช้งาน</option>
+                            <option value="cancelled">ยกเลิก</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-primary" onclick="saveLicenseFormat()">
+                    <i class="ri-save-line me-1"></i>บันทึก
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+    <script>
+        function saveLicenseFormat() {
+            // TODO: AJAX save
+            bootstrap.Modal.getInstance(document.getElementById('addLicenseFormatModal')).hide();
+        }
+    </script>
+}

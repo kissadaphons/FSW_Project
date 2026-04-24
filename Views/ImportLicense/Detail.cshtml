@@ -1,0 +1,452 @@
+﻿@{
+    ViewData["Title"] = "รายละเอียดใบอนุญาตนำเข้า นำผ่าน ส่งออกสินค้าประมง";
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <h4 class="mb-1">รายละเอียดใบอนุญาต</h4>
+    <p class="mb-1 text-muted">IMP-2026-00001</p>
+
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider: '>'; font-size:0.75rem;">
+            <li class="breadcrumb-item">
+                <a asp-controller="ImportLicense" asp-action="Index" class="text-primary fw-semibold">การออกใบอนุญาตนำเข้า นำผ่าน ส่งออก</a>
+            </li>
+            <li class="breadcrumb-item active text-secondary">รายละเอียด IMP-2026-00001</li>
+        </ol>
+    </nav>
+
+    <!-- Status Banner -->
+    <div class="alert alert-success d-flex align-items-center justify-content-between mb-4 py-3" role="alert">
+        <div class="d-flex align-items-center gap-2">
+            <i class="ri ri-checkbox-circle-line fs-5"></i>
+            <div>
+                <div class="fw-bold">ออกใบอนุญาตแล้ว</div>
+                <div class="small">เลขที่ IMP-2026-00001 | ออกวันที่ 19/04/2569 | มีผลถึง 18/04/2570</div>
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-sm btn-outline-success" onclick="window.print()">
+                <i class="ri ri-printer-line me-1"></i>พิมพ์ใบอนุญาต
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-primary">
+                <i class="ri ri-send-plane-line me-1"></i>ส่งกรมศุลกากร
+            </button>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <ul class="nav nav-tabs nav-fill mb-0 card-header-tabs" role="tablist">
+        <li class="nav-item">
+            <a class="nav-link active" data-bs-toggle="tab" href="#tabInfo" role="tab">
+                <i class="ri ri-file-list-2-line me-1"></i>รายละเอียดคำขอ
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" href="#tabProducts" role="tab">
+                <i class="ri ri-list-check-3 me-1"></i>รายการสินค้า
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" href="#tabDocuments" role="tab">
+                <i class="ri ri-folder-open-line me-1"></i>เอกสารประกอบ
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" href="#tabExchange" role="tab">
+                <i class="ri ri-exchange-line me-1"></i>การแลกเปลี่ยนข้อมูล
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" href="#tabHistory" role="tab">
+                <i class="ri ri-history-line me-1"></i>ประวัติการดำเนินการ
+            </a>
+        </li>
+    </ul>
+    <div class="tab-content card mb-4" style="border-top-left-radius:0; border-top-right-radius:0;">
+        <div class="card-body">
+
+            <!-- Tab รายละเอียดคำขอ -->
+            <div class="tab-pane fade show active" id="tabInfo" role="tabpanel">
+                <div class="accordion" id="accordionInfo">
+                    <!-- ข้อมูลคำขอ -->
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseA">
+                                <i class="ri ri-file-paper-2-line me-2"></i>ข้อมูลคำขอ / ใบอนุญาต
+                            </button>
+                        </h2>
+                        <div id="collapseA" class="accordion-collapse collapse show" data-bs-parent="#accordionInfo">
+                            <div class="accordion-body">
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <div class="text-muted small">เลขที่ใบอนุญาต</div>
+                                        <div class="fw-semibold">IMP-2026-00001</div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="text-muted small">ประเภทคำขอ</div>
+                                        <div><span class="badge bg-label-info">นำเข้า</span></div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="text-muted small">แบบฟอร์มคำขอ</div>
+                                        <div>ใบคำขออนุญาตให้นำเข้าสัตว์น้ำหรือผลิตภัณฑ์สัตว์น้ำ (DOF1)</div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="text-muted small">ผู้ยื่นคำขอ</div>
+                                        <div>บริษัท อินโนเวชั่นส์ โซลูชั่น แอนด์ เซอร์วิส จำกัด</div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="text-muted small">วันที่ยื่นคำขอ</div>
+                                        <div>18/04/2569</div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="text-muted small">สถานะ</div>
+                                        <div><span class="badge bg-label-success">อนุมัติแล้ว</span></div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="text-muted small">ด่าน / ศูนย์เขต</div>
+                                        <div>ด่านตรวจสัตว์น้ำกรุงเทพ (ท่าเรือคลองเตย)</div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="text-muted small">ช่องทางนำเข้า</div>
+                                        <div>สินค้าทางเรือบรรทุกสินค้าตู้คอนเทนเนอร์</div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="text-muted small">ประเทศต้นทาง</div>
+                                        <div>ญี่ปุ่น</div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="text-muted small">วันที่ออกใบอนุญาต</div>
+                                        <div>19/04/2569</div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="text-muted small">วันหมดอายุ</div>
+                                        <div>18/04/2570</div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="text-muted small">เจ้าหน้าที่ผู้ออกใบอนุญาต</div>
+                                        <div>นางสาวสุภาพร รักษ์ประมง</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- ผลการประเมินความเสี่ยง -->
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseRisk">
+                                <i class="ri ri-shield-check-line me-2"></i>ผลการตรวจสอบ / ประเมินความเสี่ยง
+                            </button>
+                        </h2>
+                        <div id="collapseRisk" class="accordion-collapse collapse" data-bs-parent="#accordionInfo">
+                            <div class="accordion-body">
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <div class="text-muted small">ผลการตรวจสอบตามมาตรการประเทศคู่ค้า</div>
+                                        <div><span class="badge bg-label-success">ผ่าน</span></div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="text-muted small">ผลการประเมินความเสี่ยง</div>
+                                        <div><span class="badge bg-label-warning">ปานกลาง</span></div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="text-muted small">ผลการพิจารณาเปิดตรวจ</div>
+                                        <div><span class="badge bg-label-success">ไม่ต้องเปิดตรวจ</span></div>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="text-muted small mb-1">ผลการตรวจสอบมาตรการของประเทศคู่ค้า</div>
+                                        <div class="border rounded p-2 bg-light small text-muted">ไม่พบมาตรการที่เป็นอุปสรรคทางการค้าสำหรับสินค้าดังกล่าว</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab รายการสินค้า -->
+            <div class="tab-pane fade" id="tabProducts" role="tabpanel">
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>ชนิดสินค้า</th>
+                                <th>รหัสสินค้า (HS Code)</th>
+                                <th class="text-end">ปริมาณที่ขออนุญาต</th>
+                                <th>หน่วย</th>
+                                <th class="text-end">น้ำหนักสุทธิ (กก.)</th>
+                                <th>หมายเหตุ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1</td>
+                                <td>TUNA FREEZE DRIED</td>
+                                <td>0302.31.00</td>
+                                <td class="text-end">5,000</td>
+                                <td>กก.</td>
+                                <td class="text-end">5,000.00</td>
+                                <td>-</td>
+                            </tr>
+                            <tr>
+                                <td>2</td>
+                                <td>FROZEN YELLOWFIN TUNA</td>
+                                <td>0303.42.00</td>
+                                <td class="text-end">3,200</td>
+                                <td>กก.</td>
+                                <td class="text-end">3,200.00</td>
+                                <td>-</td>
+                            </tr>
+                        </tbody>
+                        <tfoot class="table-light fw-semibold">
+                            <tr>
+                                <td colspan="5" class="text-end">รวม</td>
+                                <td class="text-end">8,200.00</td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab เอกสารประกอบ -->
+            <div class="tab-pane fade" id="tabDocuments" role="tabpanel">
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>ประเภทเอกสาร</th>
+                                <th>เลขที่เอกสาร</th>
+                                <th>หน่วยงานออกเอกสาร</th>
+                                <th>วันที่เอกสาร</th>
+                                <th class="text-center">แหล่งที่มา</th>
+                                <th class="text-center" style="width:90px">ไฟล์</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1</td>
+                                <td>ใบกำกับสินค้า (Invoice)</td>
+                                <td>INV-JP-2026-00341</td>
+                                <td>Japan Seafood Co., Ltd.</td>
+                                <td>10/04/2569</td>
+                                <td class="text-center"><span class="badge bg-label-secondary">แนบไฟล์</span></td>
+                                <td class="text-center">
+                                    <a href="#" class="btn btn-icon btn-sm btn-outline-primary">
+                                        <i class="ri ri-file-pdf-line"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>2</td>
+                                <td>ใบตราส่งสินค้า (Bill of Lading)</td>
+                                <td>BL-OSK-2026-10034</td>
+                                <td>OSAKA SHIPPING LINE</td>
+                                <td>11/04/2569</td>
+                                <td class="text-center"><span class="badge bg-label-secondary">แนบไฟล์</span></td>
+                                <td class="text-center">
+                                    <a href="#" class="btn btn-icon btn-sm btn-outline-primary">
+                                        <i class="ri ri-file-pdf-line"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>3</td>
+                                <td>ใบรับรองการจับสัตว์น้ำรูปแบบ EU (EU Catch Certificate)</td>
+                                <td>EU-CC-2026-00789</td>
+                                <td>EU Fisheries Authority</td>
+                                <td>09/04/2569</td>
+                                <td class="text-center"><span class="badge bg-label-info">THAI NSW</span></td>
+                                <td class="text-center">
+                                    <a href="#" class="btn btn-icon btn-sm btn-outline-primary">
+                                        <i class="ri ri-eye-line"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>4</td>
+                                <td>หนังสือรับรองสุขภาพสัตว์น้ำ (Aquatic Animal Health Certificate)</td>
+                                <td>HC-JP-2026-00234</td>
+                                <td>Ministry of Agriculture, Japan</td>
+                                <td>08/04/2569</td>
+                                <td class="text-center"><span class="badge bg-label-secondary">แนบไฟล์</span></td>
+                                <td class="text-center">
+                                    <a href="#" class="btn btn-icon btn-sm btn-outline-primary">
+                                        <i class="ri ri-file-pdf-line"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab การแลกเปลี่ยนข้อมูล -->
+            <div class="tab-pane fade" id="tabExchange" role="tabpanel">
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>วันที่-เวลา</th>
+                                <th>ประเภทการแลกเปลี่ยน</th>
+                                <th>ปลายทาง</th>
+                                <th class="text-center">ผลการส่ง</th>
+                                <th>Error / หมายเหตุ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>19/04/2569 10:23 น.</td>
+                                <td>ส่งใบอนุญาต License per Invoice</td>
+                                <td>กรมศุลกากร (THAI NSW)</td>
+                                <td class="text-center"><span class="badge bg-label-success">ส่งสำเร็จ</span></td>
+                                <td class="text-muted small">-</td>
+                            </tr>
+                            <tr>
+                                <td>18/04/2569 14:05 น.</td>
+                                <td>รับข้อมูล EU Catch Certificate</td>
+                                <td>THAI NSW</td>
+                                <td class="text-center"><span class="badge bg-label-success">รับสำเร็จ</span></td>
+                                <td class="text-muted small">-</td>
+                            </tr>
+                            <tr>
+                                <td>18/04/2569 09:30 น.</td>
+                                <td>รับคำขอจาก THAI NSW</td>
+                                <td>THAI NSW</td>
+                                <td class="text-center"><span class="badge bg-label-success">รับสำเร็จ</span></td>
+                                <td class="text-muted small">-</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab ประวัติ -->
+            <div class="tab-pane fade" id="tabHistory" role="tabpanel">
+                <ul class="timeline ms-1">
+                    <li class="timeline-item timeline-item-transparent">
+                        <span class="timeline-point timeline-point-primary"></span>
+                        <div class="timeline-event">
+                            <div class="timeline-header">
+                                <h6 class="mb-0">ออกใบอนุญาต / ลงนามอิเล็กทรอนิกส์</h6>
+                                <small class="text-muted">19/04/2569 10:20 น.</small>
+                            </div>
+                            <p class="mt-1 mb-0 text-muted small">นางสาวสุภาพร รักษ์ประมง ออกใบอนุญาต IMP-2026-00001 และส่งข้อมูลกรมศุลกากรผ่าน THAI NSW เรียบร้อยแล้ว</p>
+                        </div>
+                    </li>
+                    <li class="timeline-item timeline-item-transparent">
+                        <span class="timeline-point timeline-point-success"></span>
+                        <div class="timeline-event">
+                            <div class="timeline-header">
+                                <h6 class="mb-0">อนุมัติคำขอ</h6>
+                                <small class="text-muted">19/04/2569 10:05 น.</small>
+                            </div>
+                            <p class="mt-1 mb-0 text-muted small">นายวิชัย ตรวจประมง ตรวจสอบและอนุมัติคำขออนุญาต พร้อมจัดทำร่างใบอนุญาต</p>
+                        </div>
+                    </li>
+                    <li class="timeline-item timeline-item-transparent">
+                        <span class="timeline-point timeline-point-warning"></span>
+                        <div class="timeline-event">
+                            <div class="timeline-header">
+                                <h6 class="mb-0">รับคำขอ</h6>
+                                <small class="text-muted">18/04/2569 09:30 น.</small>
+                            </div>
+                            <p class="mt-1 mb-0 text-muted small">ระบบรับคำขออนุญาตจาก THAI NSW เลขที่คำขอ REQ-2026-10034</p>
+                        </div>
+                    </li>
+                    <li class="timeline-item timeline-item-transparent pb-0">
+                        <span class="timeline-point timeline-point-secondary"></span>
+                        <div class="timeline-event">
+                            <div class="timeline-header">
+                                <h6 class="mb-0">ยื่นคำขอ</h6>
+                                <small class="text-muted">18/04/2569 08:15 น.</small>
+                            </div>
+                            <p class="mt-1 mb-0 text-muted small">บริษัท อินโนเวชั่นส์ โซลูชั่น แอนด์ เซอร์วิส จำกัด ยื่นคำขออนุญาตนำเข้าผ่าน THAI NSW</p>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="d-flex gap-2 justify-content-end mb-4">
+        <a asp-controller="ImportLicense" asp-action="Index" class="btn btn-outline-secondary">
+            <i class="ri ri-arrow-left-line me-1"></i>กลับรายการ
+        </a>
+        <button type="button" class="btn btn-outline-warning">
+            <i class="ri ri-edit-line me-1"></i>แก้ไขใบอนุญาต
+        </button>
+        <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalCancel">
+            <i class="ri ri-close-circle-line me-1"></i>ยกเลิกใบอนุญาต
+        </button>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalSign">
+            <i class="ri ri-pen-nib-line me-1"></i>ลงนามออกใบอนุญาต
+        </button>
+    </div>
+
+</div>
+
+<!-- Modal ยกเลิกใบอนุญาต -->
+<div class="modal fade" id="modalCancel" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">ยืนยันการยกเลิกใบอนุญาต</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>คุณต้องการยกเลิกใบอนุญาตเลขที่ <strong>IMP-2026-00001</strong> ใช่หรือไม่?</p>
+                <div class="form-floating form-floating-outline mb-0">
+                    <textarea id="cancelReason" class="form-control" style="height:90px" placeholder="เหตุผล"></textarea>
+                    <label for="cancelReason">เหตุผลในการยกเลิก <span class="text-danger">*</span></label>
+                </div>
+                <div class="form-check mt-3">
+                    <input class="form-check-input" type="checkbox" id="chkSendCustoms" checked />
+                    <label class="form-check-label" for="chkSendCustoms">แจ้งยกเลิกไปยังกรมศุลกากรผ่าน THAI NSW</label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ปิด</button>
+                <button type="button" class="btn btn-danger">ยืนยันยกเลิก</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal ลงนาม -->
+<div class="modal fade" id="modalSign" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="ri ri-pen-nib-line me-2"></i>ลงนามออกใบอนุญาต</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted small mb-3">กรุณายืนยันรหัส PIN เพื่อลงนามอิเล็กทรอนิกส์</p>
+                <div class="form-floating form-floating-outline mb-3">
+                    <select id="signRole" class="form-select">
+                        <option>หัวหน้าด่านตรวจสัตว์น้ำ</option>
+                        <option>ผู้อำนวยการศูนย์เขต</option>
+                        <option>ผู้อำนวยการกอง</option>
+                        <option>ผู้รักษาราชการแทน</option>
+                    </select>
+                    <label for="signRole">ตำแหน่งผู้ลงนาม</label>
+                </div>
+                <div class="form-floating form-floating-outline mb-0">
+                    <input type="password" id="signPin" class="form-control" placeholder="PIN" />
+                    <label for="signPin">รหัส PIN</label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-primary">
+                    <i class="ri ri-pen-nib-line me-1"></i>ยืนยันลงนามและออกใบอนุญาต
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

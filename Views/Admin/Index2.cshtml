@@ -1,0 +1,243 @@
+﻿@{
+    ViewData["Title"] = "ใบแจ้งตรวจสินค้า";
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <h4 class="mb-1">ใบแจ้งตรวจสินค้า</h4>
+    <p class="mb-1 text-muted">รายการใบแจ้งตรวจสินค้าที่ออกโดยเจ้าหน้าที่</p>
+
+    <!-- Summary Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card text-center h-100">
+                <div class="card-body py-3">
+                    <div class="fs-3 fw-bold text-primary">94</div>
+                    <div class="text-muted small">ออกใบแจ้งตรวจแล้ว</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card text-center h-100">
+                <div class="card-body py-3">
+                    <div class="fs-3 fw-bold text-warning">18</div>
+                    <div class="text-muted small">รอตรวจสินค้า</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card text-center h-100">
+                <div class="card-body py-3">
+                    <div class="fs-3 fw-bold text-success">71</div>
+                    <div class="text-muted small">ตรวจเสร็จแล้ว</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card text-center h-100">
+                <div class="card-body py-3">
+                    <div class="fs-3 fw-bold text-secondary">5</div>
+                    <div class="text-muted small">ยกเลิก</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" id="filterRef" class="form-control" placeholder="เลขที่" />
+                        <label for="filterRef">เลขที่ใบแจ้งตรวจ / ใบอนุญาต</label>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-floating form-floating-outline">
+                        <select id="filterOpType" class="form-select">
+                            <option value="">-- ทั้งหมด --</option>
+                            <option>นำเข้า</option>
+                            <option>ส่งออก</option>
+                            <option>นำผ่าน</option>
+                        </select>
+                        <label for="filterOpType">รูปแบบพิธีการ</label>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-floating form-floating-outline">
+                        <select id="filterInspect" class="form-select">
+                            <option value="">-- ทั้งหมด --</option>
+                            <option value="open">เปิดตรวจ</option>
+                            <option value="noopen">ไม่เปิดตรวจ</option>
+                        </select>
+                        <label for="filterInspect">ผลการเปิดตรวจ</label>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-floating form-floating-outline">
+                        <select id="filterStatus" class="form-select">
+                            <option value="">-- ทั้งหมด --</option>
+                            <option value="pending">รอตรวจสินค้า</option>
+                            <option value="done">ตรวจเสร็จแล้ว</option>
+                            <option value="cancel">ยกเลิก</option>
+                        </select>
+                        <label for="filterStatus">สถานะ</label>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-floating form-floating-outline">
+                        <input type="date" id="filterDate" class="form-control" />
+                        <label for="filterDate">วันที่ออกใบแจ้ง</label>
+                    </div>
+                </div>
+                <div class="col-md-1">
+                    <button type="button" class="btn btn-primary w-100">
+                        <i class="ri ri-search-line"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">รายการใบแจ้งตรวจสินค้า</h5>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width:150px">เลขที่ใบแจ้งตรวจ</th>
+                        <th>ใบอนุญาต / ผู้ประกอบการ</th>
+                        <th>สินค้า</th>
+                        <th class="text-center">รูปแบบ</th>
+                        <th class="text-center">เปิดตรวจ</th>
+                        <th class="text-center">สุ่มตัวอย่าง</th>
+                        <th>วันที่ตรวจ</th>
+                        <th>เจ้าหน้าที่ผู้ตรวจ</th>
+                        <th class="text-center">สถานะ</th>
+                        <th class="text-center" style="width:90px">จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="fw-semibold">
+                            INF-2026-00015
+                            <div class="text-muted" style="font-size:0.7rem;">INS-2026-00015</div>
+                        </td>
+                        <td>
+                            <div class="fw-semibold">IMP-2026-00025</div>
+                            <div class="text-muted small">บริษัท นำเข้าสัตว์น้ำ จำกัด</div>
+                        </td>
+                        <td>FROZEN TILAPIA FILLET</td>
+                        <td class="text-center"><span class="badge bg-label-primary">นำเข้า</span></td>
+                        <td class="text-center"><span class="badge bg-label-danger">เปิดตรวจ</span></td>
+                        <td class="text-center"><span class="badge bg-label-warning">ต้องสุ่ม</span></td>
+                        <td>22/04/2569 09:00</td>
+                        <td>นายประสิทธิ์ มั่นคง</td>
+                        <td class="text-center"><span class="badge bg-label-success">ตรวจเสร็จแล้ว</span></td>
+                        <td class="text-center">
+                            <div class="dropdown">
+                                <button type="button" class="btn btn-icon btn-sm btn-outline-secondary dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
+                                    <i class="ri ri-more-2-line"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a asp-controller="Admin" asp-action="AdminViewRequestinspection" class="dropdown-item"><i class="ri ri-eye-line me-2"></i>ดูใบแจ้งตรวจ</a></li>
+                                    <li><a href="#" class="dropdown-item"><i class="ri ri-printer-line me-2"></i>พิมพ์ใบแจ้งตรวจ</a></li>
+                                </ul>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold">
+                            INF-2026-00018
+                            <div class="text-muted" style="font-size:0.7rem;">INS-2026-00018</div>
+                        </td>
+                        <td>
+                            <div class="fw-semibold">IMP-2026-00022</div>
+                            <div class="text-muted small">บริษัท ซีฟู้ด เอ็กซ์ปอร์ต จำกัด</div>
+                        </td>
+                        <td>FROZEN SQUID</td>
+                        <td class="text-center"><span class="badge bg-label-primary">นำเข้า</span></td>
+                        <td class="text-center"><span class="badge bg-label-danger">เปิดตรวจ</span></td>
+                        <td class="text-center"><span class="badge bg-label-warning">ต้องสุ่ม</span></td>
+                        <td>23/04/2569 10:30</td>
+                        <td>นางสาวสมหญิง ใจดี</td>
+                        <td class="text-center"><span class="badge bg-label-warning">รอตรวจสินค้า</span></td>
+                        <td class="text-center">
+                            <div class="dropdown">
+                                <button type="button" class="btn btn-icon btn-sm btn-outline-secondary dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
+                                    <i class="ri ri-more-2-line"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a asp-controller="Admin" asp-action="AdminViewRequestinspection" class="dropdown-item"><i class="ri ri-eye-line me-2"></i>ดูใบแจ้งตรวจ</a></li>
+                                    <li><a href="#" class="dropdown-item"><i class="ri ri-printer-line me-2"></i>พิมพ์ใบแจ้งตรวจ</a></li>
+                                    <li><a asp-controller="Admin" asp-action="AdminEditRequestinspection" class="dropdown-item"><i class="ri ri-edit-line me-2"></i>แก้ไขใบแจ้งตรวจ</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li><a href="#" class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#modalCancel"><i class="ri ri-close-line me-2"></i>ยกเลิกใบแจ้งตรวจ</a></li>
+                                </ul>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold">
+                            INF-2026-00019
+                            <div class="text-muted" style="font-size:0.7rem;">INS-2026-00019</div>
+                        </td>
+                        <td>
+                            <div class="fw-semibold">IMP-2026-00023</div>
+                            <div class="text-muted small">บริษัท ทะเลสด จำกัด</div>
+                        </td>
+                        <td>FRESH SHRIMP</td>
+                        <td class="text-center"><span class="badge bg-label-primary">นำเข้า</span></td>
+                        <td class="text-center"><span class="badge bg-label-danger">เปิดตรวจ</span></td>
+                        <td class="text-center"><span class="badge bg-label-success">ไม่ต้องสุ่ม</span></td>
+                        <td>23/04/2569 14:00</td>
+                        <td>นายประสิทธิ์ มั่นคง</td>
+                        <td class="text-center"><span class="badge bg-label-warning">รอตรวจสินค้า</span></td>
+                        <td class="text-center">
+                            <div class="dropdown">
+                                <button type="button" class="btn btn-icon btn-sm btn-outline-secondary dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
+                                    <i class="ri ri-more-2-line"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a asp-controller="Admin" asp-action="AdminViewRequestinspection" class="dropdown-item"><i class="ri ri-eye-line me-2"></i>ดูใบแจ้งตรวจ</a></li>
+                                    <li><a href="#" class="dropdown-item"><i class="ri ri-printer-line me-2"></i>พิมพ์ใบแจ้งตรวจ</a></li>
+                                    <li><a asp-controller="Admin" asp-action="AdminEditRequestinspection" class="dropdown-item"><i class="ri ri-edit-line me-2"></i>แก้ไขใบแจ้งตรวจ</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li><a href="#" class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#modalCancel"><i class="ri ri-close-line me-2"></i>ยกเลิกใบแจ้งตรวจ</a></li>
+                                </ul>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- Modal ยกเลิก -->
+<div class="modal fade" id="modalCancel" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">ยกเลิกใบแจ้งตรวจสินค้า</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>กรุณาระบุเหตุผลที่ยกเลิกใบแจ้งตรวจสินค้า:</p>
+                <div class="form-floating form-floating-outline">
+                    <textarea id="cancelReason" class="form-control" style="height:100px" placeholder="เหตุผล"></textarea>
+                    <label for="cancelReason">เหตุผลที่ยกเลิก <span class="text-danger">*</span></label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ปิด</button>
+                <button type="button" class="btn btn-danger">ยืนยันยกเลิก</button>
+            </div>
+        </div>
+    </div>
+</div>

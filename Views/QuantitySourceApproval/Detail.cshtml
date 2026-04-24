@@ -1,0 +1,290 @@
+@{
+    ViewData["Title"] = "รายละเอียดการอนุมัติปรับปรุงปริมาณ";
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <h4 class="mb-1">รายละเอียดการอนุมัติปรับปรุงปริมาณและแหล่งที่มา</h4>
+    <p class="mb-1 text-muted">เลขที่ QSA-2026-00029</p>
+
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider: '>'; font-size:0.75rem;">
+            <li class="breadcrumb-item">
+                <a asp-controller="QuantitySourceApproval" asp-action="Index" class="text-primary fw-semibold">การอนุมัติปรับปรุงปริมาณฯ</a>
+            </li>
+            <li class="breadcrumb-item active text-secondary">รายละเอียด</li>
+        </ol>
+    </nav>
+
+    <!-- Status Banner -->
+    <div class="alert alert-success d-flex align-items-center gap-3 mb-4">
+        <i class="ri ri-checkbox-circle-line fs-4"></i>
+        <div>
+            <div class="fw-bold">สถานะ: อนุมัติแล้ว</div>
+            <small>อนุมัติเมื่อ 16/04/2569 โดย นายชำนาญ หาญชำเรือง</small>
+        </div>
+        <div class="ms-auto d-flex gap-2">
+            <button type="button" class="btn btn-outline-secondary btn-sm">
+                <i class="ri ri-printer-line me-1"></i>พิมพ์ PDF
+            </button>
+        </div>
+    </div>
+
+    <div class="nav-align-top nav-tabs-shadow mb-4">
+        <ul class="nav nav-tabs" role="tablist">
+            <li class="nav-item">
+                <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab"
+                    data-bs-target="#tab-info" aria-selected="true">
+                    <i class="ri ri-file-list-2-line me-1"></i>รายละเอียด
+                </button>
+            </li>
+            <li class="nav-item">
+                <button type="button" class="nav-link" role="tab" data-bs-toggle="tab"
+                    data-bs-target="#tab-source" aria-selected="false">
+                    <i class="ri ri-map-pin-line me-1"></i>แหล่งที่มา
+                </button>
+            </li>
+            <li class="nav-item">
+                <button type="button" class="nav-link" role="tab" data-bs-toggle="tab"
+                    data-bs-target="#tab-docs" aria-selected="false">
+                    <i class="ri ri-folder-open-line me-1"></i>เอกสารแนบ
+                </button>
+            </li>
+            <li class="nav-item">
+                <button type="button" class="nav-link" role="tab" data-bs-toggle="tab"
+                    data-bs-target="#tab-history" aria-selected="false">
+                    <i class="ri ri-history-line me-1"></i>ประวัติการดำเนินการ
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content p-0">
+
+            <!-- Tab: รายละเอียด -->
+            <div class="tab-pane fade show active" id="tab-info" role="tabpanel">
+                <div class="p-4">
+
+                    <!-- ข้อมูลใบอนุญาต -->
+                    <div class="accordion mb-3" id="accLicense">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collLicense">
+                                    <i class="ri ri-file-text-line me-2"></i>ข้อมูลใบอนุญาตส่งออก
+                                </button>
+                            </h2>
+                            <div id="collLicense" class="accordion-collapse collapse show" data-bs-parent="#accLicense">
+                                <div class="accordion-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-4">
+                                            <label class="form-label text-muted small">เลขที่ใบอนุญาต</label>
+                                            <div class="fw-semibold">EXP-2026-00019</div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label text-muted small">ผู้ส่งออก</label>
+                                            <div class="fw-semibold">บริษัท มหาชัยฟูด จำกัด</div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label text-muted small">ชื่อสินค้า</label>
+                                            <div>DRIED SQUID</div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label text-muted small">HS Code</label>
+                                            <div>0307.49.90</div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label text-muted small">ประเทศปลายทาง</label>
+                                            <div>ญี่ปุ่น</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ปริมาณ -->
+                    <div class="accordion mb-3" id="accQty">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collQty">
+                                    <i class="ri ri-scales-line me-2"></i>รายละเอียดการปรับปรุงปริมาณ
+                                </button>
+                            </h2>
+                            <div id="collQty" class="accordion-collapse collapse show" data-bs-parent="#accQty">
+                                <div class="accordion-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-3">
+                                            <label class="form-label text-muted small">ปริมาณเดิม</label>
+                                            <div class="fw-semibold">1,500 กก.</div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label text-muted small">ปริมาณที่ปรับ</label>
+                                            <div class="fw-semibold text-success">1,500 กก.</div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label text-muted small">ผลต่าง</label>
+                                            <div class="text-muted">0 กก. (ไม่เปลี่ยนแปลง)</div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label text-muted small">เหตุผล</label>
+                                            <div>การจัดเรียงสินค้าใหม่</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ผลการพิจารณา -->
+                    <div class="accordion mb-3" id="accApprove">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collApprove">
+                                    <i class="ri ri-checkbox-circle-line me-2"></i>ผลการพิจารณา
+                                    <span class="badge bg-label-success ms-2">อนุมัติ</span>
+                                </button>
+                            </h2>
+                            <div id="collApprove" class="accordion-collapse collapse" data-bs-parent="#accApprove">
+                                <div class="accordion-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-4">
+                                            <label class="form-label text-muted small">ผลการพิจารณา</label>
+                                            <div><span class="badge bg-label-success">อนุมัติ</span></div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label text-muted small">ผู้พิจารณา</label>
+                                            <div>นายชำนาญ หาญชำเรือง</div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label text-muted small">วันที่พิจารณา</label>
+                                            <div>16/04/2569</div>
+                                        </div>
+                                        <div class="col-12">
+                                            <label class="form-label text-muted small">หมายเหตุ</label>
+                                            <div>-</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Tab: แหล่งที่มา -->
+            <div class="tab-pane fade" id="tab-source" role="tabpanel">
+                <div class="p-4">
+                    <table class="table table-bordered table-sm">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ชื่อแหล่งที่มา</th>
+                                <th class="text-end">ปริมาณ (กก.)</th>
+                                <th>ประเทศแหล่งที่มา</th>
+                                <th>เอกสารอ้างอิง</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>ฟาร์มเพาะเลี้ยง สมุทรสาคร</td>
+                                <td class="text-end">900</td>
+                                <td>ไทย</td>
+                                <td>FAR-2026-001</td>
+                            </tr>
+                            <tr>
+                                <td>ประมงพาณิชย์ สุราษฎร์ธานี</td>
+                                <td class="text-end">600</td>
+                                <td>ไทย</td>
+                                <td>COM-2026-045</td>
+                            </tr>
+                        </tbody>
+                        <tfoot class="table-light">
+                            <tr>
+                                <th>รวม</th>
+                                <th class="text-end">1,500</th>
+                                <th colspan="2"></th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab: เอกสารแนบ -->
+            <div class="tab-pane fade" id="tab-docs" role="tabpanel">
+                <div class="p-4">
+                    <table class="table table-bordered table-sm">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ประเภทเอกสาร</th>
+                                <th>ชื่อไฟล์</th>
+                                <th>วันที่แนบ</th>
+                                <th class="text-center" style="width:80px">ดาวน์โหลด</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>ใบรับรองแหล่งที่มา (CoO)</td>
+                                <td>CoO-20260416.pdf</td>
+                                <td>16/04/2569</td>
+                                <td class="text-center">
+                                    <a href="#" class="btn btn-icon btn-sm btn-outline-secondary">
+                                        <i class="ri ri-download-line"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab: ประวัติ -->
+            <div class="tab-pane fade" id="tab-history" role="tabpanel">
+                <div class="p-4">
+                    <ul class="timeline mb-0">
+                        <li class="timeline-item timeline-item-transparent">
+                            <span class="timeline-point timeline-point-success"></span>
+                            <div class="timeline-event">
+                                <div class="timeline-header mb-1">
+                                    <h6 class="mb-0">อนุมัติรายการ</h6>
+                                    <small class="text-muted">16/04/2569 14:20</small>
+                                </div>
+                                <p class="mb-0 text-muted small">โดย: นายชำนาญ หาญชำเรือง</p>
+                            </div>
+                        </li>
+                        <li class="timeline-item timeline-item-transparent">
+                            <span class="timeline-point timeline-point-warning"></span>
+                            <div class="timeline-event">
+                                <div class="timeline-header mb-1">
+                                    <h6 class="mb-0">ส่งคำขออนุมัติ</h6>
+                                    <small class="text-muted">16/04/2569 09:00</small>
+                                </div>
+                                <p class="mb-0 text-muted small">โดย: นายสมชาย รักษ์ทะเล</p>
+                            </div>
+                        </li>
+                        <li class="timeline-item timeline-item-transparent pb-0">
+                            <span class="timeline-point timeline-point-secondary"></span>
+                            <div class="timeline-event">
+                                <div class="timeline-header mb-1">
+                                    <h6 class="mb-0">บันทึกร่าง</h6>
+                                    <small class="text-muted">15/04/2569 16:00</small>
+                                </div>
+                                <p class="mb-0 text-muted small">โดย: นายสมชาย รักษ์ทะเล</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="d-flex gap-2 justify-content-end mb-4">
+        <a asp-controller="QuantitySourceApproval" asp-action="Index" class="btn btn-outline-secondary">
+            <i class="ri ri-arrow-left-line me-1"></i>ย้อนกลับ
+        </a>
+        <button type="button" class="btn btn-outline-secondary">
+            <i class="ri ri-printer-line me-1"></i>พิมพ์ PDF
+        </button>
+    </div>
+
+</div>

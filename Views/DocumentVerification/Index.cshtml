@@ -1,0 +1,436 @@
+﻿@{
+    ViewData["Title"] = "การตรวจสอบเอกสารประกอบการนำเข้า นำผ่าน ส่งออก";
+
+    var items = new[]
+    {
+        new { No=1, RequestNo="REQ-2026-00041", LicenseNo="IMP-2026-00021", OperationType="import", OperationText="นำเข้า",  ProductName="FROZEN SQUID",    Country="สหรัฐอเมริกา",       RequestDate="18/04/2569", DocCount=4, NSW=true,  Status="pending",  StatusText="ระงับตรวจสอบ (Pending)", StatusClass="bg-label-warning",   HasPI=false, HasNotif=true,  HasStowage=false },
+        new { No=2, RequestNo="REQ-2026-00040", LicenseNo="EXP-2026-00018", OperationType="export",  OperationText="ส่งออก", ProductName="TUNA FREEZE DRIED", Country="สหภาพยุโรป (EU)",   RequestDate="19/04/2569", DocCount=6, NSW=true,  Status="verified", StatusText="ตรวจสอบแล้ว",            StatusClass="bg-label-success",   HasPI=false, HasNotif=false, HasStowage=false },
+        new { No=3, RequestNo="REQ-2026-00039", LicenseNo="TRN-2026-00009", OperationType="transit",  OperationText="นำผ่าน", ProductName="FROZEN SHRIMP",  Country="ญี่ปุ่น",            RequestDate="20/04/2569", DocCount=3, NSW=true,  Status="pending",  StatusText="ระงับตรวจสอบ (Pending)", StatusClass="bg-label-warning",   HasPI=false, HasNotif=true,  HasStowage=true  },
+        new { No=4, RequestNo="REQ-2026-00038", LicenseNo="IMP-2026-00020", OperationType="import",  OperationText="นำเข้า",  ProductName="DRIED FISH",     Country="จีน",                RequestDate="21/04/2569", DocCount=5, NSW=false, Status="new",      StatusText="รอตรวจสอบ",              StatusClass="bg-label-secondary", HasPI=true,  HasNotif=false, HasStowage=false },
+        new { No=5, RequestNo="REQ-2026-00037", LicenseNo="EXP-2026-00017", OperationType="export",  OperationText="ส่งออก", ProductName="CANNED TUNA",    Country="เกาหลีใต้",          RequestDate="21/04/2569", DocCount=7, NSW=true,  Status="verified", StatusText="ตรวจสอบแล้ว",            StatusClass="bg-label-success",   HasPI=false, HasNotif=false, HasStowage=false },
+        new { No=6, RequestNo="REQ-2026-00036", LicenseNo="IMP-2026-00019", OperationType="import",  OperationText="นำเข้า",  ProductName="FROZEN OCTOPUS", Country="ออสเตรเลีย",         RequestDate="22/04/2569", DocCount=2, NSW=false, Status="new",      StatusText="รอตรวจสอบ",              StatusClass="bg-label-secondary", HasPI=true,  HasNotif=false, HasStowage=true  },
+    };
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <h4 class="fw-bold py-3 mb-4">การตรวจสอบเอกสารประกอบการนำเข้า นำผ่าน ส่งออก</h4>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card text-center h-100">
+                <div class="card-body py-3">
+                    <div class="text-muted small mb-1">ทั้งหมด</div>
+                    <div class="fw-bold fs-4">@items.Length</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card text-center h-100 border-warning">
+                <div class="card-body py-3">
+                    <div class="text-warning small mb-1"><i class="ri ri-pause-circle-line me-1"></i>ระงับตรวจสอบ</div>
+                    <div class="fw-bold fs-4 text-warning">@items.Count(x => x.Status == "pending")</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card text-center h-100 border-secondary">
+                <div class="card-body py-3">
+                    <div class="text-secondary small mb-1"><i class="ri ri-time-line me-1"></i>รอตรวจสอบ</div>
+                    <div class="fw-bold fs-4 text-secondary">@items.Count(x => x.Status == "new")</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card text-center h-100 border-success">
+                <div class="card-body py-3">
+                    <div class="text-success small mb-1"><i class="ri ri-checkbox-circle-line me-1"></i>ตรวจสอบแล้ว</div>
+                    <div class="fw-bold fs-4 text-success">@items.Count(x => x.Status == "verified")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Card -->
+    <div class="card mb-4">
+        <div class="card-header d-flex align-items-center">
+            <h5 class="mb-0"><i class="ri ri-search-line me-2"></i>ค้นหา</h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">เลขที่คำขอ</label>
+                    <input type="text" id="filterRequestNo" class="form-control" placeholder="ระบุเลขที่คำขอ" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">เลขที่ใบอนุญาต</label>
+                    <input type="text" id="filterLicenseNo" class="form-control" placeholder="ระบุเลขที่ใบอนุญาต" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">ประเภทการดำเนินการ</label>
+                    <select id="filterOperationType" class="form-select">
+                        <option value="">-- ทั้งหมด --</option>
+                        <option value="import">นำเข้า</option>
+                        <option value="transit">นำผ่าน</option>
+                        <option value="export">ส่งออก</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">สถานะ</label>
+                    <select id="filterStatus" class="form-select">
+                        <option value="">-- ทั้งหมด --</option>
+                        <option value="new">รอตรวจสอบ</option>
+                        <option value="pending">ระงับตรวจสอบ</option>
+                        <option value="verified">ตรวจสอบแล้ว</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row mt-3">
+                <div class="col-12 d-flex gap-2">
+                    <button type="button" id="btnSearch" class="btn btn-primary">
+                        <i class="ri ri-search-line me-1"></i>ค้นหา
+                    </button>
+                    <button type="button" id="btnReset" class="btn btn-outline-secondary">
+                        <i class="ri ri-refresh-line me-1"></i>ล้างค่า
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table Card -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">รายการตรวจสอบเอกสาร</h5>
+        </div>
+        <div class="card-datatable table-responsive">
+            <table class="table table-bordered dv-table">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width:40px" class="text-center">ลำดับ</th>
+                        <th>เลขที่คำขอ</th>
+                        <th>เลขที่ใบอนุญาต</th>
+                        <th>ประเภท</th>
+                        <th>ชื่อสินค้า</th>
+                        <th>ประเทศ</th>
+                        <th class="text-center">เอกสาร NSW</th>
+                        <th class="text-center">PI / Notif / Stowage</th>
+                        <th>วันที่ยื่น</th>
+                        <th class="text-center">สถานะ</th>
+                        <th style="width:140px" class="text-center">จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody id="dvTableBody">
+                    @foreach (var item in items)
+                    {
+                    <tr data-status="@item.Status" data-type="@item.OperationType"
+                        data-reqno="@item.RequestNo.ToLower()" data-licenseno="@item.LicenseNo.ToLower()">
+                        <td class="text-center">@item.No</td>
+                        <td class="fw-semibold text-primary">@item.RequestNo</td>
+                        <td>@item.LicenseNo</td>
+                        <td>
+                            @if (item.OperationType == "import")
+                            { <span class="badge bg-label-primary">@item.OperationText</span> }
+                            else if (item.OperationType == "export")
+                            { <span class="badge bg-label-success">@item.OperationText</span> }
+                            else
+                            { <span class="badge bg-label-info">@item.OperationText</span> }
+                        </td>
+                        <td>@item.ProductName</td>
+                        <td>@item.Country</td>
+                        <td class="text-center">
+                            @if (item.NSW)
+                            { <span class="badge bg-label-info"><i class="ri ri-global-line me-1"></i>NSW</span> }
+                            else
+                            { <span class="badge bg-label-secondary">-</span> }
+                        </td>
+                        <td class="text-center">
+                            <div class="d-flex gap-1 justify-content-center flex-wrap">
+                                @if (item.HasPI)
+                                { <span class="badge bg-label-warning" title="Packing Invoice">PI</span> }
+                                @if (item.HasNotif)
+                                { <span class="badge bg-label-primary" title="Notification">Notif</span> }
+                                @if (item.HasStowage)
+                                { <span class="badge bg-label-secondary" title="Stowage Plan">Stowage</span> }
+                                @if (!item.HasPI && !item.HasNotif && !item.HasStowage)
+                                { <span class="text-muted small">-</span> }
+                            </div>
+                        </td>
+                        <td>@item.RequestDate</td>
+                        <td class="text-center"><span class="badge @item.StatusClass">@item.StatusText</span></td>
+                        <td class="text-center">
+                            <div class="d-flex gap-1 justify-content-center">
+                                <a asp-controller="DocumentVerification" asp-action="Detail"
+                                   class="btn btn-icon btn-sm btn-outline-primary"
+                                   data-bs-toggle="tooltip" title="ดูรายละเอียด">
+                                    <i class="ri ri-eye-line"></i>
+                                </a>
+                                @if (item.Status == "new" || item.Status == "verified")
+                                {
+                                    <button type="button" class="btn btn-icon btn-sm btn-outline-warning btn-pending"
+                                            data-no="@item.RequestNo" data-bs-toggle="tooltip" title="ระงับตรวจสอบ (Pending)">
+                                        <i class="ri ri-pause-circle-line"></i>
+                                    </button>
+                                }
+                                @if (item.Status == "pending")
+                                {
+                                    <button type="button" class="btn btn-icon btn-sm btn-outline-success btn-liftpending"
+                                            data-no="@item.RequestNo" data-bs-toggle="tooltip" title="ยกเลิก Pending">
+                                        <i class="ri ri-play-circle-line"></i>
+                                    </button>
+                                }
+                                @if (item.NSW)
+                                {
+                                    <button type="button" class="btn btn-icon btn-sm btn-outline-info btn-nsw"
+                                            data-no="@item.RequestNo" data-bs-toggle="tooltip" title="เอกสาร NSW">
+                                        <i class="ri ri-global-line"></i>
+                                    </button>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+            <div id="dvTableEmpty" class="text-center py-4 d-none text-muted">
+                <i class="ri ri-inbox-line fs-3 d-block mb-2"></i>ไม่พบข้อมูล
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Modal: ระงับตรวจสอบ (Pending) -->
+<div class="modal fade" id="modalPending" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-warning"><i class="ri ri-pause-circle-line me-2"></i>ระงับตรวจสอบ (Pending)</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">เลขที่คำขอ</label>
+                    <input type="text" id="pendingTargetNo" class="form-control bg-light" readonly />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">เหตุผลในการระงับ <span class="text-danger">*</span></label>
+                    <textarea class="form-control" rows="3" placeholder="ระบุเหตุผล..."></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">แนบเอกสารประกอบ</label>
+                    <input type="file" class="form-control" accept=".pdf,.jpg,.png" />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-warning">
+                    <i class="ri ri-pause-circle-line me-1"></i>ยืนยันระงับ
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: ยกเลิก Pending -->
+<div class="modal fade" id="modalLiftPending" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-success"><i class="ri ri-play-circle-line me-2"></i>ยกเลิกการระงับ (Lift Pending)</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">เลขที่คำขอ</label>
+                    <input type="text" id="liftTargetNo" class="form-control bg-light" readonly />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">ผลการพิจารณา <span class="text-danger">*</span></label>
+                    <select class="form-select">
+                        <option value="">-- เลือกผลการพิจารณา --</option>
+                        <option value="verified">ผ่านการตรวจสอบ</option>
+                        <option value="rejected">ไม่ผ่าน — ต้องแก้ไขเพิ่มเติม</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">รายละเอียด</label>
+                    <textarea class="form-control" rows="2" placeholder="(ถ้ามี)"></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">แนบเอกสาร</label>
+                    <input type="file" class="form-control" accept=".pdf,.jpg,.png" />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-success">
+                    <i class="ri ri-play-circle-line me-1"></i>ยืนยันยกเลิก Pending
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: เอกสาร NSW -->
+<div class="modal fade" id="modalNSW" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-info"><i class="ri ri-global-line me-2"></i>เอกสาร NSW</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-0">
+                <ul class="nav nav-tabs px-3 pt-2" role="tablist">
+                    <li class="nav-item">
+                        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#nswTabDocs" role="tab">
+                            <i class="ri ri-file-list-2-line me-1"></i>เอกสาร NSW
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#nswTabAgency" role="tab">
+                            <i class="ri ri-building-line me-1"></i>หน่วยงานออกเอกสาร
+                        </button>
+                    </li>
+                </ul>
+                <div class="tab-content p-3">
+                    <div class="tab-pane fade show active" id="nswTabDocs" role="tabpanel">
+                        <table class="table table-bordered table-sm mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ประเภทเอกสาร</th>
+                                    <th>เลขที่เอกสาร</th>
+                                    <th>วันที่ออก</th>
+                                    <th class="text-center">ดาวน์โหลด</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Health Certificate</td>
+                                    <td>HC-JP-20260418</td>
+                                    <td>18/04/2569</td>
+                                    <td class="text-center">
+                                        <a href="#" class="btn btn-icon btn-sm btn-outline-secondary">
+                                            <i class="ri ri-download-line"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Catch Certificate</td>
+                                    <td>CC-2026-00041</td>
+                                    <td>17/04/2569</td>
+                                    <td class="text-center">
+                                        <a href="#" class="btn btn-icon btn-sm btn-outline-secondary">
+                                            <i class="ri ri-download-line"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="tab-pane fade" id="nswTabAgency" role="tabpanel">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="border rounded p-3">
+                                    <div class="fw-semibold mb-1">กรมประมง</div>
+                                    <small class="text-muted d-block">ออกเมื่อ 18/04/2569</small>
+                                    <span class="badge bg-label-success mt-2"><i class="ri ri-check-line me-1"></i>ตรงกับ NSW</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="border rounded p-3">
+                                    <div class="fw-semibold mb-1">กรมวิชาการเกษตร</div>
+                                    <small class="text-muted d-block">ออกเมื่อ 17/04/2569</small>
+                                    <span class="badge bg-label-success mt-2"><i class="ri ri-check-line me-1"></i>ตรงกับ NSW</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ปิด</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section VendorStyles {
+<link rel="stylesheet" href="~/vendor/libs/flatpickr/flatpickr.css" />
+}
+
+@section PageStyles {
+<style>
+    .dv-table { font-size: 0.82rem; }
+    .dv-table th, .dv-table td { padding: 0.45rem 0.5rem; vertical-align: middle; }
+    .dv-table .btn-icon { width: 1.7rem; height: 1.7rem; }
+</style>
+}
+
+@section VendorScripts {
+<script src="~/vendor/libs/flatpickr/flatpickr.js"></script>
+}
+
+@section PageScripts {
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.bootstrap && bootstrap.Tooltip) {
+        document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (el) {
+            new bootstrap.Tooltip(el);
+        });
+    }
+
+    document.querySelectorAll('.btn-pending').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            document.getElementById('pendingTargetNo').value = this.dataset.no;
+            new bootstrap.Modal(document.getElementById('modalPending')).show();
+        });
+    });
+
+    document.querySelectorAll('.btn-liftpending').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            document.getElementById('liftTargetNo').value = this.dataset.no;
+            new bootstrap.Modal(document.getElementById('modalLiftPending')).show();
+        });
+    });
+
+    document.querySelectorAll('.btn-nsw').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            new bootstrap.Modal(document.getElementById('modalNSW')).show();
+        });
+    });
+
+    function applyFilter() {
+        var reqno   = (document.getElementById('filterRequestNo').value || '').toLowerCase().trim();
+        var licno   = (document.getElementById('filterLicenseNo').value || '').toLowerCase().trim();
+        var type    = (document.getElementById('filterOperationType').value || '').trim();
+        var status  = (document.getElementById('filterStatus').value || '').trim();
+        var rows    = document.querySelectorAll('#dvTableBody tr');
+        var visible = 0;
+        rows.forEach(function (row) {
+            var match = true;
+            if (reqno  && !(row.dataset.reqno   || '').includes(reqno))  match = false;
+            if (licno  && !(row.dataset.licenseno || '').includes(licno)) match = false;
+            if (type   && row.dataset.type   !== type)   match = false;
+            if (status && row.dataset.status !== status) match = false;
+            row.classList.toggle('d-none', !match);
+            if (match) visible++;
+        });
+        document.getElementById('dvTableEmpty').classList.toggle('d-none', visible !== 0);
+    }
+
+    document.getElementById('btnSearch').addEventListener('click', applyFilter);
+    ['filterRequestNo','filterLicenseNo','filterOperationType','filterStatus'].forEach(function (id) {
+        document.getElementById(id).addEventListener('change', applyFilter);
+        document.getElementById(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') applyFilter(); });
+    });
+    document.getElementById('btnReset').addEventListener('click', function () {
+        ['filterRequestNo','filterLicenseNo','filterOperationType','filterStatus'].forEach(function (id) {
+            document.getElementById(id).value = '';
+        });
+        applyFilter();
+    });
+});
+</script>
+}

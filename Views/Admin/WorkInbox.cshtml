@@ -1,0 +1,376 @@
+﻿@{
+    ViewData["Title"] = "กล่องงาน";
+
+    var inboxItems = new[]
+    {
+        new {
+            Id = 1,
+            SenderName = "นางสาวภิภารตรา",
+            SenderLastName = "นิยมรัน",
+            Subject = "อนุมัติข้อมูลการรายอนุมัติโดยมีการเปิดตราว ในใบแจ้งการตรวจสินค้า [เรือทองสำเภาเกล้า] (115012031163/00002)",
+            ReceivedAt = "09/01/2563",
+            ReceivedTime = "17:54:45",
+            IsRead = false,
+            HasAttachment = true
+        }
+    };
+}
+
+@section VendorStyles {
+    <link rel="stylesheet" href="~/vendor/libs/flatpickr/flatpickr.css" />
+}
+
+@section VendorScripts {
+    <script src="~/vendor/libs/flatpickr/flatpickr.js"></script>
+}
+
+@section PageStyles {
+    <style>
+        .inbox-subject-highlight {
+            border: 1px solid #f5c6cb;
+            background-color: #fff8f8;
+            border-radius: 4px;
+            padding: 4px 8px;
+            display: inline-block;
+            width: 100%;
+        }
+        .inbox-subject-highlight a {
+            color: #333;
+            text-decoration: none;
+        }
+        .inbox-subject-highlight a:hover {
+            color: var(--bs-primary);
+            text-decoration: underline;
+        }
+        #mainInboxTabs .nav-link {
+            font-size: 0.82rem;
+            padding: 0.4rem 0.75rem;
+            white-space: nowrap;
+        }
+        .sub-nav-tabs .nav-link {
+            font-size: 0.78rem;
+            padding: 0.3rem 0.65rem;
+        }
+        .inbox-table td {
+            font-size: 0.82rem;
+            vertical-align: middle;
+            padding: 0.45rem 0.5rem;
+        }
+        .inbox-table th {
+            font-size: 0.8rem;
+            padding: 0.4rem 0.5rem;
+            white-space: nowrap;
+        }
+        .filter-panel label {
+            font-size: 0.82rem;
+            white-space: nowrap;
+        }
+        .filter-panel .form-control {
+            font-size: 0.82rem;
+        }
+        .inbox-icon-col {
+            width: 52px;
+            text-align: center;
+        }
+    </style>
+}
+
+@* ************** Content ************** *@
+<h4 class="mb-1"><i class="ri ri-inbox-line me-2 text-primary"></i>กล่องงาน</h4>
+
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider: '>'; font-size: 0.75rem;">
+        <li class="breadcrumb-item">
+            <a href="@Url.Action("Index1", "Admin")" class="text-primary fw-semibold">รายการคำขอแจ้งตรวจสินค้า</a>
+        </li>
+        <li class="breadcrumb-item active text-secondary">กล่องงาน</li>
+    </ol>
+</nav>
+
+<div class="card mb-0">
+
+    <!-- ===== Main Nav Tabs ===== -->
+    <div class="card-header p-0 border-bottom">
+        <div class="overflow-auto">
+            <ul class="nav nav-tabs border-0 px-2 pt-2 flex-nowrap" id="mainInboxTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-upcoming" type="button" role="tab">
+                        รายการสำหรับที่กำลังจะเกิดขึ้น
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-inbox" type="button" role="tab">
+                        กล่องเข้า
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-delegate" type="button" role="tab">
+                        กล่องทำงานแทน
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-others" type="button" role="tab">
+                        กล่องงานผู้อื่น
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-outbox" type="button" role="tab">
+                        กล่องส่งออก
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-report" type="button" role="tab">
+                        กล่องงานแบบ(กล่องราชัย)
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-unit" type="button" role="tab">
+                        กล่องหน่วยงาน
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="card-body p-0">
+        <div class="tab-content">
+
+            <!-- ===== TAB: กล่องเข้า ===== -->
+            <div class="tab-pane fade show active" id="tab-inbox" role="tabpanel">
+
+                <!-- Sub-tabs -->
+                <div class="border-bottom px-3 pt-2" style="background:#f8f8f8;">
+                    <ul class="nav sub-nav-tabs gap-1" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active border bg-white" data-bs-toggle="tab" data-bs-target="#subtab-active" type="button" role="tab">
+                                กล่องดำเนินงาน
+                                <span class="badge bg-primary ms-1 rounded-pill" style="font-size:0.65rem;">1</span>
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link border" data-bs-toggle="tab" data-bs-target="#subtab-done" type="button" role="tab">
+                                กล่องงานสำเร็จ
+                                <span class="badge bg-secondary ms-1 rounded-pill" style="font-size:0.65rem;">0</span>
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link border" data-bs-toggle="tab" data-bs-target="#subtab-forwarded" type="button" role="tab">
+                                กล่องส่งออกสำหรับผู้อื่น
+                                <span class="badge bg-secondary ms-1 rounded-pill" style="font-size:0.65rem;">0</span>
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link border" data-bs-toggle="tab" data-bs-target="#subtab-delegated" type="button" role="tab">
+                                กล่องการทำงาน(แทน)
+                                <span class="badge bg-secondary ms-1 rounded-pill" style="font-size:0.65rem;">0</span>
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link border" data-bs-toggle="tab" data-bs-target="#subtab-sent" type="button" role="tab">
+                                กล่องส่งออก
+                                <span class="badge bg-warning ms-1 rounded-pill" style="font-size:0.65rem;">52</span>
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link border" data-bs-toggle="tab" data-bs-target="#subtab-cc" type="button" role="tab">
+                                กล่องพ่วนงาน
+                                <span class="badge bg-info ms-1 rounded-pill" style="font-size:0.65rem;">2</span>
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="tab-content p-3">
+
+                    <!-- Sub-tab: กล่องดำเนินงาน -->
+                    <div class="tab-pane fade show active" id="subtab-active" role="tabpanel">
+
+                        <!-- Filter Panel -->
+                        <div class="filter-panel border rounded p-3 mb-3 bg-white">
+                            <div class="row g-2 align-items-center mb-2">
+                                <label class="col-auto col-form-label col-form-label-sm" style="min-width:75px;">ชื่อเรื่อง:</label>
+                                <div class="col-md-8">
+                                    <input type="text" id="filterSubject" class="form-control form-control-sm" placeholder="ค้นหาชื่อเรื่อง" />
+                                </div>
+                            </div>
+                            <div class="row g-2 align-items-center mb-2">
+                                <label class="col-auto col-form-label col-form-label-sm" style="min-width:75px;">ผู้ส่ง:</label>
+                                <div class="col-md-8">
+                                    <input type="text" id="filterSender" class="form-control form-control-sm" placeholder="ค้นหาผู้ส่ง" />
+                                </div>
+                            </div>
+                            <div class="row g-2 align-items-center">
+                                <label class="col-auto col-form-label col-form-label-sm" style="min-width:75px;">วันที่:</label>
+                                <div class="col-auto">
+                                    <div class="input-group input-group-sm" style="max-width:150px;">
+                                        <input type="text" id="filterDateFrom" class="form-control flatpickr-date" placeholder="วว/ดด/ปปปป" />
+                                        <span class="input-group-text px-2"><i class="ri ri-calendar-line"></i></span>
+                                    </div>
+                                </div>
+                                <span class="col-auto text-muted small px-0">ถึง</span>
+                                <div class="col-auto">
+                                    <div class="input-group input-group-sm" style="max-width:150px;">
+                                        <input type="text" id="filterDateTo" class="form-control flatpickr-date" placeholder="วว/ดด/ปปปป" />
+                                        <span class="input-group-text px-2"><i class="ri ri-calendar-line"></i></span>
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    <button type="button" id="btnSearchInbox" class="btn btn-sm btn-primary px-2">
+                                        <i class="ri ri-search-line"></i>
+                                    </button>
+                                    <button type="button" id="btnResetInbox" class="btn btn-sm btn-outline-secondary px-2 ms-1">
+                                        <i class="ri ri-refresh-line"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Toolbar -->
+                        <div class="d-flex align-items-center gap-1 mb-2">
+                            <button type="button" class="btn btn-sm btn-outline-success px-2 py-1" title="ดำเนินการ">
+                                <i class="ri ri-check-line text-success"></i>
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-success px-2 py-1" title="อนุมัติทั้งหมด">
+                                <i class="ri ri-check-double-line text-success"></i>
+                            </button>
+                        </div>
+
+                        <!-- Table -->
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover align-middle inbox-table mb-2">
+                                <thead class="table-light text-center">
+                                    <tr>
+                                        <th style="width:36px;"><input type="checkbox" id="chkAllInbox" /></th>
+                                        <th class="inbox-icon-col"></th>
+                                        <th>ชื่อ</th>
+                                        <th>นาม</th>
+                                        <th>ชื่อเรื่อง</th>
+                                        <th style="width:115px;">
+                                            วันที่
+                                            <a href="#" class="text-muted ms-1" style="font-size:0.7rem;" title="เรียงลำดับ">↑↓</a>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inboxTbody">
+                                    @foreach (var item in inboxItems)
+                                    {
+                                        <tr>
+                                            <td class="text-center">
+                                                <input type="checkbox" />
+                                            </td>
+                                            <td class="text-center">
+                                                <div class="d-flex align-items-center justify-content-center gap-1">
+                                                    <i class="ri ri-reply-line text-success" style="font-size:1rem;" title="ตอบกลับ"></i>
+                                                    @if (item.HasAttachment)
+                                                    {
+                                                        <i class="ri ri-file-list-2-line text-secondary" style="font-size:1rem;" title="มีเอกสารแนบ"></i>
+                                                    }
+                                                </div>
+                                            </td>
+                                            <td class="fw-semibold text-nowrap">@item.SenderName</td>
+                                            <td class="text-nowrap">@item.SenderLastName</td>
+                                            <td>
+                                                <div class="inbox-subject-highlight">
+                                                    <a href="@Url.Action("EditAdminViewRequestinspection", "Admin")">
+                                                        @item.Subject
+                                                    </a>
+                                                </div>
+                                            </td>
+                                            <td class="text-center text-nowrap">
+                                                @item.ReceivedAt<br />
+                                                <small class="text-muted">(@item.ReceivedTime)</small>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Pagination info -->
+                        <div class="d-flex justify-content-end">
+                            <small class="text-muted">ผลลัพธ์ 1 ถึง @inboxItems.Length จาก @inboxItems.Length</small>
+                        </div>
+
+                    </div>
+
+                    <div class="tab-pane fade" id="subtab-done" role="tabpanel">
+                        <p class="text-center text-muted py-4">ไม่มีรายการ</p>
+                    </div>
+                    <div class="tab-pane fade" id="subtab-forwarded" role="tabpanel">
+                        <p class="text-center text-muted py-4">ไม่มีรายการ</p>
+                    </div>
+                    <div class="tab-pane fade" id="subtab-delegated" role="tabpanel">
+                        <p class="text-center text-muted py-4">ไม่มีรายการ</p>
+                    </div>
+                    <div class="tab-pane fade" id="subtab-sent" role="tabpanel">
+                        <p class="text-center text-muted py-4">ไม่มีรายการ</p>
+                    </div>
+                    <div class="tab-pane fade" id="subtab-cc" role="tabpanel">
+                        <p class="text-center text-muted py-4">ไม่มีรายการ</p>
+                    </div>
+
+                </div>
+
+            </div>
+            <!-- /tab-inbox -->
+
+            <div class="tab-pane fade" id="tab-upcoming" role="tabpanel">
+                <p class="text-center text-muted py-5">ไม่มีรายการ</p>
+            </div>
+            <div class="tab-pane fade" id="tab-delegate" role="tabpanel">
+                <p class="text-center text-muted py-5">ไม่มีรายการ</p>
+            </div>
+            <div class="tab-pane fade" id="tab-others" role="tabpanel">
+                <p class="text-center text-muted py-5">ไม่มีรายการ</p>
+            </div>
+            <div class="tab-pane fade" id="tab-outbox" role="tabpanel">
+                <p class="text-center text-muted py-5">ไม่มีรายการ</p>
+            </div>
+            <div class="tab-pane fade" id="tab-report" role="tabpanel">
+                <p class="text-center text-muted py-5">ไม่มีรายการ</p>
+            </div>
+            <div class="tab-pane fade" id="tab-unit" role="tabpanel">
+                <p class="text-center text-muted py-5">ไม่มีรายการ</p>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+@section PageScripts {
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        ['filterDateFrom', 'filterDateTo'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) flatpickr(el, { dateFormat: 'd/m/Y', allowInput: true });
+        });
+
+        document.getElementById('btnSearchInbox').addEventListener('click', function () {
+            var subject = (document.getElementById('filterSubject').value || '').toLowerCase();
+            var sender = (document.getElementById('filterSender').value || '').toLowerCase();
+            document.querySelectorAll('#inboxTbody tr').forEach(function (row) {
+                var rowSubject = row.querySelector('td:nth-child(5)').textContent.toLowerCase();
+                var rowSender = (row.querySelector('td:nth-child(3)').textContent + ' ' + row.querySelector('td:nth-child(4)').textContent).toLowerCase();
+                var match = (!subject || rowSubject.includes(subject)) && (!sender || rowSender.includes(sender));
+                row.classList.toggle('d-none', !match);
+            });
+        });
+
+        document.getElementById('btnResetInbox').addEventListener('click', function () {
+            document.getElementById('filterSubject').value = '';
+            document.getElementById('filterSender').value = '';
+            document.getElementById('filterDateFrom').value = '';
+            document.getElementById('filterDateTo').value = '';
+            document.querySelectorAll('#inboxTbody tr').forEach(function (r) { r.classList.remove('d-none'); });
+        });
+
+        document.getElementById('chkAllInbox').addEventListener('change', function () {
+            var checked = this.checked;
+            document.querySelectorAll('#inboxTbody input[type=checkbox]').forEach(function (cb) { cb.checked = checked; });
+        });
+    });
+</script>
+}
+
