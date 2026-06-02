@@ -12,4 +12,7 @@ public class AquaticTradeImdController : Controller
     // IMPD - หนังสือกำกับการซื้อขายสัตว์น้ำนำเข้า
     public IActionResult Impd() => View();
     public IActionResult ImpdCreate() => View();
+
+    // ค้นหาและติดตามกระบวนการซื้อขายสัตว์น้ำนำเข้า (สำหรับเจ้าหน้าที่)
+    public IActionResult ProcessSearch() => View();
 }

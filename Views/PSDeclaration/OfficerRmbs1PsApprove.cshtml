@@ -1,0 +1,150 @@
+@{
+    ViewData["Title"] = "อนุมัติ RMBS1:PS (ผู้อนุมัติ)";
+
+    var requests = new[] {
+        new { ReqNo="RMBS1-PS-2568-00312", Company="บจ.อาหารทะเลสยาม", Species="กุ้งขาวแวนนาไม",
+              QtyKg=30000m, ReviewerNote="เอกสารครบถ้วน", SubmitDate="26/04/2568", Status="รออนุมัติ" },
+        new { ReqNo="RMBS1-PS-2568-00298", Company="หจก.สยามซีฟู้ด", Species="กุ้งขาวแวนนาไม",
+              QtyKg=15000m, ReviewerNote="ผ่านการตรวจสอบ", SubmitDate="24/04/2568", Status="รออนุมัติ" },
+        new { ReqNo="RMBS1-PS-2568-00256", Company="บมจ.ไทยฟิชเชอรี่", Species="ปลาทูน่า",
+              QtyKg=50000m, ReviewerNote="เอกสารครบ HC ผ่าน", SubmitDate="22/04/2568", Status="รออนุมัติ" },
+    };
+}
+
+@section VendorStyles { <link rel="stylesheet" href="~/vendor/libs/select2/select2.css" /> }
+@section VendorScripts { <script src="~/vendor/libs/select2/select2.js"></script> }
+
+<h4 class="mb-1 fw-bold"><i class="ri ri-check-double-line me-2 text-success"></i>อนุมัติ RMBS1:PS (ผู้อนุมัติ)</h4>
+<p class="mb-1 text-muted small">อนุมัติ / ไม่อนุมัติคำขอ — รองรับการอนุมัติหลายรายการพร้อมกัน</p>
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider:'>'; font-size:.75rem;">
+        <li class="breadcrumb-item"><a asp-controller="PSDeclaration" asp-action="OfficerDashboard" class="text-primary fw-semibold">Dashboard</a></li>
+        <li class="breadcrumb-item"><a asp-controller="PSDeclaration" asp-action="OfficerRmbs1PsReview" class="text-primary">พิจารณา</a></li>
+        <li class="breadcrumb-item active text-secondary">อนุมัติ</li>
+    </ol>
+</nav>
+
+<div class="alert alert-info py-2 small mb-3">
+    <i class="ri ri-information-line me-1"></i>
+    รายการด้านล่างผ่านการตรวจสอบโดยเจ้าหน้าที่แล้ว — กรุณาพิจารณาและลงนามอนุมัติ
+</div>
+
+<div class="table-responsive">
+    <table class="table table-sm table-bordered align-middle" id="approveTable">
+        <thead class="table-light">
+            <tr><th><input type="checkbox" id="chkAll" onchange="toggleAll(this)" /></th><th>เลขที่คำขอ</th><th>บริษัท</th><th>ชนิด</th><th class="text-end">น้ำหนัก (กก.)</th><th>บันทึกจนท.</th><th>วันที่ยื่น</th><th class="text-center">สถานะ</th><th class="text-center">ผล</th><th class="text-center">ดำเนินการ</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var r in requests) {
+                <tr>
+                    <td><input type="checkbox" class="row-check" value="@r.ReqNo" /></td>
+                    <td class="fw-semibold small">@r.ReqNo</td>
+                    <td class="small">@r.Company</td>
+                    <td class="small">@r.Species</td>
+                    <td class="text-end">@r.QtyKg.ToString("N0")</td>
+                    <td class="small text-muted">@r.ReviewerNote</td>
+                    <td class="small">@r.SubmitDate</td>
+                    <td class="text-center"><span class="badge bg-label-warning">@r.Status</span></td>
+                    <td class="text-center">
+                        <div class="d-flex gap-1 justify-content-center">
+                            <div class="form-check form-check-inline mb-0"><input class="form-check-input" type="radio" name="result_@r.ReqNo" value="approve" /><label class="form-check-label small text-success">อนุมัติ</label></div>
+                            <div class="form-check form-check-inline mb-0"><input class="form-check-input" type="radio" name="result_@r.ReqNo" value="reject" /><label class="form-check-label small text-danger">ไม่อนุมัติ</label></div>
+                        </div>
+                    </td>
+                    <td class="text-center">
+                        <button class="btn btn-sm btn-icon btn-primary" onclick="openDetail('@r.ReqNo')" title="รายละเอียด"><i class="ri ri-eye-line"></i></button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="card border-0 shadow-sm mt-3">
+    <div class="card-body py-3">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-8">
+                <label class="form-label small fw-semibold">หมายเหตุสำหรับรายการที่เลือก</label>
+                <textarea class="form-control form-control-sm" rows="2" id="batchNote"></textarea>
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button class="btn btn-outline-danger w-50" onclick="batchReject()"><i class="ri ri-close-circle-line me-1"></i>ไม่อนุมัติ</button>
+                <button class="btn btn-success w-50" onclick="batchApprove()"><i class="ri ri-check-double-line me-1"></i>อนุมัติ</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Detail modal -->
+<div class="modal fade" id="modalDetail" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header py-3"><h6 class="modal-title fw-bold" id="detailTitle">รายละเอียด</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <table class="table table-sm table-bordered mb-3">
+                    <tr><td class="text-muted small" style="width:35%">เลขที่คำขอ</td><td class="small fw-semibold" id="dtNo">—</td></tr>
+                    <tr><td class="text-muted small">บริษัท</td><td class="small">บจ.อาหารทะเลสยาม</td></tr>
+                    <tr><td class="text-muted small">น้ำหนัก</td><td class="small">30,000 กก.</td></tr>
+                    <tr><td class="text-muted small">บันทึกเจ้าหน้าที่</td><td class="small">เอกสารครบถ้วน</td></tr>
+                </table>
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">ผลการอนุมัติ</label>
+                        <div class="d-flex gap-3">
+                            <div class="form-check"><input class="form-check-input" type="radio" name="modalResult" value="approve" id="mApprove" checked /><label class="form-check-label text-success" for="mApprove">อนุมัติ</label></div>
+                            <div class="form-check"><input class="form-check-input" type="radio" name="modalResult" value="reject" id="mReject" /><label class="form-check-label text-danger" for="mReject">ไม่อนุมัติ</label></div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">หมายเหตุ</label>
+                        <textarea class="form-control" rows="2"></textarea>
+                    </div>
+                    <div class="col-12">
+                        <div class="alert alert-secondary py-2 small">
+                            <i class="ri ri-pen-nib-line me-1"></i><strong>E-Signature:</strong>
+                            <button class="btn btn-sm btn-outline-primary ms-2" onclick="mockSign()"><i class="ri ri-fingerprint-line me-1"></i>ลงนามอิเล็กทรอนิกส์</button>
+                            <span id="signStatus" class="ms-2 text-muted small">ยังไม่ได้ลงนาม</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer py-2">
+                <button class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">ปิด</button>
+                <button class="btn btn-sm btn-success" onclick="saveApprove()"><i class="ri ri-check-double-line me-1"></i>บันทึกผล</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.jQuery && $.fn.select2) $('.select2').select2({ width: '100%' });
+});
+function toggleAll(cb) { document.querySelectorAll('.row-check').forEach(c => c.checked = cb.checked); }
+function openDetail(no) {
+    document.getElementById('dtNo').textContent = no;
+    document.getElementById('detailTitle').textContent = 'รายละเอียด: ' + no;
+    document.getElementById('signStatus').textContent = 'ยังไม่ได้ลงนาม';
+    document.getElementById('signStatus').className = 'ms-2 text-muted small';
+    new bootstrap.Modal(document.getElementById('modalDetail')).show();
+}
+function mockSign() {
+    const el = document.getElementById('signStatus');
+    el.textContent = '✓ ลงนามแล้ว (Mock E-Sign)'; el.className = 'ms-2 text-success small fw-semibold';
+}
+function saveApprove() {
+    bootstrap.Modal.getInstance(document.getElementById('modalDetail'))?.hide();
+    toast('บันทึกผลการอนุมัติเรียบร้อย', 'success');
+}
+function batchApprove() { toast('อนุมัติรายการที่เลือกเรียบร้อย', 'success'); }
+function batchReject() { toast('ไม่อนุมัติรายการที่เลือก', 'danger'); }
+function toast(msg, type) {
+    const el = document.createElement('div'); el.className = `alert alert-${type} position-fixed shadow`;
+    el.style.cssText = 'bottom:1.5rem;right:1.5rem;z-index:9999;min-width:260px;';
+    el.innerHTML = `<i class="ri ri-checkbox-circle-line me-2"></i>${msg}`;
+    document.body.appendChild(el); setTimeout(() => el.remove(), 3000);
+}
+</script>
+}

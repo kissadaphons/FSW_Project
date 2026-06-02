@@ -64,11 +64,18 @@
                     </div>
                     <div class="col-md-4">
                         <label class="form-label">สถานะผู้ซื้อ</label>
-                        <select class="form-select" id="impdBuyerType">
+                        <select class="form-select" id="impdBuyerType" onchange="onBuyerTypeChange()">
                             <option value="non_factory">ไม่ใช่โรงงาน (ขายผ่าน IMD/IMPD)</option>
                             <option value="factory">โรงงาน (ขายผ่าน RMBS1)</option>
                         </select>
                     </div>
+                </div>
+                <!-- Factory alert -->
+                <div id="factoryBuyerAlert" class="alert alert-warning small py-2 mt-3 mb-0 d-none">
+                    <i class="ri-alert-line me-1"></i>
+                    ผู้ซื้อรายนี้มีสถานะเป็น <strong>โรงงาน</strong> —
+                    การขายสัตว์น้ำต่อจาก IMPD นี้ต้องดำเนินการผ่านระบบ <strong>RMBS1</strong>
+                    และนำรายการมาปรับปรุงใน IMPD ภายหลัง
                 </div>
             </div>
         </div>
@@ -128,6 +135,27 @@
             </div>
         </div>
 
+        <!-- PDF Preview Modal -->
+        <div class="modal fade" id="pdfPreviewModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-xl modal-dialog-scrollable">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="ri ri-file-pdf-line me-2 text-danger"></i>พรีวิวหนังสือกำกับการซื้อขายสัตว์น้ำนำเข้า (IMPD)</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body p-4" id="pdfPreviewContent">
+                        <!-- ถูกสร้างโดย previewImpdPdf() -->
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ปิด</button>
+                        <button type="button" class="btn btn-primary" onclick="printImpdPreview()">
+                            <i class="ri ri-printer-line me-1"></i>พิมพ์
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Action Buttons -->
         <div class="d-flex gap-2 justify-content-end">
             <a asp-controller="AquaticTradeImd" asp-action="Index" class="btn btn-outline-secondary">
@@ -150,6 +178,11 @@
 
         function loadSrcDoc() { /* TODO: AJAX load source document */ }
 
+        function onBuyerTypeChange() {
+            const isFactory = document.getElementById('impdBuyerType').value === 'factory';
+            document.getElementById('factoryBuyerAlert').classList.toggle('d-none', !isFactory);
+        }
+
         function addImpdRow() {
             const tbody = document.getElementById('impdGoodsBody');
             const nd = document.getElementById('impdNoData');
@@ -161,7 +194,15 @@
                 <td><input class="form-control form-control-sm" placeholder="HS Code" /></td>
                 <td><input type="number" class="form-control form-control-sm text-end" placeholder="0.00" /></td>
                 <td><input type="date" class="form-control form-control-sm" /></td>
-                <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('tr').remove()"><i class="ri-delete-bin-line"></i></button></td>
+                <td class="text-center">
+    <button 
+        type="button" 
+        class="btn btn-sm btn-outline-danger"
+        onclick="if(confirm('ยืนยันการลบข้อมูลนี้?')) this.closest('tr').remove()"
+    >
+        <i class="ri-delete-bin-line"></i> ลบ
+    </button>
+</td>
             </tr>`);
         }
 
@@ -181,6 +222,105 @@
             </tr>`);
         }
 
-        function previewImpdPdf() { /* TODO */ }
+        function previewImpdPdf() {
+            const srcDocType  = document.getElementById('srcDocType')?.value     || '-';
+            const srcDocNo    = document.getElementById('srcDocNo')?.value       || '-';
+            const sellerName  = document.getElementById('impdSellerName')?.value || '-';
+            const buyerName   = document.getElementById('impdBuyerName')?.value  || '-';
+            const buyerRegNo  = document.getElementById('impdBuyerRegNo')?.value || '-';
+            const buyerType   = document.getElementById('impdBuyerType')?.value === 'factory' ? 'โรงงาน' : 'ไม่ใช่โรงงาน';
+
+            // รายการสินค้าที่รับซื้อ
+            let goodsRows = '';
+            let goodsNum = 0;
+            document.querySelectorAll('#impdGoodsBody tr:not(#impdNoData)').forEach(tr => {
+                const inputs = tr.querySelectorAll('input');
+                if (inputs.length < 3) return;
+                goodsNum++;
+                goodsRows += `<tr>
+                    <td class="text-center">${goodsNum}</td>
+                    <td>${inputs[0]?.value || ''}</td>
+                    <td>${inputs[1]?.value || ''}</td>
+                    <td class="text-end">${inputs[2]?.value || ''}</td>
+                    <td class="text-center">${inputs[3]?.value || ''}</td>
+                </tr>`;
+            });
+            if (!goodsRows) goodsRows = '<tr><td colspan="5" class="text-center text-muted">ไม่มีรายการ</td></tr>';
+
+            // รายการขายต่อ
+            let saleRows = '';
+            let saleNum = 0;
+            document.querySelectorAll('#impdSaleBody tr:not(#impdSaleNoData)').forEach(tr => {
+                const selects = tr.querySelectorAll('select');
+                const inputs  = tr.querySelectorAll('input');
+                if (inputs.length < 4) return;
+                saleNum++;
+                saleRows += `<tr>
+                    <td class="text-center">${saleNum}</td>
+                    <td>${selects[0]?.value || ''}</td>
+                    <td>${inputs[0]?.value  || ''}</td>
+                    <td>${inputs[1]?.value  || ''}</td>
+                    <td class="text-end">${inputs[2]?.value || ''}</td>
+                    <td class="text-center">${inputs[3]?.value || ''}</td>
+                </tr>`;
+            });
+            if (!saleRows) saleRows = '<tr><td colspan="6" class="text-center text-muted">ไม่มีรายการ</td></tr>';
+
+            const today = new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' });
+
+            document.getElementById('pdfPreviewContent').innerHTML = `
+                <div style="font-family:'Sarabun',sans-serif;font-size:14px;max-width:800px;margin:0 auto;border:1px solid #dee2e6;padding:32px;" id="printArea">
+                    <div class="text-center mb-4">
+                        <h5 class="fw-bold mb-1">หนังสือกำกับการซื้อขายสัตว์น้ำนำเข้า (IMPD)</h5>
+                        <small class="text-muted">กรมประมง กระทรวงเกษตรและสหกรณ์</small>
+                    </div>
+                    <hr/>
+                    <div class="row mb-2"><div class="col-4"><strong>ประเภทเอกสารต้นทาง:</strong></div><div class="col-8">${srcDocType.toUpperCase()}</div></div>
+                    <div class="row mb-2"><div class="col-4"><strong>เลขที่เอกสารต้นทาง:</strong></div><div class="col-8">${srcDocNo}</div></div>
+                    <div class="row mb-2"><div class="col-4"><strong>ผู้ขาย (ต้นทาง):</strong></div><div class="col-8">${sellerName}</div></div>
+                    <div class="row mb-2"><div class="col-4"><strong>ผู้ซื้อ (IMPD):</strong></div><div class="col-8">${buyerName} (${buyerRegNo})</div></div>
+                    <div class="row mb-4"><div class="col-4"><strong>สถานะผู้ซื้อ:</strong></div><div class="col-8">${buyerType}</div></div>
+
+                    <h6 class="fw-bold mt-4 mb-2">รายการสินค้าที่รับซื้อ</h6>
+                    <table class="table table-bordered table-sm" style="font-size:13px;">
+                        <thead class="table-light"><tr>
+                            <th class="text-center">#</th><th>ชนิดสัตว์น้ำ</th><th>HS Code</th>
+                            <th class="text-end">น้ำหนักรับซื้อ (กก.)</th><th class="text-center">วันที่รับซื้อ</th>
+                        </tr></thead>
+                        <tbody>${goodsRows}</tbody>
+                    </table>
+
+                    <h6 class="fw-bold mt-4 mb-2">รายการขายต่อ</h6>
+                    <table class="table table-bordered table-sm" style="font-size:13px;">
+                        <thead class="table-light"><tr>
+                            <th class="text-center">#</th><th>ประเภทผู้ซื้อ</th><th>ชื่อผู้ซื้อ</th>
+                            <th>ชนิดสัตว์น้ำ</th><th class="text-end">น้ำหนัก (กก.)</th><th class="text-center">วันที่ขาย</th>
+                        </tr></thead>
+                        <tbody>${saleRows}</tbody>
+                    </table>
+
+                    <div class="row mt-5">
+                        <div class="col-6 text-center"><p class="mb-5">............................................</p><small>ลายมือชื่อผู้ขาย</small></div>
+                        <div class="col-6 text-center"><p class="mb-5">............................................</p><small>ลายมือชื่อผู้ซื้อ</small></div>
+                    </div>
+                    <p class="text-end mt-3 text-muted" style="font-size:12px;">วันที่พิมพ์: ${today}</p>
+                </div>`;
+
+            new bootstrap.Modal(document.getElementById('pdfPreviewModal')).show();
+        }
+
+        function printImpdPreview() {
+            const printArea = document.getElementById('printArea');
+            if (!printArea) return;
+            const win = window.open('', '_blank');
+            win.document.write(`<!DOCTYPE html><html><head>
+                <meta charset="utf-8"/>
+                <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700&display=swap" rel="stylesheet"/>
+                <link href="/css/bootstrap.min.css" rel="stylesheet"/>
+                <style>body{font-family:'Sarabun',sans-serif;font-size:14px;padding:24px;} print{body{padding:0;}}</style>
+            </head><body>${printArea.outerHTML}
+            <script>window.onload=function(){window.print();window.close();}<\/script></body></html>`);
+            win.document.close();
+        }
     </script>
 }

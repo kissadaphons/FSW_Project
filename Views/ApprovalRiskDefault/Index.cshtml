@@ -1,158 +1,1571 @@
 @{
     ViewData["Title"] = "กำหนดค่าเริ่มต้นการประเมินความเสี่ยงในการพิจารณาอนุญาต";
+
+    // Mock risk factor data
+    var riskFactors = new[]
+    {
+        new {
+            No=1, Code="ARF-001", FactorName="ประวัติการละเมิดของผู้นำเข้า",
+            FactorType="Single", Category="ผู้นำเข้า / ผู้ประกอบการ",
+            RiskLevel="สูง", RiskLevelClass="bg-label-danger",
+            EffectiveStart="01/10/2568", EffectiveEnd="30/09/2569",
+            HasWebService=false, WsUrl="",
+            Status="active", StatusLabel="ใช้งาน", StatusClass="bg-label-success",
+            Measures="เพิ่มความถี่ตรวจสอบเป็น 100% / ต้องมีผู้กำกับดูแลระดับสูง",
+            Considerations="ตรวจสอบประวัติการนำเข้าย้อนหลัง 3 ปี / ตรวจสอบ Blacklist",
+            RequiredDocs="สำเนาใบอนุญาตประกอบการ, ประวัติการตรวจสอบ 3 ปีล่าสุด",
+            Recommendation="แนะนำตรวจสอบความถูกต้องเอกสารอย่างละเอียด ก่อนออกใบอนุญาต"
+        },
+        new {
+            No=2, Code="ARF-002", FactorName="ประเทศต้นทางมีประวัติโรคระบาด",
+            FactorType="Single", Category="ประเทศ / แหล่งกำเนิด",
+            RiskLevel="สูง", RiskLevelClass="bg-label-danger",
+            EffectiveStart="01/10/2568", EffectiveEnd="30/09/2569",
+            HasWebService=true, WsUrl="https://api.oie.int/disease-status",
+            Status="active", StatusLabel="ใช้งาน", StatusClass="bg-label-success",
+            Measures="กักกันสินค้า / ตรวจวิเคราะห์ 100%",
+            Considerations="ตรวจสอบสถานะโรคจาก OIE / ต้องมี Health Certificate",
+            RequiredDocs="หนังสือรับรองสุขภาพสัตว์น้ำ, ใบรับรองปลอดโรคจากประเทศต้นทาง",
+            Recommendation="ตรวจสอบสถานะโรคระบาดล่าสุดจากฐานข้อมูล OIE ก่อนพิจารณาอนุญาต"
+        },
+        new {
+            No=3, Code="ARF-003", FactorName="ชนิดสัตว์น้ำที่มีความเสี่ยงสูง (CITES)",
+            FactorType="Single", Category="ชนิดสัตว์น้ำ",
+            RiskLevel="สูง", RiskLevelClass="bg-label-danger",
+            EffectiveStart="01/10/2568", EffectiveEnd="30/09/2569",
+            HasWebService=true, WsUrl="https://checklist.cites.org/api",
+            Status="active", StatusLabel="ใช้งาน", StatusClass="bg-label-success",
+            Measures="ต้องได้รับอนุมัติจากอธิบดีก่อนออกใบอนุญาต",
+            Considerations="ตรวจสอบ CITES Appendix / ต้องมี CITES Permit",
+            RequiredDocs="CITES Export Permit, ใบรับรองการครอบครองอย่างถูกกฎหมาย",
+            Recommendation="ประสานงานกรมอุทยานแห่งชาติก่อนพิจารณาทุกครั้ง"
+        },
+        new {
+            No=4, Code="ARF-004", FactorName="เอกสารไม่ครบถ้วน / ข้อมูลไม่สอดคล้อง",
+            FactorType="Multi", Category="เอกสารประกอบ",
+            RiskLevel="ปานกลาง", RiskLevelClass="bg-label-warning",
+            EffectiveStart="01/10/2568", EffectiveEnd="30/09/2569",
+            HasWebService=false, WsUrl="",
+            Status="active", StatusLabel="ใช้งาน", StatusClass="bg-label-success",
+            Measures="หยุดดำเนินการจนกว่าจะมีเอกสารครบถ้วน",
+            Considerations="ตรวจสอบความสอดคล้องข้อมูลในทุกเอกสาร / ตรวจสอบลายเซ็นและตราประทับ",
+            RequiredDocs="เอกสารครบตาม Checklist ที่กำหนด",
+            Recommendation="ใช้ระบบ Cross-check อัตโนมัติก่อนส่งไฟล์ให้เจ้าหน้าที่"
+        },
+        new {
+            No=5, Code="ARF-005", FactorName="ปริมาณสินค้าเกินกว่า Invoice กำหนด",
+            FactorType="Single", Category="ปริมาณ / มูลค่า",
+            RiskLevel="ปานกลาง", RiskLevelClass="bg-label-warning",
+            EffectiveStart="01/10/2568", EffectiveEnd="30/09/2569",
+            HasWebService=false, WsUrl="",
+            Status="active", StatusLabel="ใช้งาน", StatusClass="bg-label-success",
+            Measures="ตรวจนับสินค้าจริง / แจ้งผู้นำเข้าขอแก้ไข Invoice",
+            Considerations="อนุญาตส่วนเกินได้ไม่เกินอัตราส่วนที่กำหนด",
+            RequiredDocs="Invoice แก้ไข หรือ Declaration ยืนยันปริมาณจริง",
+            Recommendation="ตรวจสอบ Packing List และ Invoice ให้สอดคล้องกันก่อนออกใบอนุญาต"
+        },
+        new {
+            No=6, Code="ARF-006", FactorName="ผู้ประกอบการไม่ให้ความร่วมมือ (Blacklist)",
+            FactorType="Multi", Category="ผู้นำเข้า / ผู้ประกอบการ",
+            RiskLevel="สูง", RiskLevelClass="bg-label-danger",
+            EffectiveStart="01/10/2568", EffectiveEnd="30/09/2569",
+            HasWebService=true, WsUrl="https://api.fisheries.go.th/blacklist",
+            Status="active", StatusLabel="ใช้งาน", StatusClass="bg-label-success",
+            Measures="ระงับการพิจารณา / แจ้งผู้บังคับบัญชา",
+            Considerations="ตรวจสอบจาก Blacklist Database ก่อนรับคำขอ",
+            RequiredDocs="ไม่รับคำขอจนกว่าจะถูกถอดออกจาก Blacklist",
+            Recommendation="ตรวจสอบฐานข้อมูล Blacklist ทุกครั้งที่รับคำขอใหม่"
+        },
+        new {
+            No=7, Code="ARF-007", FactorName="การใช้เอกสารซ้ำกับคำขออื่น",
+            FactorType="Single", Category="เอกสารประกอบ",
+            RiskLevel="สูง", RiskLevelClass="bg-label-danger",
+            EffectiveStart="01/10/2568", EffectiveEnd="",
+            HasWebService=false, WsUrl="",
+            Status="active", StatusLabel="ใช้งาน", StatusClass="bg-label-success",
+            Measures="ระงับคำขอ / ตรวจสอบเอกสารต้นฉบับ",
+            Considerations="ตรวจสอบเลขที่เอกสารกับทุกคำขอในระบบ",
+            RequiredDocs="เอกสารต้นฉบับ / หนังสือยืนยันจากหน่วยงานผู้ออก",
+            Recommendation="บังคับใช้ระบบตรวจสอบเลขที่เอกสารซ้ำก่อน submit ทุกครั้ง"
+        },
+        new {
+            No=8, Code="ARF-008", FactorName="ผลการตรวจวิเคราะห์ไม่ผ่านในอดีต",
+            FactorType="Multi", Category="ผลการตรวจ",
+            RiskLevel="ปานกลาง", RiskLevelClass="bg-label-warning",
+            EffectiveStart="01/04/2568", EffectiveEnd="30/09/2569",
+            HasWebService=false, WsUrl="",
+            Status="active", StatusLabel="ใช้งาน", StatusClass="bg-label-success",
+            Measures="บังคับตรวจวิเคราะห์ทุกครั้ง / ไม่อนุญาต Fast Track",
+            Considerations="ตรวจสอบประวัติผลวิเคราะห์ย้อนหลัง 2 ปี",
+            RequiredDocs="ผลการตรวจวิเคราะห์ที่ผ่านจากห้องปฏิบัติการที่ได้รับการรับรอง",
+            Recommendation="เพิ่มพารามิเตอร์ตรวจวิเคราะห์ตามประวัติการไม่ผ่าน"
+        },
+        new {
+            No=9, Code="ARF-009", FactorName="สินค้าจากเรือประมง IUU",
+            FactorType="Single", Category="แหล่งที่มา / การจับสัตว์น้ำ",
+            RiskLevel="สูง", RiskLevelClass="bg-label-danger",
+            EffectiveStart="01/10/2567", EffectiveEnd="30/09/2569",
+            HasWebService=true, WsUrl="https://iuuwatchlist.org/api/vessels",
+            Status="active", StatusLabel="ใช้งาน", StatusClass="bg-label-success",
+            Measures="ไม่อนุมัติ / แจ้งหน่วยงานที่เกี่ยวข้อง",
+            Considerations="ตรวจสอบจาก IUU Watch List / ตรวจสอบ Catch Certificate",
+            RequiredDocs="Catch Certificate ที่ถูกต้องและตรวจสอบได้",
+            Recommendation="ตรวจสอบ IUU Watch List ทุกครั้งสำหรับสินค้าจากเรือประมง"
+        },
+        new {
+            No=10, Code="ARF-010", FactorName="ประวัติการปลอมแปลงเอกสาร",
+            FactorType="Multi", Category="ผู้นำเข้า / ผู้ประกอบการ",
+            RiskLevel="สูง", RiskLevelClass="bg-label-danger",
+            EffectiveStart="01/10/2567", EffectiveEnd="",
+            HasWebService=false, WsUrl="",
+            Status="suspended", StatusLabel="ระงับชั่วคราว", StatusClass="bg-label-warning",
+            Measures="ระงับทุกคำขอ / แจ้งฝ่ายกฎหมาย",
+            Considerations="อยู่ระหว่างปรับปรุงเกณฑ์การตรวจสอบ",
+            RequiredDocs="เอกสารต้นฉบับ / Public Notary",
+            Recommendation="รอผลการทบทวนจากคณะกรรมการ"
+        },
+    };
+
+    // Alert rules mock
+    var alertRules = new[]
+    {
+        new { No=1, RuleName="ตรวจจับลายเซ็นผิดปกติ",          Trigger="ลายเซ็นไม่ตรงกับ Template",                                  Action="แจ้งเตือน + ระงับ",   Active=true  },
+        new { No=2, RuleName="ตรวจจับตราประทับปลอม",            Trigger="ตราประทับไม่ตรงกับฐานข้อมูลหน่วยงาน",                        Action="แจ้งเตือน + ระงับ",   Active=true  },
+        new { No=3, RuleName="ตรวจจับการแก้ไขวันที่ใน PDF",    Trigger="Metadata วันที่ไม่ตรงกับ Issue Date ในเอกสาร",               Action="แจ้งเตือนเจ้าหน้าที่", Active=true  },
+        new { No=4, RuleName="ตรวจสอบ Digital Signature",       Trigger="ไม่มีหรือไม่ผ่าน Digital Signature Validation",              Action="แจ้งเตือน",            Active=false },
+        new { No=5, RuleName="ตรวจสอบ QR Code บนเอกสาร",       Trigger="QR Code ไม่สามารถยืนยันได้จากระบบต้นทาง",                    Action="แจ้งเตือน + Flag",     Active=true  },
+    };
+
+    // Duplicate doc check rules mock
+    var dupRules = new[]
+    {
+        new { No=1, RuleName="เลขที่ Invoice ซ้ำ",              Field="Invoice No.",      Scope="ทุกคำขอในระบบ",           Action="บล็อก",            Active=true  },
+        new { No=2, RuleName="เลขที่ Bill of Lading ซ้ำ",      Field="B/L No.",          Scope="ทุกคำขอในระบบ",           Action="บล็อก",            Active=true  },
+        new { No=3, RuleName="เลขที่ Health Certificate ซ้ำ",  Field="H/C No.",          Scope="ทุกคำขอในระบบ",           Action="แจ้งเตือน",        Active=true  },
+        new { No=4, RuleName="เลขที่ Catch Certificate ซ้ำ",   Field="C/C No.",          Scope="ทุกคำขอในระบบ",           Action="แจ้งเตือน + Flag", Active=true  },
+        new { No=5, RuleName="ไฟล์เอกสารซ้ำ (Hash)",           Field="File Hash (SHA256)", Scope="ทุกคำขอ 1 ปีล่าสุด",    Action="แจ้งเตือน",        Active=false },
+    };
+
+    // Consistency check rules mock
+    var consistencyRules = new[]
+    {
+        new { No=1, RuleName="ชื่อผู้นำเข้าใน Invoice vs คำขอ",  FieldA="ชื่อผู้นำเข้า (คำขอ)",   FieldB="Shipper/Consignee (Invoice)", Action="แจ้งเตือน",   Active=true  },
+        new { No=2, RuleName="ปริมาณสินค้า Invoice vs Packing", FieldA="ปริมาณ (Invoice)",         FieldB="ปริมาณ (Packing List)",       Action="แจ้งเตือน",   Active=true  },
+        new { No=3, RuleName="ชนิดสัตว์น้ำใน Invoice vs H/C",  FieldA="ชนิดสัตว์น้ำ (คำขอ)",    FieldB="Species (Health Cert.)",      Action="บล็อก",        Active=true  },
+        new { No=4, RuleName="ประเทศต้นทาง Invoice vs C/C",     FieldA="ประเทศต้นทาง (คำขอ)",     FieldB="Country of Origin (C/C)",     Action="แจ้งเตือน",   Active=true  },
+        new { No=5, RuleName="วันที่ Invoice vs ใบ B/L",        FieldA="Issue Date (Invoice)",     FieldB="Date (B/L)",                  Action="แจ้งเตือน",   Active=false },
+    };
+
+    // Recommendation templates mock
+    var recommendations = new[]
+    {
+        new { No=1, Code="REC-001", Title="สินค้าจากประเทศที่มีโรคระบาด",          Content="กรุณาตรวจสอบหนังสือรับรองสุขภาพสัตว์น้ำจากหน่วยงานผู้มีอำนาจของประเทศต้นทาง และผลตรวจวิเคราะห์จากห้องปฏิบัติการที่ได้รับการรับรอง ก่อนพิจารณาออกใบอนุญาต",   Active=true  },
+        new { No=2, Code="REC-002", Title="สินค้าปริมาณมาก (>1,000 ตัน)",         Content="แนะนำให้ตรวจสอบ Packing List และ Container Seal ทุกตู้ และสุ่มตรวจสินค้าไม่น้อยกว่า 10% ก่อนตรวจปล่อย",   Active=true  },
+        new { No=3, Code="REC-003", Title="ผู้ประกอบการรายใหม่ (นำเข้าครั้งแรก)", Content="ตรวจสอบความถูกต้องของใบอนุญาตประกอบกิจการ และประวัติของผู้ประกอบการก่อนดำเนินการ",   Active=true  },
+        new { No=4, Code="REC-004", Title="สินค้า CITES Appendix I หรือ II",       Content="ต้องได้รับ CITES Import Permit และ Export Permit จากประเทศต้นทาง ก่อนออกใบอนุญาตนำเข้า ประสานงานกรมอุทยานฯ",   Active=true  },
+        new { No=5, Code="REC-005", Title="เอกสารเป็นภาษาต่างประเทศ",             Content="กรุณาตรวจสอบว่าเอกสารมีคำแปลภาษาไทยที่ได้รับการรับรองโดยล่ามที่ได้รับการรับรองแนบมาด้วย",   Active=false },
+    };
 }
 
 <div class="container-xxl flex-grow-1 container-p-y">
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h4 class="fw-bold mb-1">กำหนดค่าเริ่มต้นการประเมินความเสี่ยงในการพิจารณาอนุญาต</h4>
-            <small class="text-muted">สร้าง เพิ่ม ระงับ ลบ แก้ไข ฐานข้อมูลปัจจัยความเสี่ยง (Single/Multi-factor) สำหรับการพิจารณาอนุญาต</small>
-        </div>
-        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addApprovalRiskModal">
-            <i class="ri-add-line me-1"></i> เพิ่มปัจจัยความเสี่ยง
-        </button>
-    </div>
+    <h4 class="fw-bold py-3 mb-1">กำหนดค่าเริ่มต้นการประเมินความเสี่ยงในการพิจารณาอนุญาต</h4>
+    <p class="text-muted mb-4 small">
+        จัดการฐานข้อมูลปัจจัยความเสี่ยง (Single/Multi-Factor) มาตรการ ข้อพิจารณา เอกสารที่ต้องมี
+        ระบบแจ้งเตือนเอกสารปลอม การตรวจสอบเอกสารซ้ำ และการตรวจสอบความสอดคล้อง
+    </p>
 
-    <!-- Filter -->
-    <div class="card mb-4">
-        <div class="card-body py-3">
-            <div class="row g-3 align-items-end">
-                <div class="col-md-3">
-                    <label class="form-label mb-1">ประเภทปัจจัย</label>
-                    <select class="form-select form-select-sm" id="riskFactorType">
-                        <option value="">-- ทั้งหมด --</option>
-                        <option value="single">Single Factor</option>
-                        <option value="multi">Multi-Factor</option>
-                    </select>
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card text-center h-100">
+                <div class="card-body py-3">
+                    <div class="text-muted small mb-1">ปัจจัยทั้งหมด</div>
+                    <div class="fw-bold fs-4">@riskFactors.Length</div>
                 </div>
-                <div class="col-md-3">
-                    <label class="form-label mb-1">สถานะ</label>
-                    <select class="form-select form-select-sm" id="riskStatus">
-                        <option value="">-- ทั้งหมด --</option>
-                        <option value="active">ใช้งาน</option>
-                        <option value="suspended">ระงับ</option>
-                        <option value="cancelled">ยกเลิก</option>
-                    </select>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card text-center h-100 border-success">
+                <div class="card-body py-3">
+                    <div class="text-success small mb-1"><i class="ri ri-checkbox-circle-line me-1"></i>ใช้งาน</div>
+                    <div class="fw-bold fs-4 text-success">@riskFactors.Count(f => f.Status == "active")</div>
                 </div>
-                <div class="col-md-3">
-                    <label class="form-label mb-1">ค้นหา</label>
-                    <input type="text" class="form-control form-control-sm" id="riskSearch" placeholder="ชื่อปัจจัยความเสี่ยง..." />
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card text-center h-100 border-danger">
+                <div class="card-body py-3">
+                    <div class="text-danger small mb-1"><i class="ri ri-error-warning-line me-1"></i>ความเสี่ยงสูง</div>
+                    <div class="fw-bold fs-4 text-danger">@riskFactors.Count(f => f.RiskLevel == "สูง")</div>
                 </div>
-                <div class="col-md-2">
-                    <button class="btn btn-sm btn-outline-secondary w-100" onclick="clearRiskFilters()">
-                        <i class="ri-refresh-line me-1"></i>ล้างตัวกรอง
-                    </button>
-                </div>
-                <div class="col-md-1 d-flex align-items-end">
-                    <button class="btn btn-sm btn-outline-success w-100" title="นำเข้าจาก Excel">
-                        <i class="ri-file-excel-2-line"></i>
-                    </button>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card text-center h-100 border-primary">
+                <div class="card-body py-3">
+                    <div class="text-primary small mb-1"><i class="ri ri-links-line me-1"></i>เชื่อม Web Service</div>
+                    <div class="fw-bold fs-4 text-primary">@riskFactors.Count(f => f.HasWebService)</div>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="card">
-        <div class="card-datatable table-responsive pt-0">
-            <table class="table table-bordered" style="font-size:0.82rem;">
-                <thead class="table-light">
-                    <tr>
-                        <th class="text-center" style="width:50px;">#</th>
-                        <th>ชื่อปัจจัยความเสี่ยง</th>
-                        <th style="width:120px;" class="text-center">ประเภทปัจจัย</th>
-                        <th>เงื่อนไข / Web Service</th>
-                        <th style="width:120px;" class="text-center">วันที่เริ่มบังคับใช้</th>
-                        <th style="width:120px;" class="text-center">วันที่สิ้นสุด</th>
-                        <th style="width:90px;" class="text-center">สถานะ</th>
-                        <th style="width:130px;" class="text-center">จัดการ</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr><td class="text-center text-muted" colspan="8">ไม่พบข้อมูล</td></tr>
-                </tbody>
-            </table>
+    <!-- Main Tabs -->
+    <div class="nav-align-top">
+        <ul class="nav nav-tabs mb-3" role="tablist">
+            <li class="nav-item">
+                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabRiskFactors" role="tab">
+                    <i class="ri ri-shield-check-line me-1"></i>ปัจจัยความเสี่ยง
+                    <span class="badge bg-primary ms-1">@riskFactors.Length</span>
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabAlerts" role="tab">
+                    <i class="ri ri-alarm-warning-line me-1"></i>แจ้งเตือนปลอมแปลงเอกสาร
+                    <span class="badge bg-danger ms-1">@alertRules.Count(r => r.Active)</span>
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabDuplicate" role="tab">
+                    <i class="ri ri-file-copy-2-line me-1"></i>ตรวจสอบเอกสารซ้ำ
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabConsistency" role="tab">
+                    <i class="ri ri-git-merge-line me-1"></i>ตรวจสอบความสอดคล้อง
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabRecommend" role="tab">
+                    <i class="ri ri-lightbulb-line me-1"></i>ข้อแนะนำ
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content p-0">
+
+            <!-- ===== TAB 1: ปัจจัยความเสี่ยง ===== -->
+            <div class="tab-pane fade show active" id="tabRiskFactors" role="tabpanel">
+
+                <!-- Filter -->
+                <div class="card mb-3">
+                    <div class="card-body py-3">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-3">
+                                <label class="form-label mb-1">ประเภทปัจจัย</label>
+                                <select class="form-select form-select-sm" id="riskFactorType">
+                                    <option value="">-- ทั้งหมด --</option>
+                                    <option value="Single">Single Factor</option>
+                                    <option value="Multi">Multi-Factor</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label mb-1">ระดับความเสี่ยง</label>
+                                <select class="form-select form-select-sm" id="riskLevelFilter">
+                                    <option value="">-- ทั้งหมด --</option>
+                                    <option value="สูง">สูง</option>
+                                    <option value="ปานกลาง">ปานกลาง</option>
+                                    <option value="ต่ำ">ต่ำ</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label mb-1">สถานะ</label>
+                                <select class="form-select form-select-sm" id="riskStatus">
+                                    <option value="">-- ทั้งหมด --</option>
+                                    <option value="active">ใช้งาน</option>
+                                    <option value="suspended">ระงับ</option>
+                                    <option value="cancelled">ยกเลิก</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label mb-1">ค้นหา</label>
+                                <input type="text" class="form-control form-control-sm" id="riskSearch" placeholder="รหัส / ชื่อปัจจัยความเสี่ยง..." />
+                            </div>
+                            <div class="col-md-2 d-flex gap-2">
+                                <button class="btn btn-sm btn-primary flex-fill" id="btnRiskSearch">
+                                    <i class="ri ri-search-line me-1"></i>ค้นหา
+                                </button>
+                                <button class="btn btn-sm btn-outline-secondary" onclick="clearRiskFilters()">
+                                    <i class="ri ri-refresh-line"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Table -->
+                <div class="card">
+                    <div class="card-header d-flex align-items-center justify-content-between py-3">
+                        <h6 class="mb-0 fw-semibold">
+                            <i class="ri ri-database-2-line me-2 text-primary"></i>ฐานข้อมูลปัจจัยความเสี่ยง
+                        </h6>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-sm btn-outline-secondary"
+                                    data-bs-toggle="modal" data-bs-target="#importRiskModal">
+                                <i class="ri ri-upload-2-line me-1"></i>นำเข้า
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" title="ส่งออก Excel">
+                                <i class="ri ri-download-2-line me-1"></i>ส่งออก
+                            </button>
+                            <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#addApprovalRiskModal"
+                                    onclick="openAddModal()">
+                                <i class="ri ri-add-circle-line me-1"></i>เพิ่มปัจจัยความเสี่ยง
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-datatable table-responsive">
+                        <table class="table table-bordered table-hover" id="riskTable" style="font-size:0.82rem;">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="text-center" style="width:40px;">#</th>
+                                    <th style="width:90px;">รหัส</th>
+                                    <th>ชื่อปัจจัยความเสี่ยง</th>
+                                    <th class="text-center" style="width:110px;">ประเภทปัจจัย</th>
+                                    <th class="text-center" style="width:100px;">ระดับความเสี่ยง</th>
+                                    <th>หมวดหมู่</th>
+                                    <th class="text-center" style="width:105px;">วันเริ่มบังคับใช้</th>
+                                    <th class="text-center" style="width:105px;">วันสิ้นสุด</th>
+                                    <th class="text-center" style="width:60px;">WS</th>
+                                    <th class="text-center" style="width:100px;">สถานะ</th>
+                                    <th class="text-center" style="width:150px;">จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="riskTableBody">
+                                @foreach (var f in riskFactors)
+                                {
+                                    <tr data-type="@f.FactorType" data-level="@f.RiskLevel" data-status="@f.Status"
+                                        data-name="@f.FactorName.ToLower() @f.Code.ToLower()">
+                                        <td class="text-center">@f.No</td>
+                                        <td><span class="badge bg-label-secondary">@f.Code</span></td>
+                                        <td class="fw-semibold">@f.FactorName</td>
+                                        <td class="text-center">
+                                            @if (f.FactorType == "Single")
+                                            { <span class="badge bg-label-info">Single</span> }
+                                            else
+                                            { <span class="badge bg-label-primary">Multi</span> }
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge @f.RiskLevelClass">@f.RiskLevel</span>
+                                        </td>
+                                        <td class="small text-muted">@f.Category</td>
+                                        <td class="text-center small">@f.EffectiveStart</td>
+                                        <td class="text-center small">
+                                            @if (string.IsNullOrEmpty(f.EffectiveEnd))
+                                            { <span class="text-muted">ไม่กำหนด</span> }
+                                            else
+                                            { @f.EffectiveEnd }
+                                        </td>
+                                        <td class="text-center">
+                                            @if (f.HasWebService)
+                                            { <span class="badge bg-label-success" title="@f.WsUrl"><i class="ri ri-links-line"></i></span> }
+                                            else
+                                            { <span class="text-muted small">-</span> }
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge @f.StatusClass">@f.StatusLabel</span>
+                                        </td>
+                                        <td class="text-center">
+                                            <div class="d-flex gap-1 justify-content-center flex-wrap">
+                                                <button type="button" class="btn btn-icon btn-sm btn-outline-primary"
+                                                        title="รายละเอียด / แก้ไข"
+                                                        onclick="openDetailModal('@f.Code')">
+                                                    <i class="ri ri-edit-line"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-icon btn-sm btn-outline-info"
+                                                        title="สำเนา (Copy)"
+                                                        onclick="copyFactor('@f.Code')">
+                                                    <i class="ri ri-file-copy-line"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-icon btn-sm btn-outline-secondary"
+                                                        title="ประวัติ"
+                                                        data-bs-toggle="modal" data-bs-target="#historyModal">
+                                                    <i class="ri ri-history-line"></i>
+                                                </button>
+                                                @if (f.Status == "active")
+                                                {
+                                                    <button type="button" class="btn btn-icon btn-sm btn-outline-warning"
+                                                            title="ระงับ"
+                                                            onclick="suspendFactor('@f.Code')">
+                                                        <i class="ri ri-pause-circle-line"></i>
+                                                    </button>
+                                                }
+                                                <button type="button" class="btn btn-icon btn-sm btn-outline-danger"
+                                                        title="ลบ"
+                                                        onclick="deleteFactor('@f.Code', '@f.FactorName')">
+                                                    <i class="ri ri-delete-bin-line"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <!-- /TAB 1 -->
+
+            <!-- ===== TAB 2: ระบบแจ้งเตือนปลอมแปลงเอกสาร ===== -->
+            <div class="tab-pane fade" id="tabAlerts" role="tabpanel">
+                <div class="card">
+                    <div class="card-header d-flex align-items-center justify-content-between py-3">
+                        <div>
+                            <h6 class="mb-0 fw-semibold">
+                                <i class="ri ri-alarm-warning-line me-2 text-danger"></i>กฎการแจ้งเตือนการปลอมแปลง / แก้ไขเอกสาร
+                            </h6>
+                            <small class="text-muted">ระบบจะประมวลผลแจ้งเตือนเมื่อตรวจพบความผิดปกติที่อาจบ่งชี้การปลอมแปลงเอกสาร</small>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-danger"
+                                data-bs-toggle="modal" data-bs-target="#addAlertRuleModal">
+                            <i class="ri ri-add-line me-1"></i>เพิ่มกฎแจ้งเตือน
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-sm mb-0" style="font-size:0.82rem;">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="text-center" style="width:40px;">#</th>
+                                    <th>ชื่อกฎ</th>
+                                    <th>เงื่อนไขที่ตรวจจับ</th>
+                                    <th class="text-center" style="width:150px;">การดำเนินการ</th>
+                                    <th class="text-center" style="width:90px;">สถานะ</th>
+                                    <th class="text-center" style="width:90px;">จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var r in alertRules)
+                                {
+                                    <tr>
+                                        <td class="text-center">@r.No</td>
+                                        <td class="fw-semibold">@r.RuleName</td>
+                                        <td class="small text-muted">@r.Trigger</td>
+                                        <td class="text-center">
+                                            <span class="badge bg-label-danger">@r.Action</span>
+                                        </td>
+                                        <td class="text-center">
+                                            <div class="form-check form-switch d-flex justify-content-center mb-0">
+                                                <input class="form-check-input" type="checkbox" @(r.Active ? "checked" : "") />
+                                            </div>
+                                        </td>
+                                        <td class="text-center">
+                                            <button class="btn btn-icon btn-sm btn-outline-primary">
+                                                <i class="ri ri-edit-line"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <!-- /TAB 2 -->
+
+            <!-- ===== TAB 3: ตรวจสอบการใช้เอกสารซ้ำ ===== -->
+            <div class="tab-pane fade" id="tabDuplicate" role="tabpanel">
+                <div class="card">
+                    <div class="card-header d-flex align-items-center justify-content-between py-3">
+                        <div>
+                            <h6 class="mb-0 fw-semibold">
+                                <i class="ri ri-file-copy-2-line me-2 text-warning"></i>กฎการตรวจสอบการใช้เอกสารซ้ำ
+                            </h6>
+                            <small class="text-muted">ตรวจสอบว่าเลขที่เอกสารเดียวกันถูกใช้ในคำขอหลายรายการหรือไม่</small>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-warning"
+                                data-bs-toggle="modal" data-bs-target="#addDupRuleModal">
+                            <i class="ri ri-add-line me-1"></i>เพิ่มกฎตรวจสอบ
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-sm mb-0" style="font-size:0.82rem;">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="text-center" style="width:40px;">#</th>
+                                    <th>ชื่อกฎ</th>
+                                    <th class="text-center">ฟิลด์ที่ตรวจ</th>
+                                    <th class="text-center">ขอบเขตการตรวจ</th>
+                                    <th class="text-center" style="width:140px;">การดำเนินการ</th>
+                                    <th class="text-center" style="width:90px;">สถานะ</th>
+                                    <th class="text-center" style="width:90px;">จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var r in dupRules)
+                                {
+                                    <tr>
+                                        <td class="text-center">@r.No</td>
+                                        <td class="fw-semibold">@r.RuleName</td>
+                                        <td class="text-center"><span class="badge bg-label-secondary">@r.Field</span></td>
+                                        <td class="text-center small text-muted">@r.Scope</td>
+                                        <td class="text-center">
+                                            @{
+                                                var actClass = r.Action == "บล็อก" ? "bg-label-danger" : "bg-label-warning";
+                                            }
+                                            <span class="badge @actClass">@r.Action</span>
+                                        </td>
+                                        <td class="text-center">
+                                            <div class="form-check form-switch d-flex justify-content-center mb-0">
+                                                <input class="form-check-input" type="checkbox" @(r.Active ? "checked" : "") />
+                                            </div>
+                                        </td>
+                                        <td class="text-center">
+                                            <button class="btn btn-icon btn-sm btn-outline-primary">
+                                                <i class="ri ri-edit-line"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <!-- /TAB 3 -->
+
+            <!-- ===== TAB 4: ตรวจสอบความสอดคล้อง ===== -->
+            <div class="tab-pane fade" id="tabConsistency" role="tabpanel">
+                <div class="card">
+                    <div class="card-header d-flex align-items-center justify-content-between py-3">
+                        <div>
+                            <h6 class="mb-0 fw-semibold">
+                                <i class="ri ri-git-merge-line me-2 text-info"></i>กฎการตรวจสอบความสอดคล้องของข้อมูล
+                            </h6>
+                            <small class="text-muted">ตรวจสอบว่าข้อมูลในคำขออนุญาตและเอกสารประกอบสอดคล้องกัน</small>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-info"
+                                data-bs-toggle="modal" data-bs-target="#addConsistencyRuleModal">
+                            <i class="ri ri-add-line me-1"></i>เพิ่มกฎตรวจสอบ
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-sm mb-0" style="font-size:0.82rem;">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="text-center" style="width:40px;">#</th>
+                                    <th>ชื่อกฎ</th>
+                                    <th>ฟิลด์ต้นทาง</th>
+                                    <th>ฟิลด์เปรียบเทียบ</th>
+                                    <th class="text-center" style="width:130px;">การดำเนินการ</th>
+                                    <th class="text-center" style="width:90px;">สถานะ</th>
+                                    <th class="text-center" style="width:90px;">จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var r in consistencyRules)
+                                {
+                                    <tr>
+                                        <td class="text-center">@r.No</td>
+                                        <td class="fw-semibold">@r.RuleName</td>
+                                        <td class="small"><span class="badge bg-label-primary">@r.FieldA</span></td>
+                                        <td class="small"><span class="badge bg-label-secondary">@r.FieldB</span></td>
+                                        <td class="text-center">
+                                            @{
+                                                var cActClass = r.Action == "บล็อก" ? "bg-label-danger" : "bg-label-warning";
+                                            }
+                                            <span class="badge @cActClass">@r.Action</span>
+                                        </td>
+                                        <td class="text-center">
+                                            <div class="form-check form-switch d-flex justify-content-center mb-0">
+                                                <input class="form-check-input" type="checkbox" @(r.Active ? "checked" : "") />
+                                            </div>
+                                        </td>
+                                        <td class="text-center">
+                                            <button class="btn btn-icon btn-sm btn-outline-primary">
+                                                <i class="ri ri-edit-line"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <!-- /TAB 4 -->
+
+            <!-- ===== TAB 5: ข้อแนะนำ ===== -->
+            <div class="tab-pane fade" id="tabRecommend" role="tabpanel">
+                <div class="card">
+                    <div class="card-header d-flex align-items-center justify-content-between py-3">
+                        <div>
+                            <h6 class="mb-0 fw-semibold">
+                                <i class="ri ri-lightbulb-line me-2 text-success"></i>เทมเพลตข้อแนะนำประกอบการพิจารณาอนุญาต
+                            </h6>
+                            <small class="text-muted">ข้อความแนะนำที่จะแสดงแก่เจ้าหน้าที่ตามเงื่อนไขปัจจัยความเสี่ยง</small>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-success"
+                                data-bs-toggle="modal" data-bs-target="#addRecommendModal">
+                            <i class="ri ri-add-line me-1"></i>เพิ่มข้อแนะนำ
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-sm mb-0" style="font-size:0.82rem;">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="text-center" style="width:40px;">#</th>
+                                    <th style="width:90px;">รหัส</th>
+                                    <th>หัวข้อ</th>
+                                    <th>ข้อแนะนำ</th>
+                                    <th class="text-center" style="width:90px;">สถานะ</th>
+                                    <th class="text-center" style="width:90px;">จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var r in recommendations)
+                                {
+                                    <tr>
+                                        <td class="text-center">@r.No</td>
+                                        <td><span class="badge bg-label-secondary">@r.Code</span></td>
+                                        <td class="fw-semibold">@r.Title</td>
+                                        <td class="small text-muted" style="max-width:400px;">@r.Content</td>
+                                        <td class="text-center">
+                                            <div class="form-check form-switch d-flex justify-content-center mb-0">
+                                                <input class="form-check-input" type="checkbox" @(r.Active ? "checked" : "") />
+                                            </div>
+                                        </td>
+                                        <td class="text-center">
+                                            <button class="btn btn-icon btn-sm btn-outline-primary">
+                                                <i class="ri ri-edit-line"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <!-- /TAB 5 -->
+
         </div>
     </div>
 </div>
 
-<!-- Add/Edit Modal -->
+<!-- ===== Modal: เพิ่ม/แก้ไขปัจจัยความเสี่ยง ===== -->
 <div class="modal fade" id="addApprovalRiskModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">เพิ่ม/แก้ไขปัจจัยความเสี่ยง (การพิจารณาอนุญาต)</h5>
+                <h5 class="modal-title" id="approvalRiskModalTitle">
+                    <i class="ri ri-shield-check-line me-2 text-primary"></i>เพิ่มปัจจัยความเสี่ยง (การพิจารณาอนุญาต)
+                </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
-            <div class="modal-body">
-                <div class="row g-3">
-                    <div class="col-12">
-                        <label class="form-label">ชื่อปัจจัยความเสี่ยง <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control" id="riskFactorName" required />
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label">ประเภทปัจจัย <span class="text-danger">*</span></label>
-                        <select class="form-select" id="factorType" required>
-                            <option value="">-- เลือก --</option>
-                            <option value="single">Single Factor</option>
-                            <option value="multi">Multi-Factor</option>
-                        </select>
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label">วันที่เริ่มบังคับใช้</label>
-                        <input type="date" class="form-control" id="riskEffectiveStart" />
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label">วันที่สิ้นสุด</label>
-                        <input type="date" class="form-control" id="riskEffectiveEnd" />
-                    </div>
-                    <div class="col-12">
-                        <label class="form-label">เงื่อนไข / รายละเอียด</label>
-                        <textarea class="form-control" id="riskCondition" rows="3" placeholder="ระบุเงื่อนไขหรือรายละเอียดของปัจจัยความเสี่ยง"></textarea>
-                    </div>
-                    <div class="col-12">
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" id="hasWebService" />
-                            <label class="form-check-label" for="hasWebService">มี Web Service สำหรับเชื่อมโยงข้อมูล</label>
+            <div class="modal-body p-0">
+                <!-- Inner tabs -->
+                <ul class="nav nav-tabs px-3 pt-3" id="riskModalTabs" role="tablist" style="border-bottom:1px solid #dee2e6;">
+                    <li class="nav-item">
+                        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#mtBasic" role="tab" style="font-size:0.83rem;">
+                            <i class="ri ri-information-line me-1"></i>ข้อมูลพื้นฐาน
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#mtMeasures" role="tab" style="font-size:0.83rem;">
+                            <i class="ri ri-alert-line me-1"></i>มาตรการ / ข้อพิจารณา
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#mtDocs" role="tab" style="font-size:0.83rem;">
+                            <i class="ri ri-folder-open-line me-1"></i>เอกสารที่ต้องมี
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#mtRecommend" role="tab" style="font-size:0.83rem;">
+                            <i class="ri ri-lightbulb-line me-1"></i>ข้อแนะนำ
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#mtWebService" role="tab" style="font-size:0.83rem;">
+                            <i class="ri ri-cloud-line me-1"></i>Web Service
+                        </button>
+                    </li>
+                </ul>
+                <div class="tab-content p-4">
+
+                    <!-- Tab: ข้อมูลพื้นฐาน -->
+                    <div class="tab-pane fade show active" id="mtBasic" role="tabpanel">
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <label class="form-label">รหัสปัจจัย <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="mFactorCode" placeholder="ARF-XXX" />
+                            </div>
+                            <div class="col-md-9">
+                                <label class="form-label">ชื่อปัจจัยความเสี่ยง <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="mFactorName" required />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">ประเภทปัจจัย <span class="text-danger">*</span></label>
+                                <select class="form-select" id="mFactorType" required>
+                                    <option value="">-- เลือก --</option>
+                                    <option value="Single">Single Factor (ปัจจัยเดี่ยว)</option>
+                                    <option value="Multi">Multi-Factor (หลายปัจจัย)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">หมวดหมู่</label>
+                                <select class="form-select" id="mFactorCategory">
+                                    <option value="">-- เลือก --</option>
+                                    <option>ผู้นำเข้า / ผู้ประกอบการ</option>
+                                    <option>ประเทศ / แหล่งกำเนิด</option>
+                                    <option>ชนิดสัตว์น้ำ</option>
+                                    <option>เอกสารประกอบ</option>
+                                    <option>ปริมาณ / มูลค่า</option>
+                                    <option>ผลการตรวจ</option>
+                                    <option>แหล่งที่มา / การจับสัตว์น้ำ</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">ระดับความเสี่ยง <span class="text-danger">*</span></label>
+                                <select class="form-select" id="mRiskLevel" required>
+                                    <option value="">-- เลือก --</option>
+                                    <option value="สูง">สูง (High)</option>
+                                    <option value="ปานกลาง">ปานกลาง (Medium)</option>
+                                    <option value="ต่ำ">ต่ำ (Low)</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">รายละเอียด / เงื่อนไขของปัจจัยความเสี่ยง</label>
+                                <textarea class="form-control" id="mFactorDetail" rows="3"
+                                    placeholder="อธิบายเงื่อนไขที่ถือว่าปัจจัยนี้มีผล..."></textarea>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">วันที่เริ่มบังคับใช้ <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control" id="mEffectiveStart" required />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">วันที่สิ้นสุด</label>
+                                <input type="date" class="form-control" id="mEffectiveEnd" />
+                                <div class="form-text">ว่างเปล่า = ไม่กำหนดวันสิ้นสุด</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">สถานะ</label>
+                                <select class="form-select" id="mStatus">
+                                    <option value="active">ใช้งาน</option>
+                                    <option value="suspended">ระงับชั่วคราว</option>
+                                    <option value="cancelled">ยกเลิก</option>
+                                </select>
+                            </div>
                         </div>
-                        <div class="mt-2" id="wsUrlGroup" style="display:none;">
-                            <input type="url" class="form-control" id="wsUrl" placeholder="URL ของ Web Service" />
+                    </div>
+
+                    <!-- Tab: มาตรการ / ข้อพิจารณา -->
+                    <div class="tab-pane fade" id="mtMeasures" role="tabpanel">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">
+                                    <i class="ri ri-shield-line me-1 text-danger"></i>มาตรการที่ต้องดำเนินการ
+                                </label>
+                                <textarea class="form-control" id="mMeasures" rows="4"
+                                    placeholder="ระบุมาตรการที่เจ้าหน้าที่ต้องดำเนินการเมื่อพบปัจจัยความเสี่ยงนี้..."></textarea>
+                                <div class="form-text">เช่น: เพิ่มความถี่ตรวจสอบ, ต้องได้รับอนุมัติจากระดับสูง, ระงับชั่วคราว</div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">
+                                    <i class="ri ri-eye-line me-1 text-warning"></i>ข้อพิจารณาก่อนการอนุญาต
+                                </label>
+                                <textarea class="form-control" id="mConsiderations" rows="4"
+                                    placeholder="ระบุข้อพิจารณาที่เจ้าหน้าที่ต้องคำนึงถึงก่อนพิจารณาอนุญาต..."></textarea>
+                                <div class="form-text">เช่น: ตรวจสอบประวัติย้อนหลัง X ปี, ต้องประสานงานหน่วยงานอื่น</div>
+                            </div>
                         </div>
                     </div>
-                    <div class="col-md-4">
-                        <label class="form-label">สถานะ</label>
-                        <select class="form-select" id="approvalRiskStatus">
-                            <option value="active">ใช้งาน</option>
-                            <option value="suspended">ระงับ</option>
-                            <option value="cancelled">ยกเลิก</option>
-                        </select>
+
+                    <!-- Tab: เอกสารที่ต้องมี -->
+                    <div class="tab-pane fade" id="mtDocs" role="tabpanel">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">
+                                <i class="ri ri-folder-open-line me-1 text-primary"></i>เอกสารประกอบที่ต้องมีสำหรับปัจจัยความเสี่ยงนี้
+                            </label>
+                            <div class="alert alert-info py-2 small mb-2">
+                                <i class="ri ri-information-line me-1"></i>เพิ่มรายการเอกสารที่ระบบจะแสดงให้เจ้าหน้าที่ทราบว่าต้องตรวจสอบ
+                            </div>
+                        </div>
+                        <div id="docListContainer">
+                            <div class="row g-2 mb-2 doc-row">
+                                <div class="col-8">
+                                    <input type="text" class="form-control form-control-sm" placeholder="ชื่อเอกสารที่ต้องมี" />
+                                </div>
+                                <div class="col-3">
+                                    <select class="form-select form-select-sm">
+                                        <option>บังคับ</option>
+                                        <option>แนะนำ</option>
+                                        <option>ตามเงื่อนไข</option>
+                                    </select>
+                                </div>
+                                <div class="col-1">
+                                    <button type="button" class="btn btn-sm btn-outline-danger w-100" onclick="removeDocRow(this)">
+                                        <i class="ri ri-close-line"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-primary mt-2" onclick="addDocRow()">
+                            <i class="ri ri-add-line me-1"></i>เพิ่มรายการเอกสาร
+                        </button>
                     </div>
+
+                    <!-- Tab: ข้อแนะนำ -->
+                    <div class="tab-pane fade" id="mtRecommend" role="tabpanel">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">
+                                    <i class="ri ri-lightbulb-line me-1 text-success"></i>ข้อแนะนำประกอบการพิจารณาอนุญาต
+                                </label>
+                                <textarea class="form-control" id="mRecommendation" rows="5"
+                                    placeholder="ระบุข้อแนะนำที่ระบบจะแสดงแก่เจ้าหน้าที่เมื่อพบปัจจัยความเสี่ยงนี้..."></textarea>
+                                <div class="form-text">ข้อความนี้จะปรากฏในส่วน "ข้อแนะนำ" ของหน้าพิจารณาอนุญาต</div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="mShowPopup" />
+                                    <label class="form-check-label" for="mShowPopup">
+                                        แสดง Popup แจ้งเตือนเจ้าหน้าที่ทันทีเมื่อตรวจพบปัจจัยนี้
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Web Service -->
+                    <div class="tab-pane fade" id="mtWebService" role="tabpanel">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <div class="form-check form-switch mb-3">
+                                    <input class="form-check-input" type="checkbox" id="mHasWebService" onchange="toggleWsFields(this)" />
+                                    <label class="form-check-label fw-semibold" for="mHasWebService">
+                                        เชื่อมโยงข้อมูลจาก Web Service ของหน่วยงาน
+                                    </label>
+                                </div>
+                            </div>
+                            <div id="wsFieldsGroup" class="col-12" style="display:none;">
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <label class="form-label">URL ของ Web Service <span class="text-danger">*</span></label>
+                                        <div class="input-group">
+                                            <input type="url" class="form-control" id="mWsUrl" placeholder="https://api.example.go.th/endpoint" />
+                                            <button type="button" class="btn btn-outline-secondary" onclick="testWsConnection()">
+                                                <i class="ri ri-wifi-line me-1"></i>ทดสอบ
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Authentication Type</label>
+                                        <select class="form-select" id="mWsAuth">
+                                            <option>None</option>
+                                            <option>API Key</option>
+                                            <option>Bearer Token</option>
+                                            <option>Basic Auth</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">ฟิลด์ผลลัพธ์ที่ใช้ตรวจสอบ</label>
+                                        <input type="text" class="form-control" id="mWsResultField" placeholder="เช่น status, risk_level" />
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">ความถี่ในการดึงข้อมูล</label>
+                                        <select class="form-select" id="mWsFrequency">
+                                            <option>ทุกครั้งที่ประมวลผล (Real-time)</option>
+                                            <option>ทุก 1 ชั่วโมง</option>
+                                            <option>ทุก 6 ชั่วโมง</option>
+                                            <option>ทุกวัน</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">หน่วยงานเจ้าของ Web Service</label>
+                                        <input type="text" class="form-control" id="mWsOwner" placeholder="เช่น OIE, CITES Secretariat, กรมประมง" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
                 <button type="button" class="btn btn-primary" onclick="saveApprovalRisk()">
-                    <i class="ri-save-line me-1"></i>บันทึก
+                    <i class="ri ri-save-line me-1"></i>บันทึก
                 </button>
             </div>
         </div>
     </div>
 </div>
 
+<!-- ===== Modal: ประวัติการเปลี่ยนแปลง ===== -->
+<div class="modal fade" id="historyModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="ri ri-history-line me-2"></i>ประวัติการเปลี่ยนแปลง
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0" style="font-size:0.82rem;">
+                        <thead class="table-light">
+                            <tr>
+                                <th>วันที่/เวลา</th>
+                                <th>ผู้ดำเนินการ</th>
+                                <th>การดำเนินการ</th>
+                                <th>รายละเอียด</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="small">27/04/2569 10:32</td>
+                                <td>นายวีระ สมใจ</td>
+                                <td><span class="badge bg-label-warning">แก้ไข</span></td>
+                                <td class="small text-muted">เปลี่ยนระดับความเสี่ยงจาก "ปานกลาง" เป็น "สูง"</td>
+                            </tr>
+                            <tr>
+                                <td class="small">15/04/2569 14:05</td>
+                                <td>นางสมร ดีงาม</td>
+                                <td><span class="badge bg-label-info">อัปเดต WS</span></td>
+                                <td class="small text-muted">อัปเดต Web Service URL</td>
+                            </tr>
+                            <tr>
+                                <td class="small">01/10/2568 09:00</td>
+                                <td>นายสมชาย วิชาการ</td>
+                                <td><span class="badge bg-label-success">สร้าง</span></td>
+                                <td class="small text-muted">สร้างปัจจัยความเสี่ยงใหม่</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ปิด</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== Modal: เพิ่ม/แก้ไขกฎแจ้งเตือน (Tab 2) ===== -->
+<div class="modal fade" id="addAlertRuleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="ri ri-alarm-warning-line me-2 text-danger"></i>เพิ่ม / แก้ไขกฎแจ้งเตือน</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">ชื่อกฎ <span class="text-danger">*</span></label>
+                    <input type="text" id="alertRuleName" class="form-control" placeholder="เช่น ตรวจพบรูปแบบลายเซ็นผิดปกติ" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">เงื่อนไขที่ตรวจจับ <span class="text-danger">*</span></label>
+                    <textarea id="alertRuleTrigger" class="form-control" rows="3"
+                              placeholder="อธิบายเงื่อนไขที่ระบบจะตรวจจับ เช่น รูปแบบตราประทับไม่ตรงกับฐานข้อมูลอ้างอิง"></textarea>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">การดำเนินการเมื่อตรวจพบ <span class="text-danger">*</span></label>
+                        <select id="alertRuleAction" class="form-select">
+                            <option value="">-- เลือก --</option>
+                            <option>แจ้งเตือนเจ้าหน้าที่</option>
+                            <option>บล็อกการอนุมัติ</option>
+                            <option>ส่งไปตรวจสอบเพิ่มเติม</option>
+                            <option>บันทึกไว้ในระบบ</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">สถานะ</label>
+                        <div class="form-check form-switch mt-2">
+                            <input class="form-check-input" type="checkbox" id="alertRuleActive" checked />
+                            <label class="form-check-label" for="alertRuleActive">เปิดใช้งาน</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-danger" onclick="saveAlertRule()">
+                    <i class="ri ri-save-line me-1"></i>บันทึกกฎแจ้งเตือน
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== Modal: เพิ่ม/แก้ไขกฎตรวจสอบซ้ำ (Tab 3) ===== -->
+<div class="modal fade" id="addDupRuleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="ri ri-file-copy-2-line me-2 text-warning"></i>เพิ่ม / แก้ไขกฎตรวจสอบการใช้เอกสารซ้ำ</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">ชื่อกฎ <span class="text-danger">*</span></label>
+                    <input type="text" id="dupRuleName" class="form-control" placeholder="เช่น ตรวจสอบเลขที่ใบรับรองซ้ำ" />
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">ฟิลด์ที่ตรวจ <span class="text-danger">*</span></label>
+                        <select id="dupRuleField" class="form-select">
+                            <option value="">-- เลือก --</option>
+                            <option>เลขที่ใบรับรอง</option>
+                            <option>เลขที่ Invoice</option>
+                            <option>เลขที่ Health Certificate</option>
+                            <option>เลขที่ Bill of Lading</option>
+                            <option>เลขที่ Packing List</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">ขอบเขตการตรวจ <span class="text-danger">*</span></label>
+                        <select id="dupRuleScope" class="form-select">
+                            <option value="">-- เลือก --</option>
+                            <option>ภายใน 30 วัน</option>
+                            <option>ภายใน 90 วัน</option>
+                            <option>ภายใน 1 ปี</option>
+                            <option>ทุกช่วงเวลา</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">การดำเนินการเมื่อพบซ้ำ <span class="text-danger">*</span></label>
+                        <select id="dupRuleAction" class="form-select">
+                            <option value="">-- เลือก --</option>
+                            <option>แจ้งเตือน</option>
+                            <option>บล็อก</option>
+                            <option>บันทึกไว้ในระบบ</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">สถานะ</label>
+                        <div class="form-check form-switch mt-2">
+                            <input class="form-check-input" type="checkbox" id="dupRuleActive" checked />
+                            <label class="form-check-label" for="dupRuleActive">เปิดใช้งาน</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-warning" onclick="saveDupRule()">
+                    <i class="ri ri-save-line me-1"></i>บันทึกกฎตรวจสอบ
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== Modal: เพิ่ม/แก้ไขกฎตรวจสอบความสอดคล้อง (Tab 4) ===== -->
+<div class="modal fade" id="addConsistencyRuleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="ri ri-git-merge-line me-2 text-info"></i>เพิ่ม / แก้ไขกฎตรวจสอบความสอดคล้อง</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">ชื่อกฎ <span class="text-danger">*</span></label>
+                    <input type="text" id="conRuleName" class="form-control" placeholder="เช่น ตรวจสอบชนิดสัตว์น้ำสอดคล้องกับเอกสาร" />
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">ฟิลด์ต้นทาง (คำขออนุญาต) <span class="text-danger">*</span></label>
+                        <select id="conRuleFieldA" class="form-select">
+                            <option value="">-- เลือก --</option>
+                            <option>ชนิดสัตว์น้ำ</option>
+                            <option>ปริมาณ (กก.)</option>
+                            <option>ประเทศต้นทาง</option>
+                            <option>ชื่อผู้ส่งออก</option>
+                            <option>ท่าเรือต้นทาง</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">ฟิลด์เปรียบเทียบ (เอกสาร) <span class="text-danger">*</span></label>
+                        <select id="conRuleFieldB" class="form-select">
+                            <option value="">-- เลือก --</option>
+                            <option>ชนิดสัตว์น้ำใน Health Certificate</option>
+                            <option>น้ำหนักสุทธิใน Packing List</option>
+                            <option>ประเทศออกเอกสารใน Certificate</option>
+                            <option>ชื่อผู้ส่งออกใน Invoice</option>
+                            <option>Port of Loading ใน Bill of Lading</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">การดำเนินการเมื่อไม่สอดคล้อง <span class="text-danger">*</span></label>
+                        <select id="conRuleAction" class="form-select">
+                            <option value="">-- เลือก --</option>
+                            <option>แจ้งเตือน</option>
+                            <option>บล็อก</option>
+                            <option>บันทึกไว้ในระบบ</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">สถานะ</label>
+                        <div class="form-check form-switch mt-2">
+                            <input class="form-check-input" type="checkbox" id="conRuleActive" checked />
+                            <label class="form-check-label" for="conRuleActive">เปิดใช้งาน</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-info" onclick="saveConsistencyRule()">
+                    <i class="ri ri-save-line me-1"></i>บันทึกกฎตรวจสอบ
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== Modal: เพิ่ม/แก้ไขข้อแนะนำ (Tab 5) ===== -->
+<div class="modal fade" id="addRecommendModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="ri ri-lightbulb-line me-2 text-success"></i>เพิ่ม / แก้ไขข้อแนะนำ</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">รหัส <span class="text-danger">*</span></label>
+                        <input type="text" id="recCode" class="form-control" placeholder="เช่น REC-006" />
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label fw-semibold">หัวข้อ <span class="text-danger">*</span></label>
+                        <input type="text" id="recTitle" class="form-control" placeholder="หัวข้อข้อแนะนำ" />
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">เนื้อหาข้อแนะนำ <span class="text-danger">*</span></label>
+                    <textarea id="recContent" class="form-control" rows="4"
+                              placeholder="ระบุข้อความแนะนำที่จะแสดงแก่เจ้าหน้าที่ผู้พิจารณา..."></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">เงื่อนไขที่แสดงข้อแนะนำนี้</label>
+                    <input type="text" id="recCondition" class="form-control"
+                           placeholder="เช่น เมื่อปัจจัยความเสี่ยง ARF-003 มีระดับ 'สูง'" />
+                </div>
+                <div class="mb-2">
+                    <label class="form-label fw-semibold">สถานะ</label>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="recActive" checked />
+                        <label class="form-check-label" for="recActive">เปิดใช้งาน</label>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-success" onclick="saveRecommend()">
+                    <i class="ri ri-save-line me-1"></i>บันทึกข้อแนะนำ
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== Modal: นำเข้าไฟล์ Excel ===== -->
+<div class="modal fade" id="importRiskModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="ri ri-upload-2-line me-2 text-primary"></i>นำเข้าปัจจัยความเสี่ยง (Excel)
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+
+                <!-- Download template -->
+                <div class="alert alert-info py-2 small mb-3 d-flex align-items-center gap-2">
+                    <i class="ri ri-information-line fs-5"></i>
+                    <div>
+                        กรุณาใช้ไฟล์ Template ที่กำหนดเท่านั้น
+                        <a href="#" class="fw-semibold ms-1" onclick="downloadTemplate(event)">
+                            <i class="ri ri-download-line me-1"></i>ดาวน์โหลด Template (.xlsx)
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Drop zone -->
+                <div id="importDropZone"
+                     class="border border-2 border-dashed rounded-2 text-center py-4 px-3 mb-3"
+                     style="cursor:pointer; transition:.2s;"
+                     onclick="document.getElementById('importFileInput').click()"
+                     ondragover="onImportDragOver(event)"
+                     ondragleave="onImportDragLeave(event)"
+                     ondrop="onImportDrop(event)">
+                    <i class="ri ri-file-excel-2-line fs-2 text-success d-block mb-1"></i>
+                    <div class="fw-semibold">คลิกหรือลากไฟล์มาวางที่นี่</div>
+                    <div class="text-muted small mt-1">รองรับเฉพาะไฟล์ .xlsx / .xls ขนาดไม่เกิน 5 MB</div>
+                </div>
+                <input type="file" id="importFileInput" accept=".xlsx,.xls" class="d-none"
+                       onchange="onImportFileSelected(this)" />
+
+                <!-- Selected file info -->
+                <div id="importFileInfo" class="d-none">
+                    <div class="d-flex align-items-center gap-2 p-2 border rounded bg-light">
+                        <i class="ri ri-file-excel-2-line text-success fs-5"></i>
+                        <div class="flex-grow-1">
+                            <div class="fw-semibold small" id="importFileName"></div>
+                            <div class="text-muted" style="font-size:.75rem;" id="importFileSize"></div>
+                        </div>
+                        <button type="button" class="btn btn-icon btn-sm btn-outline-danger"
+                                onclick="clearImportFile()" title="ลบไฟล์">
+                            <i class="ri ri-close-line"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Preview area (shown after parse) -->
+                <div id="importPreviewArea" class="d-none mt-3">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="fw-semibold small">
+                            <i class="ri ri-table-line me-1 text-primary"></i>
+                            พบข้อมูล <span id="importRowCount" class="text-primary fw-bold">0</span> รายการ
+                        </span>
+                        <span class="badge bg-label-success" id="importValidBadge"></span>
+                    </div>
+                    <div class="table-responsive" style="max-height:200px; overflow-y:auto;">
+                        <table class="table table-sm table-bordered mb-0" style="font-size:.78rem;">
+                            <thead class="table-light sticky-top">
+                                <tr>
+                                    <th>#</th>
+                                    <th>รหัส</th>
+                                    <th>ชื่อปัจจัยความเสี่ยง</th>
+                                    <th>ประเภท</th>
+                                    <th>ระดับ</th>
+                                    <th>สถานะ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="importPreviewBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Error list -->
+                <div id="importErrorArea" class="d-none mt-3">
+                    <div class="alert alert-danger py-2 small" id="importErrorList"></div>
+                </div>
+
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-primary" id="btnDoImport" disabled onclick="doImport()">
+                    <i class="ri ri-upload-2-line me-1"></i>นำเข้าข้อมูล
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== Modal: ยืนยันการลบ / ระงับ ===== -->
+<div class="modal fade" id="confirmActionModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" id="confirmActionHeader">
+                <h5 class="modal-title" id="confirmActionTitle">ยืนยัน</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="confirmActionBody"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn" id="confirmActionBtn" onclick="executeAction()">ยืนยัน</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 @section PageScripts {
-    <script>
-        document.getElementById('hasWebService').addEventListener('change', function () {
-            document.getElementById('wsUrlGroup').style.display = this.checked ? '' : 'none';
-        });
-        function clearRiskFilters() {
-            ['riskFactorType','riskStatus','riskSearch'].forEach(id => {
-                const el = document.getElementById(id);
-                el.tagName === 'SELECT' ? el.value = '' : el.value = '';
-            });
-        }
-        function saveApprovalRisk() {
-            // TODO: AJAX save
-            bootstrap.Modal.getInstance(document.getElementById('addApprovalRiskModal')).hide();
-        }
-    </script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.bootstrap?.Tooltip) {
+        document.querySelectorAll('[title]').forEach(el => new bootstrap.Tooltip(el));
+    }
+
+    document.getElementById('btnRiskSearch')?.addEventListener('click', applyRiskFilter);
+    document.getElementById('riskSearch')?.addEventListener('keydown', e => { if (e.key === 'Enter') applyRiskFilter(); });
+    ['riskFactorType','riskLevelFilter','riskStatus'].forEach(id => {
+        document.getElementById(id)?.addEventListener('change', applyRiskFilter);
+    });
+});
+
+function applyRiskFilter() {
+    const name  = (document.getElementById('riskSearch').value || '').toLowerCase().trim();
+    const type  = (document.getElementById('riskFactorType').value || '').trim();
+    const level = (document.getElementById('riskLevelFilter').value || '').trim();
+    const stat  = (document.getElementById('riskStatus').value || '').trim();
+
+    document.querySelectorAll('#riskTableBody tr').forEach(row => {
+        const match = (!name  || (row.dataset.name  || '').includes(name))
+                   && (!type  || row.dataset.type  === type)
+                   && (!level || row.dataset.level === level)
+                   && (!stat  || row.dataset.status === stat);
+        row.style.display = match ? '' : 'none';
+    });
 }
+
+function clearRiskFilters() {
+    ['riskFactorType','riskLevelFilter','riskStatus','riskSearch'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+    });
+    applyRiskFilter();
+}
+
+function openAddModal() {
+    document.getElementById('approvalRiskModalTitle').innerHTML =
+        '<i class="ri ri-shield-check-line me-2 text-primary"></i>เพิ่มปัจจัยความเสี่ยง (การพิจารณาอนุญาต)';
+    // reset fields
+    ['mFactorCode','mFactorName','mFactorDetail','mMeasures','mConsiderations','mRecommendation',
+     'mWsUrl','mWsResultField','mWsOwner'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+    });
+}
+
+function openDetailModal(code) {
+    document.getElementById('approvalRiskModalTitle').innerHTML =
+        '<i class="ri ri-edit-line me-2 text-warning"></i>แก้ไขปัจจัยความเสี่ยง — ' + code;
+    document.getElementById('mFactorCode').value = code;
+    new bootstrap.Modal(document.getElementById('addApprovalRiskModal')).show();
+}
+
+function copyFactor(code) {
+    if (confirm('คัดลอกปัจจัยความเสี่ยง ' + code + ' เป็นรายการใหม่?')) {
+        document.getElementById('approvalRiskModalTitle').innerHTML =
+            '<i class="ri ri-file-copy-line me-2 text-info"></i>สำเนาจาก ' + code + ' (ปัจจัยใหม่)';
+        document.getElementById('mFactorCode').value = '';
+        new bootstrap.Modal(document.getElementById('addApprovalRiskModal')).show();
+    }
+}
+
+let _pendingAction = null;
+function suspendFactor(code) {
+    _pendingAction = { type: 'suspend', code };
+    document.getElementById('confirmActionHeader').className = 'modal-header bg-label-warning';
+    document.getElementById('confirmActionTitle').textContent = 'ยืนยันการระงับปัจจัย';
+    document.getElementById('confirmActionBody').innerHTML =
+        'ต้องการ <strong class="text-warning">ระงับชั่วคราว</strong> ปัจจัยความเสี่ยง <strong>' + code + '</strong>?';
+    document.getElementById('confirmActionBtn').className = 'btn btn-warning';
+    document.getElementById('confirmActionBtn').textContent = 'ยืนยัน ระงับ';
+    new bootstrap.Modal(document.getElementById('confirmActionModal')).show();
+}
+
+function deleteFactor(code, name) {
+    _pendingAction = { type: 'delete', code };
+    document.getElementById('confirmActionHeader').className = 'modal-header bg-label-danger';
+    document.getElementById('confirmActionTitle').textContent = 'ยืนยันการลบปัจจัย';
+    document.getElementById('confirmActionBody').innerHTML =
+        'ต้องการ <strong class="text-danger">ลบ</strong> ปัจจัยความเสี่ยง <strong>' + name + '</strong> (' + code + ')?<br><small class="text-muted">การดำเนินการนี้ไม่สามารถย้อนกลับได้</small>';
+    document.getElementById('confirmActionBtn').className = 'btn btn-danger';
+    document.getElementById('confirmActionBtn').textContent = 'ยืนยัน ลบ';
+    new bootstrap.Modal(document.getElementById('confirmActionModal')).show();
+}
+
+function executeAction() {
+    bootstrap.Modal.getInstance(document.getElementById('confirmActionModal')).hide();
+    if (_pendingAction) {
+        alert((_pendingAction.type === 'delete' ? 'ลบ' : 'ระงับ') + ' ปัจจัย ' + _pendingAction.code + ' เรียบร้อยแล้ว (TODO: POST)');
+        _pendingAction = null;
+    }
+}
+
+function saveApprovalRisk() {
+    bootstrap.Modal.getInstance(document.getElementById('addApprovalRiskModal')).hide();
+    alert('บันทึกข้อมูลเรียบร้อยแล้ว (TODO: POST)');
+}
+
+function toggleWsFields(cb) {
+    document.getElementById('wsFieldsGroup').style.display = cb.checked ? '' : 'none';
+}
+
+function testWsConnection() {
+    alert('ทดสอบการเชื่อมต่อ Web Service (TODO: ส่ง ping ไปยัง URL)');
+}
+
+function addDocRow() {
+    const container = document.getElementById('docListContainer');
+    const div = document.createElement('div');
+    div.className = 'row g-2 mb-2 doc-row';
+    div.innerHTML = `
+        <div class="col-8"><input type="text" class="form-control form-control-sm" placeholder="ชื่อเอกสารที่ต้องมี" /></div>
+        <div class="col-3">
+            <select class="form-select form-select-sm">
+                <option>บังคับ</option><option>แนะนำ</option><option>ตามเงื่อนไข</option>
+            </select>
+        </div>
+        <div class="col-1">
+            <button type="button" class="btn btn-sm btn-outline-danger w-100" onclick="removeDocRow(this)">
+                <i class="ri ri-close-line"></i>
+            </button>
+        </div>`;
+    container.appendChild(div);
+}
+
+function removeDocRow(btn) {
+    btn.closest('.doc-row').remove();
+}
+
+// ===== Tab2: Alert Rule =====
+function saveAlertRule() {
+    const name    = document.getElementById('alertRuleName').value.trim();
+    const trigger = document.getElementById('alertRuleTrigger').value.trim();
+    const action  = document.getElementById('alertRuleAction').value;
+    if (!name || !trigger || !action) { alert('กรุณากรอกข้อมูลที่จำเป็นให้ครบ'); return; }
+    bootstrap.Modal.getInstance(document.getElementById('addAlertRuleModal')).hide();
+    document.getElementById('alertRuleName').value = '';
+    document.getElementById('alertRuleTrigger').value = '';
+    document.getElementById('alertRuleAction').value = '';
+    alert('บันทึกกฎแจ้งเตือน "' + name + '" เรียบร้อยแล้ว (TODO: POST ไปยัง server)');
+}
+
+// ===== Tab3: Duplicate Rule =====
+function saveDupRule() {
+    const name   = document.getElementById('dupRuleName').value.trim();
+    const field  = document.getElementById('dupRuleField').value;
+    const scope  = document.getElementById('dupRuleScope').value;
+    const action = document.getElementById('dupRuleAction').value;
+    if (!name || !field || !scope || !action) { alert('กรุณากรอกข้อมูลที่จำเป็นให้ครบ'); return; }
+    bootstrap.Modal.getInstance(document.getElementById('addDupRuleModal')).hide();
+    document.getElementById('dupRuleName').value = '';
+    document.getElementById('dupRuleField').value = '';
+    document.getElementById('dupRuleScope').value = '';
+    document.getElementById('dupRuleAction').value = '';
+    alert('บันทึกกฎตรวจสอบซ้ำ "' + name + '" เรียบร้อยแล้ว (TODO: POST ไปยัง server)');
+}
+
+// ===== Tab4: Consistency Rule =====
+function saveConsistencyRule() {
+    const name   = document.getElementById('conRuleName').value.trim();
+    const fieldA = document.getElementById('conRuleFieldA').value;
+    const fieldB = document.getElementById('conRuleFieldB').value;
+    const action = document.getElementById('conRuleAction').value;
+    if (!name || !fieldA || !fieldB || !action) { alert('กรุณากรอกข้อมูลที่จำเป็นให้ครบ'); return; }
+    bootstrap.Modal.getInstance(document.getElementById('addConsistencyRuleModal')).hide();
+    document.getElementById('conRuleName').value = '';
+    document.getElementById('conRuleFieldA').value = '';
+    document.getElementById('conRuleFieldB').value = '';
+    document.getElementById('conRuleAction').value = '';
+    alert('บันทึกกฎตรวจสอบความสอดคล้อง "' + name + '" เรียบร้อยแล้ว (TODO: POST ไปยัง server)');
+}
+
+// ===== Tab5: Recommendation =====
+function saveRecommend() {
+    const code    = document.getElementById('recCode').value.trim();
+    const title   = document.getElementById('recTitle').value.trim();
+    const content = document.getElementById('recContent').value.trim();
+    if (!code || !title || !content) { alert('กรุณากรอกรหัส หัวข้อ และเนื้อหาให้ครบ'); return; }
+    bootstrap.Modal.getInstance(document.getElementById('addRecommendModal')).hide();
+    document.getElementById('recCode').value = '';
+    document.getElementById('recTitle').value = '';
+    document.getElementById('recContent').value = '';
+    document.getElementById('recCondition').value = '';
+    alert('บันทึกข้อแนะนำ "' + title + '" เรียบร้อยแล้ว (TODO: POST ไปยัง server)');
+}
+
+// ===== Import modal =====
+function downloadTemplate(e) {
+    e.preventDefault();
+    alert('ดาวน์โหลด Template: ApprovalRiskFactor_Template.xlsx (TODO: link ไฟล์จริง)');
+}
+
+function onImportDragOver(e) {
+    e.preventDefault();
+    document.getElementById('importDropZone').classList.add('border-primary', 'bg-primary-subtle');
+}
+function onImportDragLeave(e) {
+    document.getElementById('importDropZone').classList.remove('border-primary', 'bg-primary-subtle');
+}
+function onImportDrop(e) {
+    e.preventDefault();
+    onImportDragLeave(e);
+    const file = e.dataTransfer.files[0];
+    if (file) processImportFile(file);
+}
+function onImportFileSelected(input) {
+    if (input.files[0]) processImportFile(input.files[0]);
+}
+
+function processImportFile(file) {
+    const allowed = ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                     'application/vnd.ms-excel'];
+    const ext = file.name.split('.').pop().toLowerCase();
+
+    if (!['xlsx','xls'].includes(ext)) {
+        showImportError('ไฟล์ไม่ถูกต้อง — รองรับเฉพาะ .xlsx และ .xls เท่านั้น');
+        return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+        showImportError('ไฟล์มีขนาดเกิน 5 MB กรุณาลดขนาดไฟล์');
+        return;
+    }
+
+    // Show file info
+    document.getElementById('importFileInfo').classList.remove('d-none');
+    document.getElementById('importFileName').textContent = file.name;
+    document.getElementById('importFileSize').textContent = (file.size / 1024).toFixed(1) + ' KB';
+    document.getElementById('importErrorArea').classList.add('d-none');
+
+    // Mock parse preview (replace with real SheetJS in production)
+    const mockRows = [
+        { no:1, code:'ARF-011', name:'ประเทศต้นทางใหม่มีโรคระบาด', type:'Single', level:'สูง', status:'active', valid:true },
+        { no:2, code:'ARF-012', name:'ผู้ประกอบการขาดคุณสมบัติ',    type:'Multi',  level:'ปานกลาง', status:'active', valid:true },
+        { no:3, code:'',        name:'',                               type:'',       level:'',          status:'',       valid:false },
+    ];
+    const errors = mockRows.filter(r => !r.valid);
+
+    document.getElementById('importRowCount').textContent = mockRows.filter(r => r.valid).length;
+    document.getElementById('importValidBadge').textContent = errors.length === 0
+        ? 'ข้อมูลถูกต้องทั้งหมด' : errors.length + ' แถวมีข้อผิดพลาด';
+    document.getElementById('importValidBadge').className = 'badge ' +
+        (errors.length === 0 ? 'bg-label-success' : 'bg-label-warning');
+
+    const tbody = document.getElementById('importPreviewBody');
+    tbody.innerHTML = '';
+    mockRows.forEach(r => {
+        const tr = document.createElement('tr');
+        tr.className = r.valid ? '' : 'table-danger';
+        tr.innerHTML = `<td>${r.no}</td><td>${r.code || '<span class="text-danger">-</span>'}</td>
+            <td>${r.name || '<span class="text-danger">(ว่าง)</span>'}</td>
+            <td>${r.type || '-'}</td><td>${r.level || '-'}</td>
+            <td>${r.valid ? '<span class="badge bg-label-success">ผ่าน</span>' : '<span class="badge bg-label-danger">ข้อผิดพลาด</span>'}</td>`;
+        tbody.appendChild(tr);
+    });
+
+    document.getElementById('importPreviewArea').classList.remove('d-none');
+    document.getElementById('btnDoImport').disabled = errors.length > 0 || mockRows.filter(r=>r.valid).length === 0;
+}
+
+function showImportError(msg) {
+    document.getElementById('importErrorArea').classList.remove('d-none');
+    document.getElementById('importErrorList').innerHTML = '<i class="ri ri-error-warning-line me-1"></i>' + msg;
+    document.getElementById('importPreviewArea').classList.add('d-none');
+    document.getElementById('importFileInfo').classList.add('d-none');
+    document.getElementById('btnDoImport').disabled = true;
+}
+
+function clearImportFile() {
+    document.getElementById('importFileInput').value = '';
+    document.getElementById('importFileInfo').classList.add('d-none');
+    document.getElementById('importPreviewArea').classList.add('d-none');
+    document.getElementById('importErrorArea').classList.add('d-none');
+    document.getElementById('btnDoImport').disabled = true;
+}
+
+function doImport() {
+    bootstrap.Modal.getInstance(document.getElementById('importRiskModal')).hide();
+    clearImportFile();
+    alert('นำเข้าข้อมูลเรียบร้อยแล้ว (TODO: POST ไฟล์ไปยัง Server)');
+}
+
+// Reset import modal on close
+document.getElementById('importRiskModal')?.addEventListener('hidden.bs.modal', clearImportFile);
+</script>
+}
+

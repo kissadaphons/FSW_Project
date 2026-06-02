@@ -1,0 +1,151 @@
+@{
+    ViewData["Title"] = "เปลี่ยน/ยกเลิกผล RMBS1:PS หลังอนุมัติ";
+
+    var approvedList = new[] {
+        new { ReqNo="RMBS1-PS-2568-00201", Company="บจ.อาหารทะเลสยาม", ApproveDate="15/03/2568", QtyKg=30000m, Status="อนุมัติ" },
+        new { ReqNo="RMBS1-PS-2568-00155", Company="หจก.สยามซีฟู้ด", ApproveDate="10/03/2568", QtyKg=15000m, Status="อนุมัติ" },
+        new { ReqNo="RMBS1-PS-2568-00099", Company="บมจ.ไทยฟิชเชอรี่", ApproveDate="01/03/2568", QtyKg=50000m, Status="ยกเลิก" },
+    };
+
+    var history = new[] {
+        new { Date="15/03/2568", ReqNo="RMBS1-PS-2568-00201", Action="อนุมัติ", By="นายสมศักดิ์ พิจารณา", Note="ผ่านทุกเงื่อนไข" },
+        new { Date="20/03/2568", ReqNo="RMBS1-PS-2568-00201", Action="ขอเปลี่ยนผล", By="นางสาวมาลี อนุมัติ", Note="ข้อมูลต้นกำเนิดไม่ครบ" },
+        new { Date="01/03/2568", ReqNo="RMBS1-PS-2568-00099", Action="อนุมัติ", By="นายสมศักดิ์ พิจารณา", Note="" },
+        new { Date="05/03/2568", ReqNo="RMBS1-PS-2568-00099", Action="ยกเลิก", By="นายสมศักดิ์ พิจารณา", Note="ผู้ประกอบการยกเลิกสัญญา" },
+    };
+}
+
+@section VendorStyles { <link rel="stylesheet" href="~/vendor/libs/select2/select2.css" /> }
+@section VendorScripts { <script src="~/vendor/libs/select2/select2.js"></script> }
+
+<h4 class="mb-1 fw-bold"><i class="ri ri-git-pull-request-line me-2 text-warning"></i>เปลี่ยน/ยกเลิกผล RMBS1:PS หลังอนุมัติ</h4>
+<p class="mb-1 text-muted small">ดึงผลอนุมัติกลับ, ขอเปลี่ยนผล, ขอยกเลิก และเก็บประวัติย้อนหลัง</p>
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider:'>'; font-size:.75rem;">
+        <li class="breadcrumb-item"><a asp-controller="PSDeclaration" asp-action="OfficerDashboard" class="text-primary fw-semibold">Dashboard</a></li>
+        <li class="breadcrumb-item active text-secondary">เปลี่ยน/ยกเลิกผล RMBS1 PS</li>
+    </ol>
+</nav>
+
+<div class="nav-align-top nav-tabs-shadow">
+    <ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabApproved"><i class="ri ri-list-check me-1"></i>รายการอนุมัติแล้ว</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabHistory"><i class="ri ri-history-line me-1"></i>ประวัติการเปลี่ยนแปลง</button></li>
+    </ul>
+    <div class="tab-content">
+        <div id="tabApproved" class="tab-pane fade show active" role="tabpanel">
+            <div class="p-4">
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered align-middle">
+                        <thead class="table-light"><tr><th>เลขที่คำขอ</th><th>บริษัท</th><th class="text-end">น้ำหนัก (กก.)</th><th>วันที่อนุมัติ</th><th class="text-center">สถานะ</th><th class="text-center">ดำเนินการ</th></tr></thead>
+                        <tbody>
+                            @foreach (var r in approvedList) {
+                                <tr>
+                                    <td class="fw-semibold small">@r.ReqNo</td>
+                                    <td class="small">@r.Company</td>
+                                    <td class="text-end">@r.QtyKg.ToString("N0")</td>
+                                    <td class="small">@r.ApproveDate</td>
+                                    <td class="text-center"><span class="badge @(r.Status == "ยกเลิก" ? "bg-label-danger" : "bg-label-success")">@r.Status</span></td>
+                                    <td class="text-center d-flex gap-1 justify-content-center">
+                                        @if (r.Status == "อนุมัติ") {
+                                            <button class="btn btn-sm btn-icon btn-outline-warning" onclick="openChange('@r.ReqNo')" title="ขอเปลี่ยนผล"><i class="ri ri-edit-line"></i></button>
+                                            <button class="btn btn-sm btn-icon btn-outline-danger" onclick="openCancel('@r.ReqNo')" title="ขอยกเลิก"><i class="ri ri-close-circle-line"></i></button>
+                                        } else {
+                                            <span class="text-muted small">—</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div id="tabHistory" class="tab-pane fade" role="tabpanel">
+            <div class="p-4">
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered align-middle">
+                        <thead class="table-light"><tr><th>วันที่</th><th>เลขที่คำขอ</th><th>การกระทำ</th><th>โดย</th><th>หมายเหตุ</th></tr></thead>
+                        <tbody>
+                            @foreach (var h in history) {
+                                <tr>
+                                    <td class="small">@h.Date</td>
+                                    <td class="small fw-semibold">@h.ReqNo</td>
+                                    <td><span class="badge @(h.Action == "ยกเลิก" ? "bg-label-danger" : h.Action == "ขอเปลี่ยนผล" ? "bg-label-warning" : "bg-label-success")">@h.Action</span></td>
+                                    <td class="small">@h.By</td>
+                                    <td class="small text-muted">@(string.IsNullOrEmpty(h.Note) ? "—" : h.Note)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Change modal -->
+<div class="modal fade" id="modalChange" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header py-3"><h6 class="modal-title fw-bold text-warning"><i class="ri ri-edit-line me-1"></i>ขอเปลี่ยนผล RMBS1:PS</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <p class="small fw-semibold mb-1">เลขที่คำขอ: <span id="changeNo" class="text-primary">—</span></p>
+                <div class="mb-2">
+                    <label class="form-label small">เหตุผลขอเปลี่ยนผล</label>
+                    <select class="form-select form-select-sm"><option>ข้อมูลต้นกำเนิดไม่ครบ</option><option>เอกสาร HC ต้องปรับ</option><option>อื่นๆ</option></select>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small">รายละเอียด</label>
+                    <textarea class="form-control form-control-sm" rows="3"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer py-2">
+                <button class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button class="btn btn-sm btn-warning" onclick="saveChange()">บันทึกขอเปลี่ยนผล</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Cancel modal -->
+<div class="modal fade" id="modalCancel" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header py-3"><h6 class="modal-title fw-bold text-danger"><i class="ri ri-close-circle-line me-1"></i>ขอยกเลิกผล RMBS1:PS</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <div class="alert alert-danger py-2 small"><i class="ri ri-alert-fill me-1"></i>การยกเลิกผลอนุมัติเป็นการดำเนินการที่ไม่สามารถย้อนกลับได้</div>
+                <div class="mb-2">
+                    <label class="form-label small">เหตุผลยกเลิก</label>
+                    <textarea class="form-control form-control-sm" rows="3"></textarea>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="chkConfirmCancel" />
+                    <label class="form-check-label small text-danger fw-semibold" for="chkConfirmCancel">ยืนยันการยกเลิก</label>
+                </div>
+            </div>
+            <div class="modal-footer py-2">
+                <button class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button class="btn btn-sm btn-danger" onclick="saveCancel()">ยืนยันยกเลิก</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+<script>
+function openChange(no) { document.getElementById('changeNo').textContent = no; new bootstrap.Modal(document.getElementById('modalChange')).show(); }
+function openCancel(no) { new bootstrap.Modal(document.getElementById('modalCancel')).show(); }
+function saveChange() { bootstrap.Modal.getInstance(document.getElementById('modalChange'))?.hide(); toast('บันทึกขอเปลี่ยนผลเรียบร้อย','warning'); }
+function saveCancel() {
+    if (!document.getElementById('chkConfirmCancel').checked) { alert('กรุณายืนยันการยกเลิกก่อน'); return; }
+    bootstrap.Modal.getInstance(document.getElementById('modalCancel'))?.hide(); toast('ยกเลิกผลอนุมัติเรียบร้อย','danger');
+}
+function toast(msg, type) {
+    const el = document.createElement('div'); el.className = `alert alert-${type} position-fixed shadow`;
+    el.style.cssText = 'bottom:1.5rem;right:1.5rem;z-index:9999;min-width:260px;';
+    el.innerHTML = `<i class="ri ri-information-line me-2"></i>${msg}`;
+    document.body.appendChild(el); setTimeout(() => el.remove(), 3000);
+}
+</script>
+}

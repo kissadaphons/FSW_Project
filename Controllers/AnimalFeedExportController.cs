@@ -18,5 +18,10 @@ namespace AspnetCoreMvcFull.Controllers
         {
             return View();
         }
+
+        public IActionResult Approve(string id)
+        {
+            return View();
+        }
     }
 }

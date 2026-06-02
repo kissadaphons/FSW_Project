@@ -1,0 +1,132 @@
+@{
+    ViewData["Title"] = "ตรวจสอบเอกสาร P1/P2 (เจ้าหน้าที่)";
+
+    var p1Items = new[] {
+        new { DocNo="P1-DOC-2568-0045", Company="บจ.อาหารทะเลสยาม", Product="กุ้งต้ม IQF P&D Grade A",
+              QtyKg=18000m, SubmitDate="26/04/2568", Status="รอตรวจ", HasPdf=true },
+        new { DocNo="P1-DOC-2568-0039", Company="หจก.สยามซีฟู้ด", Product="กุ้งต้ม HLSO",
+              QtyKg=10000m, SubmitDate="24/04/2568", Status="ผ่าน", HasPdf=true },
+    };
+    var p2Items = new[] {
+        new { DocNo="P2-DOC-2568-0012", Company="บมจ.ไทยฟิชเชอรี่", Product="กุ้งต้ม IQF (จาก รง.B)",
+              QtyKg=5000m, SubmitDate="25/04/2568", SourceFactory="รง.สยาม", Status="รอตรวจ", HasPdf=true },
+    };
+}
+
+@section VendorStyles { <link rel="stylesheet" href="~/vendor/libs/select2/select2.css" /> }
+@section VendorScripts { <script src="~/vendor/libs/select2/select2.js"></script> }
+
+<h4 class="mb-1 fw-bold"><i class="ri ri-file-search-line me-2 text-primary"></i>ตรวจสอบเอกสาร P1/P2 (เจ้าหน้าที่)</h4>
+<p class="mb-1 text-muted small">ตรวจสอบเอกสารซื้อขาย P1/P2 — พรีวิว PDF, export Excel</p>
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider:'>'; font-size:.75rem;">
+        <li class="breadcrumb-item"><a asp-controller="PSDeclaration" asp-action="OfficerDashboard" class="text-primary fw-semibold">Dashboard</a></li>
+        <li class="breadcrumb-item active text-secondary">ตรวจสอบ P1/P2</li>
+    </ol>
+</nav>
+
+<div class="nav-align-top nav-tabs-shadow">
+    <ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabP1"><i class="ri ri-archive-line me-1"></i>P1 — สินค้าหลัก</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabP2"><i class="ri ri-exchange-line me-1"></i>P2 — ซื้อจากโรงงานอื่น</button></li>
+    </ul>
+    <div class="tab-content">
+        <div id="tabP1" class="tab-pane fade show active" role="tabpanel">
+            <div class="p-4">
+                <div class="d-flex justify-content-end mb-2">
+                    <button class="btn btn-sm btn-outline-success" onclick="exportExcel('P1')"><i class="ri ri-download-line me-1"></i>Export Excel</button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered align-middle">
+                        <thead class="table-light"><tr><th>เลขที่เอกสาร</th><th>บริษัท</th><th>สินค้า</th><th class="text-end">น้ำหนัก (กก.)</th><th>วันที่ยื่น</th><th class="text-center">สถานะ</th><th class="text-center">PDF</th><th class="text-center">ดำเนินการ</th></tr></thead>
+                        <tbody>
+                            @foreach (var p in p1Items) {
+                                <tr>
+                                    <td class="fw-semibold small">@p.DocNo</td>
+                                    <td class="small">@p.Company</td>
+                                    <td class="small">@p.Product</td>
+                                    <td class="text-end">@p.QtyKg.ToString("N0")</td>
+                                    <td class="small">@p.SubmitDate</td>
+                                    <td class="text-center"><span class="badge @(p.Status == "ผ่าน" ? "bg-label-success" : "bg-label-warning")">@p.Status</span></td>
+                                    <td class="text-center"><button class="btn btn-sm btn-icon btn-outline-info" onclick="previewPdf('@p.DocNo')" title="PDF"><i class="ri ri-file-pdf-line"></i></button></td>
+                                    <td class="text-center d-flex gap-1 justify-content-center">
+                                        @if (p.Status == "รอตรวจ") {
+                                            <button class="btn btn-sm btn-icon btn-success" onclick="approve('@p.DocNo')" title="อนุมัติ"><i class="ri ri-check-line"></i></button>
+                                            <button class="btn btn-sm btn-icon btn-warning" onclick="returnDoc('@p.DocNo')" title="ส่งกลับ"><i class="ri ri-edit-line"></i></button>
+                                        } else {
+                                            <span class="text-muted small">—</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div id="tabP2" class="tab-pane fade" role="tabpanel">
+            <div class="p-4">
+                <div class="d-flex justify-content-end mb-2">
+                    <button class="btn btn-sm btn-outline-success" onclick="exportExcel('P2')"><i class="ri ri-download-line me-1"></i>Export Excel</button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered align-middle">
+                        <thead class="table-light"><tr><th>เลขที่เอกสาร</th><th>บริษัท</th><th>สินค้า</th><th>โรงงานต้นทาง</th><th class="text-end">น้ำหนัก (กก.)</th><th>วันที่ยื่น</th><th class="text-center">สถานะ</th><th class="text-center">PDF</th><th class="text-center">ดำเนินการ</th></tr></thead>
+                        <tbody>
+                            @foreach (var p in p2Items) {
+                                <tr>
+                                    <td class="fw-semibold small">@p.DocNo</td>
+                                    <td class="small">@p.Company</td>
+                                    <td class="small">@p.Product</td>
+                                    <td class="small">@p.SourceFactory</td>
+                                    <td class="text-end">@p.QtyKg.ToString("N0")</td>
+                                    <td class="small">@p.SubmitDate</td>
+                                    <td class="text-center"><span class="badge bg-label-warning">@p.Status</span></td>
+                                    <td class="text-center"><button class="btn btn-sm btn-icon btn-outline-info" onclick="previewPdf('@p.DocNo')" title="PDF"><i class="ri ri-file-pdf-line"></i></button></td>
+                                    <td class="text-center d-flex gap-1 justify-content-center">
+                                        <button class="btn btn-sm btn-icon btn-success" onclick="approve('@p.DocNo')" title="อนุมัติ"><i class="ri ri-check-line"></i></button>
+                                        <button class="btn btn-sm btn-icon btn-warning" onclick="returnDoc('@p.DocNo')" title="ส่งกลับ"><i class="ri ri-edit-line"></i></button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- PDF Modal -->
+<div class="modal fade" id="modalPdf" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header py-3"><h6 class="modal-title fw-bold" id="pdfTitle">PDF Preview</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body p-0">
+                <div class="d-flex align-items-center justify-content-center bg-secondary bg-opacity-10" style="min-height:500px;">
+                    <div class="text-center text-muted"><i class="ri ri-file-pdf-line" style="font-size:4rem; opacity:.3;"></i><div class="mt-2">PDF Preview — Mock</div></div>
+                </div>
+            </div>
+            <div class="modal-footer py-2"><button class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">ปิด</button></div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+<script>
+function previewPdf(no) {
+    document.getElementById('pdfTitle').textContent = 'PDF: ' + no;
+    new bootstrap.Modal(document.getElementById('modalPdf')).show();
+}
+function approve(no) { toast('ตรวจสอบผ่าน: ' + no, 'success'); }
+function returnDoc(no) { toast('ส่งกลับแก้ไข: ' + no, 'warning'); }
+function exportExcel(type) { toast('Export Excel ' + type + ' เรียบร้อย', 'info'); }
+function toast(msg, type) {
+    const el = document.createElement('div'); el.className = `alert alert-${type} position-fixed shadow`;
+    el.style.cssText = 'bottom:1.5rem;right:1.5rem;z-index:9999;min-width:260px;';
+    el.innerHTML = `<i class="ri ri-checkbox-circle-line me-2"></i>${msg}`;
+    document.body.appendChild(el); setTimeout(() => el.remove(), 3000);
+}
+</script>
+}

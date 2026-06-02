@@ -2,124 +2,388 @@
     ViewData["Title"] = "กำหนดรูปแบบการจัดทำใบอนุญาต";
 }
 
+@section VendorStyles {
+    <link rel="stylesheet" href="~/vendor/libs/select2/select2.css" />
+    <link rel="stylesheet" href="~/vendor/libs/flatpickr/flatpickr.css" />
+}
+
 @section PageStyles {
-    <style>
-        .format-badge { font-size: 0.75rem; padding: 3px 8px; border-radius: 20px; }
-    </style>
+<style>
+    .badge-fmt-officer  { background:#e3f2fd; color:#0d6efd; font-weight:600; }
+    .badge-fmt-full     { background:#d1f7e7; color:#157347; font-weight:600; }
+    .badge-fmt-semi-rcv { background:#fff3cd; color:#856404; font-weight:600; }
+    .badge-fmt-semi-fee { background:#f0e6ff; color:#6f42c1; font-weight:600; }
+    .badge-sign-active  { background:#d1f7e7; color:#157347; font-weight:600; }
+    .badge-sign-susp    { background:#fff3cd; color:#856404; font-weight:600; }
+    .badge-sign-cancel  { background:#f5f5f5; color:#999; }
+    .summary-card .num  { font-size:1.8rem; font-weight:700; line-height:1.1; }
+    .nav-tabs .nav-link { font-size:0.88rem; }
+    .sign-preview       { width:140px; height:50px; object-fit:contain; border:1px dashed #ccc; border-radius:4px; background:#f8f9fa; }
+    .esign-badge        { font-size:0.72rem; padding:2px 7px; border-radius:20px; }
+    .table th           { vertical-align:middle; white-space:nowrap; font-size:0.82rem; }
+    .table td           { vertical-align:middle; font-size:0.82rem; }
+</style>
 }
 
 <div class="container-xxl flex-grow-1 container-p-y">
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
         <div>
-            <h4 class="fw-bold mb-1">กำหนดรูปแบบการจัดทำใบอนุญาต</h4>
-            <small class="text-muted">กำหนด แก้ไข ยกเลิก รูปแบบการจัดทำใบอนุญาต ลายมือชื่ออิเล็กทรอนิกส์ และช่วงวันที่มีผล</small>
-        </div>
-        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addLicenseFormatModal">
-            <i class="ri-add-line me-1"></i> เพิ่มรูปแบบ
-        </button>
-    </div>
-
-    <div class="card">
-        <div class="card-datatable table-responsive pt-0">
-            <table class="table table-bordered" style="font-size:0.82rem;">
-                <thead class="table-light">
-                    <tr>
-                        <th style="width:50px;" class="text-center">#</th>
-                        <th>ประเภทใบอนุญาต</th>
-                        <th>รูปแบบการจัดทำ</th>
-                        <th>ลายมือชื่ออิเล็กทรอนิกส์</th>
-                        <th style="width:120px;" class="text-center">วันที่เริ่มมีผล</th>
-                        <th style="width:120px;" class="text-center">วันที่สิ้นสุด</th>
-                        <th style="width:90px;" class="text-center">สถานะ</th>
-                        <th style="width:110px;" class="text-center">จัดการ</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td class="text-center text-muted" colspan="8">ไม่พบข้อมูล</td>
-                    </tr>
-                </tbody>
-            </table>
+            <h4 class="fw-bold mb-1"><i class="ri-file-settings-line me-2 text-primary"></i>กำหนดรูปแบบการจัดทำใบอนุญาต</h4>
+            <small class="text-muted">กำหนด แก้ไข ยกเลิก รูปแบบการจัดทำ ช่วงวันที่มีผล และลายมือชื่ออิเล็กทรอนิกส์สำหรับใบอนุญาต/ใบรับรอง</small>
         </div>
     </div>
-</div>
 
-<!-- Add/Edit Modal -->
-<div class="modal fade" id="addLicenseFormatModal" tabindex="-1" aria-hidden="true">
+    <!-- Tabs -->
+    <ul class="nav nav-tabs mb-0" id="mainTabs" role="tablist">
+        <li class="nav-item">
+            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabFormat" type="button">
+                <i class="ri-file-list-3-line me-1"></i>รูปแบบการจัดทำใบอนุญาต
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabESign" type="button">
+                <i class="ri-pen-nib-line me-1"></i>ลายมือชื่ออิเล็กทรอนิกส์
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content border border-top-0 rounded-bottom bg-white p-3">
+
+        <!-- ========== TAB 1: Format Config ========== -->
+        <div class="tab-pane fade show active" id="tabFormat">
+
+            <!-- Summary Cards -->
+            <div class="row g-3 mb-3">
+                <div class="col-6 col-md-3">
+                    <div class="card border-0 shadow-sm text-center py-2">
+                        <div class="num text-dark" id="fmtCntAll">0</div>
+                        <div class="text-muted small">ทั้งหมด</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card border-0 shadow-sm text-center py-2">
+                        <div class="num text-success" id="fmtCntActive">0</div>
+                        <div class="text-muted small">ใช้งาน</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card border-0 shadow-sm text-center py-2">
+                        <div class="num text-primary" id="fmtCntAuto">0</div>
+                        <div class="text-muted small">อัตโนมัติ</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card border-0 shadow-sm text-center py-2">
+                        <div class="num text-secondary" id="fmtCntCancel">0</div>
+                        <div class="text-muted small">ยกเลิก</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter -->
+            <div class="card mb-3">
+                <div class="card-body py-2">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-3">
+                            <label class="form-label mb-1" style="font-size:0.8rem;">ประเภทใบอนุญาต</label>
+                            <select class="form-select form-select-sm" id="ffLicType">
+                                <option value="">ทั้งหมด</option>
+                                <option value="นำเข้า">นำเข้า</option>
+                                <option value="นำผ่าน">นำผ่าน</option>
+                                <option value="ส่งออก">ส่งออก</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label mb-1" style="font-size:0.8rem;">รูปแบบการจัดทำ</label>
+                            <select class="form-select form-select-sm" id="ffFmt">
+                                <option value="">ทั้งหมด</option>
+                                <option value="officer">เจ้าหน้าที่จัดทำ</option>
+                                <option value="full_auto">อัตโนมัติทั้งกระบวนการ</option>
+                                <option value="semi_receive">อัตโนมัติหลังรับคำขอ</option>
+                                <option value="semi_fee">อัตโนมัติออกเลขที่หลังชำระค่าธรรมเนียม</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label mb-1" style="font-size:0.8rem;">สถานะ</label>
+                            <select class="form-select form-select-sm" id="ffStatus">
+                                <option value="">ทั้งหมด</option>
+                                <option value="active">ใช้งาน</option>
+                                <option value="cancelled">ยกเลิก</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2 d-flex gap-1 align-items-end">
+                            <button class="btn btn-sm btn-primary" onclick="applyFmtFilter()"><i class="ri-search-line"></i></button>
+                            <button class="btn btn-sm btn-outline-secondary" onclick="clearFmtFilters()"><i class="ri-refresh-line"></i></button>
+                            <button class="btn btn-sm btn-success ms-auto" id="btnAddFmt" data-bs-toggle="modal" data-bs-target="#modalFormat">
+                                <i class="ri-add-line"></i> เพิ่ม
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table -->
+            <div class="card">
+                <div class="card-header d-flex justify-content-between py-2">
+                    <h6 class="mb-0"><i class="ri-list-settings-line me-1 text-primary"></i>รายการรูปแบบการจัดทำใบอนุญาต</h6>
+                    <small class="text-muted" id="fmtTblCount"></small>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover mb-0" id="tblFmt">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="text-center" style="width:38px;">#</th>
+                                <th>ประเภทใบอนุญาต</th>
+                                <th class="text-center" style="width:110px;">รูปแบบ</th>
+                                <th class="text-center" style="width:200px;">ลายมือชื่อ อิเล็กทรอนิกส์</th>
+                                <th class="text-center" style="width:110px;">วันที่เริ่ม</th>
+                                <th class="text-center" style="width:110px;">วันที่สิ้นสุด</th>
+                                <th class="text-center" style="width:80px;">สถานะ</th>
+                                <th class="text-center" style="width:100px;">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fmtBody">
+                            <tr><td colspan="8" class="text-center text-muted py-3">ไม่พบข้อมูล</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div><!-- /tabFormat -->
+
+        <!-- ========== TAB 2: E-Signature ========== -->
+        <div class="tab-pane fade" id="tabESign">
+
+            <!-- Info Alert -->
+            <div class="alert alert-warning d-flex gap-2 align-items-start mb-3 py-2" style="font-size:0.82rem;">
+                <i class="ri-shield-keyhole-line fs-5 mt-1 flex-shrink-0"></i>
+                <div>
+                    <strong>มาตรฐานความปลอดภัย:</strong> ลายมือชื่ออิเล็กทรอนิกส์สำหรับการอนุมัติอัตโนมัติต้องเป็นไปตาม
+                    พ.ร.บ. ว่าด้วยธุรกรรมทางอิเล็กทรอนิกส์ พ.ศ.2544 และมาตรฐาน PKI ของ
+                    สพธอ. (ETDA) — ระบบจะประทับลายมือชื่อบนใบอนุญาตที่ออกโดยอัตโนมัติทั้งกระบวนการโดยใช้ลายมือชื่ออิเล็กทรอนิกส์กรมประมง
+                </div>
+            </div>
+
+            <!-- Summary Cards -->
+            <div class="row g-3 mb-3">
+                <div class="col-6 col-md-3">
+                    <div class="card border-0 shadow-sm text-center py-2">
+                        <div class="num text-dark" id="sCntAll">0</div>
+                        <div class="text-muted small">ทั้งหมด</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card border-0 shadow-sm text-center py-2">
+                        <div class="num text-success" id="sCntActive">0</div>
+                        <div class="text-muted small">ใช้งาน</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card border-0 shadow-sm text-center py-2">
+                        <div class="num text-warning" id="sCntSusp">0</div>
+                        <div class="text-muted small">ระงับ</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card border-0 shadow-sm text-center py-2">
+                        <div class="num text-secondary" id="sCntCancel">0</div>
+                        <div class="text-muted small">ยกเลิก</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter -->
+            <div class="card mb-3">
+                <div class="card-body py-2">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-3">
+                            <label class="form-label mb-1" style="font-size:0.8rem;">หน่วยงาน / กอง</label>
+                            <select class="form-select form-select-sm" id="sfDivision">
+                                <option value="">ทั้งหมด</option>
+                                <option value="กองตรวจสอบเรือประมง">กองตรวจสอบเรือประมง</option>
+                                <option value="กองวิจัยและพัฒนาการเพาะเลี้ยงสัตว์น้ำ">กองวิจัยฯ เพาะเลี้ยงสัตว์น้ำ</option>
+                                <option value="กองควบคุมการค้าสัตว์น้ำและปัจจัยการผลิต">กองควบคุมการค้าสัตว์น้ำฯ</option>
+                                <option value="กองตรวจสอบคุณภาพสินค้าประมง">กองตรวจสอบคุณภาพสินค้าประมง</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label mb-1" style="font-size:0.8rem;">สถานะ</label>
+                            <select class="form-select form-select-sm" id="sfStatus">
+                                <option value="">ทั้งหมด</option>
+                                <option value="active">ใช้งาน</option>
+                                <option value="suspended">ระงับ</option>
+                                <option value="cancelled">ยกเลิก</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label mb-1" style="font-size:0.8rem;">ค้นหาชื่อผู้ลงนาม</label>
+                            <input type="text" class="form-control form-control-sm" id="sfName" placeholder="ค้นหา..." />
+                        </div>
+                        <div class="col-md-2 d-flex gap-1 align-items-end">
+                            <button type="button" id="btnSearch" class="btn btn-primary" onclick="applySignFilter()"><i class="ri ri-search-line"></i></button>
+                            <button type="button" id="btnReset" class="btn btn-outline-secondary" onclick="clearSignFilters()"><i class="ri ri-refresh-line"></i></button>
+                            <button type="button" class="btn btn-sm btn-success ms-auto" id="btnAddSign" data-bs-toggle="modal" data-bs-target="#modalESign">
+                                <i class="ri ri-add-line"></i> เพิ่ม
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table -->
+            <div class="card">
+                <div class="card-header d-flex justify-content-between py-2">
+                    <h6 class="mb-0"><i class="ri-pen-nib-line me-1 text-primary"></i>รายการลายมือชื่ออิเล็กทรอนิกส์</h6>
+                    <small class="text-muted" id="signTblCount"></small>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover mb-0" id="tblSign">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="text-center" style="width:38px;">#</th>
+                                <th>ชื่อผู้ลงนาม / ตำแหน่ง</th>
+                                <th>หน่วยงาน / กอง</th>
+                                <th class="text-center" style="width:150px;">ตัวอย่างลายมือชื่อ</th>
+                                <th class="text-center" style="width:110px;">วันที่เริ่ม</th>
+                                <th class="text-center" style="width:110px;">วันที่สิ้นสุด</th>
+                                <th class="text-center" style="width:90px;">ใช้กับรูปแบบ</th>
+                                <th class="text-center" style="width:80px;">สถานะ</th>
+                                <th class="text-center" style="width:120px;">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="signBody">
+                            <tr><td colspan="9" class="text-center text-muted py-3">ไม่พบข้อมูล</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div><!-- /tabESign -->
+
+    </div><!-- /tab-content -->
+</div><!-- /container -->
+
+<!-- ====== Modal: Format Add/Edit ====== -->
+<div class="modal fade" id="modalFormat" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">เพิ่ม/แก้ไขรูปแบบการจัดทำใบอนุญาต</h5>
+                <h5 class="modal-title" id="modalFmtTitle">เพิ่มรูปแบบการจัดทำใบอนุญาต</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
+                <input type="hidden" id="fmtEditId" />
                 <div class="row g-3">
-                    <div class="col-md-6">
-                        <label class="form-label">ประเภทใบอนุญาต <span class="text-danger">*</span></label>
-                        <select class="form-select" id="licenseTypeRef" required>
+                    <!-- ประเภทใบอนุญาต -->
+                    <div class="col-md-7">
+                        <label class="form-label fw-semibold">ประเภทใบอนุญาต <span class="text-danger">*</span></label>
+                        <select class="form-select select2" id="fldFmtLicType" required>
                             <option value="">-- เลือกประเภทใบอนุญาต --</option>
+                            <optgroup label="นำเข้า">
+                                <option value="IMP-DOF11" data-mode="นำเข้า">ใบแจ้งอนุมัติให้นำเข้าสัตว์น้ำหรือผลิตภัณฑ์สัตว์น้ำ (DOF1/1)</option>
+                                <option value="IMP-DOF81" data-mode="นำเข้า">ใบแจ้งอนุมัติให้นำเข้าสัตว์น้ำ ม.65 แห่ง พ.ร.ก. ประมง พ.ศ.2558 (DOF8/1)</option>
+                                <option value="IMP-R6" data-mode="นำเข้า">ใบแจ้งอนุมัตินำสัตว์เข้าและผ่านราชอาณาจักร (นำเข้า) (ร.6)</option>
+                                <option value="IMP-R6-OUT" data-mode="นำเข้า">ใบแจ้งอนุมัตินำสัตว์เข้าและผ่านราชอาณาจักร (นำเข้า-นอกน่านน้ำ) (ร.6)</option>
+                            </optgroup>
+                            <optgroup label="นำผ่าน">
+                                <option value="TRA-DOF6" data-mode="นำผ่าน">ใบแจ้งดำเนินการนำผ่านสัตว์น้ำหรือผลิตภัณฑ์สัตว์น้ำ (DOF6)</option>
+                                <option value="TRA-DOF13" data-mode="นำผ่าน">ใบแจ้งอนุมัตินำผ่านสัตว์น้ำ ม.65 แห่ง พ.ร.ก. ประมง พ.ศ.2558 (DOF13)</option>
+                                <option value="TRA-R6" data-mode="นำผ่าน">ใบแจ้งอนุมัตินำสัตว์เข้าและผ่านราชอาณาจักร (นำผ่าน) (ร.6)</option>
+                            </optgroup>
+                            <optgroup label="ส่งออก">
+                                <option value="EXP-DOF4" data-mode="ส่งออก">ใบแจ้งดำเนินการส่งออกสัตว์น้ำหรือผลิตภัณฑ์สัตว์น้ำ (DOF4)</option>
+                                <option value="EXP-DOF11" data-mode="ส่งออก">ใบอนุญาตให้ส่งออกสัตว์น้ำ ม.65 แห่ง พ.ร.ก. ประมง พ.ศ.2558 (DOF11)</option>
+                                <option value="EXP-R9" data-mode="ส่งออก">ใบอนุญาตนำสัตว์หรือซากสัตว์ออกนอกราชอาณาจักร (ร.9)</option>
+                            </optgroup>
                         </select>
+                        <div class="invalid-feedback">กรุณาเลือกประเภทใบอนุญาต</div>
                     </div>
-                    <div class="col-md-6">
-                        <label class="form-label">รูปแบบการจัดทำ <span class="text-danger">*</span></label>
-                        <select class="form-select" id="formatType" required>
+                    <!-- รูปแบบ -->
+                    <div class="col-md-5">
+                        <label class="form-label fw-semibold">รูปแบบการจัดทำ <span class="text-danger">*</span></label>
+                        <select class="form-select" id="fldFmtType" required onchange="onFmtTypeChange(this)">
                             <option value="">-- เลือกรูปแบบ --</option>
                             <option value="officer">เจ้าหน้าที่จัดทำ</option>
                             <option value="full_auto">อัตโนมัติทั้งกระบวนการ</option>
-                            <option value="semi_auto_receive">อัตโนมัติหลังรับคำขอ</option>
-                            <option value="semi_auto_fee">อัตโนมัติออกเลขที่หลังชำระค่าธรรมเนียม</option>
+                            <option value="semi_receive">อัตโนมัติหลังรับคำขอ</option>
+                            <option value="semi_fee">อัตโนมัติออกเลขที่หลังชำระค่าธรรมเนียม</option>
+                        </select>
+                        <div class="invalid-feedback">กรุณาเลือกรูปแบบ</div>
+                    </div>
+                    <!-- ช่วงวันที่ (req 2) -->
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">วันที่เริ่มมีผล <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control flatpickr-date" id="fldFmtStart" placeholder="วว/ดด/ปปปป" required />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">วันที่สิ้นสุด</label>
+                        <input type="text" class="form-control flatpickr-date" id="fldFmtEnd" placeholder="วว/ดด/ปปปป (ไม่บังคับ)" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">สถานะ</label>
+                        <select class="form-select" id="fldFmtStatus">
+                            <option value="active">ใช้งาน</option>
+                            <option value="cancelled">ยกเลิก</option>
                         </select>
                     </div>
 
-                    <!-- Electronic Signature section (show when auto) -->
-                    <div class="col-12" id="eSignSection">
-                        <hr class="my-1" />
-                        <p class="fw-semibold mb-2 text-primary"><i class="ri-pen-nib-line me-1"></i>ลายมือชื่ออิเล็กทรอนิกส์</p>
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <label class="form-label">ผู้ลงนาม</label>
-                                <select class="form-select" id="eSignatoryRef">
-                                    <option value="">-- เลือกผู้ลงนาม --</option>
-                                </select>
+                    <!-- E-Signature Section (req 3) — shown for auto types -->
+                    <div class="col-12" id="fmtESignSection" style="display:none;">
+                        <div class="card border-primary">
+                            <div class="card-header bg-primary bg-opacity-10 py-2">
+                                <span class="fw-semibold text-primary"><i class="ri-pen-nib-line me-1"></i>ลายมือชื่ออิเล็กทรอนิกส์สำหรับออกใบอนุญาตอัตโนมัติ</span>
                             </div>
-                            <div class="col-md-6">
-                                <label class="form-label">ไฟล์ลายมือชื่อ</label>
-                                <select class="form-select" id="eSignFileRef">
-                                    <option value="">-- เลือกไฟล์ลายมือชื่อ --</option>
-                                </select>
-                            </div>
-                            <div class="col-12">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="showESign" />
-                                    <label class="form-check-label" for="showESign">
-                                        แสดงลายมือชื่ออิเล็กทรอนิกส์บนใบอนุญาต/ใบรับรอง
-                                    </label>
+                            <div class="card-body">
+                                <div class="row g-2">
+                                    <div class="col-md-6">
+                                        <label class="form-label mb-1">ผู้ลงนาม <span class="text-danger">*</span></label>
+                                        <select class="form-select" id="fldFmtSigner">
+                                            <option value="">-- เลือกผู้ลงนาม --</option>
+                                            <option value="S1">นายสมชาย ประมงดี (อธิบดีกรมประมง)</option>
+                                            <option value="S2">นางสาวอรพิน มีนาค (รองอธิบดีกรมประมง)</option>
+                                            <option value="S3">นายวิชัย ทะเลสวย (ผอ.กองตรวจสอบเรือประมง)</option>
+                                            <option value="S4">นางสุภาพร ควบคุมดี (ผอ.กองควบคุมการค้าสัตว์น้ำฯ)</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label mb-1">ไฟล์ลายมือชื่อ</label>
+                                        <select class="form-select" id="fldFmtSignFile">
+                                            <option value="">-- เลือกไฟล์ --</option>
+                                            <option value="sign_somchai.png">sign_somchai.png (สมชาย ประมงดี)</option>
+                                            <option value="sign_orrapin.png">sign_orrapin.png (อรพิน มีนาค)</option>
+                                            <option value="sign_wichai.png">sign_wichai.png (วิชัย ทะเลสวย)</option>
+                                            <option value="sign_suphaporn.png">sign_suphaporn.png (สุภาพร ควบคุมดี)</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="fldFmtShowSign" checked />
+                                            <label class="form-check-label" for="fldFmtShowSign">
+                                                แสดงลายมือชื่ออิเล็กทรอนิกส์บนใบอนุญาต/ใบรับรองที่ออกโดยอัตโนมัติ
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <small class="text-muted">
+                                            <i class="ri-shield-check-line text-success me-1"></i>
+                                            ระบบจะประทับลายมือชื่ออิเล็กทรอนิกส์กรมประมงบนเอกสารโดยอัตโนมัติตามมาตรฐาน ETDA PKI
+                                        </small>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <div class="col-md-4">
-                        <label class="form-label">วันที่เริ่มมีผล <span class="text-danger">*</span></label>
-                        <input type="date" class="form-control" id="formatEffectiveStart" required />
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label">วันที่สิ้นสุด</label>
-                        <input type="date" class="form-control" id="formatEffectiveEnd" />
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label">สถานะ</label>
-                        <select class="form-select" id="formatStatus">
-                            <option value="active">ใช้งาน</option>
-                            <option value="cancelled">ยกเลิก</option>
-                        </select>
+                    <!-- หมายเหตุ -->
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">หมายเหตุ</label>
+                        <input type="text" class="form-control" id="fldFmtRemark" placeholder="ระบุหมายเหตุ (ถ้ามี)" />
                     </div>
                 </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
-                <button type="button" class="btn btn-primary" onclick="saveLicenseFormat()">
+                <button type="button" class="btn btn-primary" onclick="saveFmt()">
                     <i class="ri-save-line me-1"></i>บันทึก
                 </button>
             </div>
@@ -127,11 +391,672 @@
     </div>
 </div>
 
+<!-- ====== Modal: E-Signature Add/Edit ====== -->
+<div class="modal fade" id="modalESign" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalSignTitle">เพิ่มลายมือชื่ออิเล็กทรอนิกส์</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="signEditId" />
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">ชื่อ-นามสกุล ผู้ลงนาม <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="fldSignName" required placeholder="ชื่อ-นามสกุล" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">ตำแหน่ง <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="fldSignPosition" required placeholder="ตำแหน่ง" />
+                    </div>
+                    <div class="col-md-7">
+                        <label class="form-label fw-semibold">หน่วยงาน / กองระดับกอง <span class="text-danger">*</span></label>
+                        <select class="form-select" id="fldSignDivision" required>
+                            <option value="">-- เลือกหน่วยงาน --</option>
+                            <option value="กองตรวจสอบเรือประมง">กองตรวจสอบเรือประมง สัตว์น้ำและผลิตภัณฑ์สัตว์น้ำ</option>
+                            <option value="กองวิจัยและพัฒนาการเพาะเลี้ยงสัตว์น้ำ">กองวิจัยและพัฒนาการเพาะเลี้ยงสัตว์น้ำ</option>
+                            <option value="กองควบคุมการค้าสัตว์น้ำและปัจจัยการผลิต">กองควบคุมการค้าสัตว์น้ำและปัจจัยการผลิต</option>
+                            <option value="กองตรวจสอบคุณภาพสินค้าประมง">กองตรวจสอบคุณภาพสินค้าประมง</option>
+                            <option value="กองบริหารจัดการเรือประมงและการทำการประมง">กองบริหารจัดการเรือประมงและการทำการประมง</option>
+                            <option value="สำนักงานประมงจังหวัด">สำนักงานประมงจังหวัด (ส่วนภูมิภาค)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label fw-semibold">ใช้กับรูปแบบการจัดทำ</label>
+                        <select class="form-select" id="fldSignFmtType" multiple style="height:80px;">
+                            <option value="full_auto" selected>อัตโนมัติทั้งกระบวนการ</option>
+                            <option value="semi_receive">อัตโนมัติหลังรับคำขอ</option>
+                            <option value="semi_fee">อัตโนมัติออกเลขที่หลังชำระค่าธรรมเนียม</option>
+                        </select>
+                        <small class="text-muted" style="font-size:0.75rem;">กด Ctrl เพื่อเลือกหลายรายการ</small>
+                    </div>
+
+                    <!-- E-Sign File Upload (req 5) -->
+                    <div class="col-12">
+                        <div class="card border-secondary">
+                            <div class="card-header bg-light py-2 fw-semibold" style="font-size:0.85rem;">
+                                <i class="ri-image-line me-1 text-secondary"></i>ไฟล์ลายมือชื่ออิเล็กทรอนิกส์
+                            </div>
+                            <div class="card-body">
+                                <div class="row g-2 align-items-center">
+                                    <div class="col-md-5">
+                                        <label class="form-label mb-1">อัปโหลดไฟล์ลายมือชื่อ</label>
+                                        <input type="file" class="form-control form-control-sm" id="fldSignFile"
+                                               accept=".png,.jpg,.jpeg" onchange="previewSign(this)" />
+                                        <small class="text-muted" style="font-size:0.75rem;">รองรับ PNG, JPG ขนาดไม่เกิน 500KB พื้นหลังโปร่งใส</small>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label mb-1">ตัวอย่างลายมือชื่อ</label>
+                                        <div id="signPreviewBox" class="border rounded d-flex align-items-center justify-content-center"
+                                             style="width:140px;height:55px;background:#f8f9fa;">
+                                            <span class="text-muted small" id="signPreviewText">ยังไม่มีไฟล์</span>
+                                            <img id="signPreviewImg" src="" alt="preview" style="display:none;max-width:135px;max-height:50px;" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label mb-1">ไฟล์ปัจจุบัน</label>
+                                        <input type="text" class="form-control form-control-sm bg-light" id="fldSignCurrentFile"
+                                               readonly placeholder="(ยังไม่มีไฟล์)" />
+                                        <div class="form-check form-switch mt-1">
+                                            <input class="form-check-input" type="checkbox" id="fldSignShowOnDoc" checked />
+                                            <label class="form-check-label" for="fldSignShowOnDoc" style="font-size:0.78rem;">
+                                                แสดงบนใบอนุญาต/ใบรับรอง
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ช่วงวันที่ (req 4) -->
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">วันที่เริ่มมีผล <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control flatpickr-date" id="fldSignStart" placeholder="วว/ดด/ปปปป" required />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">วันที่สิ้นสุด</label>
+                        <input type="text" class="form-control flatpickr-date" id="fldSignEnd" placeholder="วว/ดด/ปปปป (ไม่บังคับ)" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">สถานะ</label>
+                        <select class="form-select" id="fldSignStatus">
+                            <option value="active">ใช้งาน</option>
+                            <option value="suspended">ระงับ</option>
+                            <option value="cancelled">ยกเลิก</option>
+                        </select>
+                    </div>
+                    <!-- PKI Info -->
+                    <div class="col-12">
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <label class="form-label mb-1" style="font-size:0.82rem;">Certificate Serial No. (PKI)</label>
+                                <input type="text" class="form-control form-control-sm" id="fldSignCertSerial" placeholder="เช่น 12:AB:CD:EF:..." />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label mb-1" style="font-size:0.82rem;">ผู้ออก Certificate (CA)</label>
+                                <input type="text" class="form-control form-control-sm" id="fldSignCA" placeholder="เช่น ETDA Root CA" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">หมายเหตุ</label>
+                        <input type="text" class="form-control" id="fldSignRemark" placeholder="ระบุหมายเหตุ (ถ้ามี)" />
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-primary" onclick="saveSign()">
+                    <i class="ri-save-line me-1"></i>บันทึก
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ====== Modal: Suspend / Cancel (shared) ====== -->
+<div class="modal fade" id="modalStatusChange" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header py-2" id="scModalHeader">
+                <h6 class="modal-title" id="scModalTitle"></h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-2 small" id="scTargetName"></div>
+                <label class="form-label fw-semibold">เหตุผล <span class="text-danger">*</span></label>
+                <textarea class="form-control" id="scReason" rows="3" placeholder="ระบุเหตุผล..." required></textarea>
+                <input type="hidden" id="scId" />
+                <input type="hidden" id="scType" /><!-- 'fmt' or 'sign' -->
+                <input type="hidden" id="scAction" /><!-- 'suspend','cancel','restore' -->
+            </div>
+            <div class="modal-footer py-2">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-sm" id="scConfirmBtn" onclick="confirmStatusChange()">ยืนยัน</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ====== Modal: History (shared) ====== -->
+<div class="modal fade" id="modalHistory" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-md modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header py-2">
+                <h6 class="modal-title"><i class="ri-history-line me-1"></i>ประวัติการดำเนินการ</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-0">
+                <table class="table table-sm mb-0" style="font-size:0.8rem;">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width:130px;">วันที่/เวลา</th>
+                            <th style="width:70px;" class="text-center">การกระทำ</th>
+                            <th>ผู้ดำเนินการ</th>
+                            <th>หมายเหตุ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyBody"></tbody>
+                </table>
+            </div>
+            <div class="modal-footer py-2">
+                <button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">ปิด</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section VendorScripts {
+    <script src="~/vendor/libs/select2/select2.js"></script>
+    <script src="~/vendor/libs/flatpickr/flatpickr.js"></script>
+}
+
 @section PageScripts {
-    <script>
-        function saveLicenseFormat() {
-            // TODO: AJAX save
-            bootstrap.Modal.getInstance(document.getElementById('addLicenseFormatModal')).hide();
+<script>
+// ============================================================
+// MOCK DATA — Format Config
+// ============================================================
+const FMT_LABELS = {
+    officer:      'เจ้าหน้าที่จัดทำ',
+    full_auto:    'อัตโนมัติทั้งกระบวนการ',
+    semi_receive: 'อัตโนมัติหลังรับคำขอ',
+    semi_fee:     'อัตโนมัติออกเลขที่หลังชำระค่าธรรมเนียม'
+};
+const FMT_CLASSES = {
+    officer:      'badge-fmt-officer',
+    full_auto:    'badge-fmt-full',
+    semi_receive: 'badge-fmt-semi-rcv',
+    semi_fee:     'badge-fmt-semi-fee'
+};
+
+let fmtData = [
+    { id:1, licCode:'IMP-DOF11', licMode:'นำเข้า', licLabel:'ใบแจ้งอนุมัติให้นำเข้าสัตว์น้ำหรือผลิตภัณฑ์สัตว์น้ำ (DOF1/1)',
+      fmtType:'full_auto', signerName:'นายสมชาย ประมงดี', signFile:'sign_somchai.png', showSign:true,
+      effStart:'01/01/2569', effEnd:'', status:'active', remark:'',
+      history:[{dt:'01/04/2569 09:00',action:'เพิ่ม',user:'admin',note:'กำหนดรูปแบบเริ่มต้น'}] },
+    { id:2, licCode:'IMP-DOF81', licMode:'นำเข้า', licLabel:'ใบแจ้งอนุมัติให้นำเข้าสัตว์น้ำ ม.65 (DOF8/1)',
+      fmtType:'semi_receive', signerName:'นางสาวอรพิน มีนาค', signFile:'sign_orrapin.png', showSign:true,
+      effStart:'01/01/2569', effEnd:'31/12/2569', status:'active', remark:'ทดสอบรูปแบบกึ่งอัตโนมัติ',
+      history:[{dt:'01/04/2569 09:10',action:'เพิ่ม',user:'admin',note:'-'}] },
+    { id:3, licCode:'IMP-R6', licMode:'นำเข้า', licLabel:'ใบแจ้งอนุมัตินำสัตว์เข้าและผ่านราชอาณาจักร (นำเข้า) (ร.6)',
+      fmtType:'officer', signerName:'-', signFile:'', showSign:false,
+      effStart:'01/01/2569', effEnd:'', status:'active', remark:'',
+      history:[{dt:'01/04/2569 09:15',action:'เพิ่ม',user:'admin',note:'-'}] },
+    { id:4, licCode:'TRA-DOF6', licMode:'นำผ่าน', licLabel:'ใบแจ้งดำเนินการนำผ่านสัตว์น้ำหรือผลิตภัณฑ์สัตว์น้ำ (DOF6)',
+      fmtType:'full_auto', signerName:'นายวิชัย ทะเลสวย', signFile:'sign_wichai.png', showSign:true,
+      effStart:'01/03/2569', effEnd:'', status:'active', remark:'',
+      history:[{dt:'01/04/2569 09:20',action:'เพิ่ม',user:'admin',note:'-'}] },
+    { id:5, licCode:'EXP-DOF4', licMode:'ส่งออก', licLabel:'ใบแจ้งดำเนินการส่งออกสัตว์น้ำหรือผลิตภัณฑ์สัตว์น้ำ (DOF4)',
+      fmtType:'full_auto', signerName:'นายสมชาย ประมงดี', signFile:'sign_somchai.png', showSign:true,
+      effStart:'01/01/2569', effEnd:'', status:'active', remark:'',
+      history:[{dt:'01/04/2569 09:30',action:'เพิ่ม',user:'admin',note:'กำหนดรูปแบบอัตโนมัติส่งออก'}] },
+    { id:6, licCode:'EXP-DOF11', licMode:'ส่งออก', licLabel:'ใบอนุญาตให้ส่งออกสัตว์น้ำ ม.65 (DOF11)',
+      fmtType:'semi_fee', signerName:'นางสุภาพร ควบคุมดี', signFile:'sign_suphaporn.png', showSign:true,
+      effStart:'01/01/2569', effEnd:'', status:'active', remark:'',
+      history:[{dt:'01/04/2569 09:35',action:'เพิ่ม',user:'admin',note:'-'}] },
+    { id:7, licCode:'EXP-R9', licMode:'ส่งออก', licLabel:'ใบอนุญาตนำสัตว์หรือซากสัตว์ออกนอกราชอาณาจักร (ร.9)',
+      fmtType:'officer', signerName:'-', signFile:'', showSign:false,
+      effStart:'01/01/2568', effEnd:'31/12/2568', status:'cancelled', remark:'ยุบรวมกับ DOF4',
+      history:[{dt:'01/01/2568 10:00',action:'เพิ่ม',user:'admin',note:'-'},{dt:'01/01/2569 08:00',action:'ยกเลิก',user:'supervisor',note:'ยุบรวมกับ DOF4'}] }
+];
+let fmtNextId = 8;
+
+// ============================================================
+// MOCK DATA — E-Signature
+// ============================================================
+let signData = [
+    { id:101, name:'นายสมชาย ประมงดี', position:'อธิบดีกรมประมง', division:'กองตรวจสอบเรือประมง',
+      signFile:'sign_somchai.png', showOnDoc:true, fmtTypes:['full_auto','semi_receive'],
+      effStart:'01/01/2569', effEnd:'', status:'active', certSerial:'1A:2B:3C:4D:5E', ca:'ETDA Root CA',
+      remark:'ลายมือชื่อหลักสำหรับการออกใบอนุญาตอัตโนมัติ',
+      history:[{dt:'01/04/2569 09:00',action:'เพิ่ม',user:'admin',note:'กำหนดลายมือชื่อหลัก'}] },
+    { id:102, name:'นางสาวอรพิน มีนาค', position:'รองอธิบดีกรมประมง', division:'กองตรวจสอบเรือประมง',
+      signFile:'sign_orrapin.png', showOnDoc:true, fmtTypes:['full_auto','semi_receive','semi_fee'],
+      effStart:'01/01/2569', effEnd:'31/12/2569', status:'active', certSerial:'AA:BB:CC:DD:EE', ca:'ETDA Root CA',
+      remark:'รักษาราชการแทน',
+      history:[{dt:'01/04/2569 09:05',action:'เพิ่ม',user:'admin',note:'-'}] },
+    { id:103, name:'นายวิชัย ทะเลสวย', position:'ผู้อำนวยการ', division:'กองตรวจสอบเรือประมง',
+      signFile:'sign_wichai.png', showOnDoc:true, fmtTypes:['full_auto'],
+      effStart:'01/01/2569', effEnd:'', status:'active', certSerial:'11:22:33:44:55', ca:'ETDA Intermediate CA',
+      remark:'',
+      history:[{dt:'01/04/2569 09:10',action:'เพิ่ม',user:'admin',note:'-'}] },
+    { id:104, name:'นางสุภาพร ควบคุมดี', position:'ผู้อำนวยการ', division:'กองควบคุมการค้าสัตว์น้ำและปัจจัยการผลิต',
+      signFile:'sign_suphaporn.png', showOnDoc:true, fmtTypes:['semi_fee'],
+      effStart:'01/01/2569', effEnd:'', status:'active', certSerial:'66:77:88:99:AA', ca:'ETDA Root CA',
+      remark:'',
+      history:[{dt:'01/04/2569 09:15',action:'เพิ่ม',user:'admin',note:'-'}] },
+    { id:105, name:'นายประพัฒน์ ทรัพย์ทะเล', position:'ผู้อำนวยการ', division:'กองตรวจสอบคุณภาพสินค้าประมง',
+      signFile:'sign_praphat.png', showOnDoc:false, fmtTypes:['semi_receive'],
+      effStart:'01/04/2569', effEnd:'30/09/2569', status:'suspended', certSerial:'BB:CC:DD:EE:FF', ca:'ETDA Root CA',
+      remark:'ระงับชั่วคราวระหว่างลาพักผ่อน',
+      history:[{dt:'02/04/2569 10:00',action:'เพิ่ม',user:'admin',note:'-'},{dt:'15/04/2569 09:00',action:'ระงับ',user:'supervisor',note:'ระหว่างลาพักผ่อน'}] },
+    { id:106, name:'นางวิมล ทะเลงาม', position:'ผู้อำนวยการ', division:'กองวิจัยและพัฒนาการเพาะเลี้ยงสัตว์น้ำ',
+      signFile:'sign_wimon.png', showOnDoc:true, fmtTypes:['full_auto'],
+      effStart:'01/01/2568', effEnd:'31/12/2568', status:'cancelled', certSerial:'', ca:'',
+      remark:'ย้ายหน่วยงาน',
+      history:[{dt:'01/01/2568 10:00',action:'เพิ่ม',user:'admin',note:'-'},{dt:'01/01/2569 08:00',action:'ยกเลิก',user:'supervisor',note:'ย้ายหน่วยงาน'}] }
+];
+let signNextId = 107;
+
+// ============================================================
+// Utility
+// ============================================================
+const ACT_COLORS = { 'เพิ่ม':'bg-success','แก้ไข':'bg-primary','ระงับ':'bg-warning text-dark','ปลดระงับ':'bg-info text-dark','ยกเลิก':'bg-danger' };
+
+function nowStr() {
+    const d = new Date();
+    const dd = String(d.getDate()).padStart(2,'0'), mm = String(d.getMonth()+1).padStart(2,'0');
+    const yr = d.getFullYear()+543;
+    const hh = String(d.getHours()).padStart(2,'0'), mi = String(d.getMinutes()).padStart(2,'0');
+    return `${dd}/${mm}/${yr} ${hh}:${mi}`;
+}
+
+function fmtBadge(type) {
+    return `<span class="badge ${FMT_CLASSES[type]||''} esign-badge">${FMT_LABELS[type]||type}</span>`;
+}
+
+function statusBadge(s) {
+    const map = { active:'<span class="badge bg-success">ใช้งาน</span>', cancelled:'<span class="badge bg-secondary">ยกเลิก</span>', suspended:'<span class="badge bg-warning text-dark">ระงับ</span>' };
+    return map[s] || s;
+}
+
+// ============================================================
+// TAB 1: Format Config
+// ============================================================
+function renderFmt(data) {
+    const tbody = document.getElementById('fmtBody');
+    document.getElementById('fmtTblCount').textContent = data.length ? `แสดง ${data.length} รายการ` : '';
+    if (!data.length) { tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-3">ไม่พบข้อมูล</td></tr>'; return; }
+    tbody.innerHTML = data.map((r,i) => {
+        const cancelled = r.status === 'cancelled';
+        const rowCls = cancelled ? 'table-secondary text-muted' : '';
+        const signCell = (r.fmtType !== 'officer' && r.signerName && r.signerName !== '-')
+            ? `<div style="font-size:0.8rem;"><i class="ri-pen-nib-fill text-primary me-1"></i>${r.signerName}</div>
+               <small class="text-muted">${r.signFile||''}</small>`
+            : '<span class="text-muted small">-</span>';
+        const actions = cancelled
+            ? `<button class="btn btn-xs btn-outline-secondary" title="ประวัติ" onclick="openHistory('fmt',${r.id})"><i class="ri ri-history-line"></i></button>`
+            : `<button class="btn btn-xs btn-outline-primary me-1" title="แก้ไข" onclick="openEditFmt(${r.id})"><i class="ri ri-edit-line"></i></button>
+               <button class="btn btn-xs btn-outline-secondary me-1" title="ประวัติ" onclick="openHistory('fmt',${r.id})"><i class="ri ri-history-line"></i></button>
+               <button class="btn btn-xs btn-outline-danger" title="ยกเลิก" onclick="openSC('fmt',${r.id},'cancel')"><i class="ri ri-close-line"></i></button>`;
+        return `<tr class="${rowCls}">
+            <td class="text-center text-muted">${i+1}</td>
+            <td>
+                <div class="fw-semibold">${r.licLabel}</div>
+                <small class="text-muted">${r.licCode} | ${r.licMode}${r.remark?' | '+r.remark:''}</small>
+            </td>
+            <td class="text-center">${fmtBadge(r.fmtType)}</td>
+            <td>${signCell}</td>
+            <td class="text-center">${r.effStart||'-'}</td>
+            <td class="text-center">${r.effEnd||'ไม่กำหนด'}</td>
+            <td class="text-center">${statusBadge(r.status)}</td>
+            <td class="text-center">${actions}</td>
+        </tr>`;
+    }).join('');
+}
+
+function updateFmtSummary() {
+    document.getElementById('fmtCntAll').textContent    = fmtData.length;
+    document.getElementById('fmtCntActive').textContent = fmtData.filter(r=>r.status==='active').length;
+    document.getElementById('fmtCntAuto').textContent   = fmtData.filter(r=>r.fmtType!=='officer').length;
+    document.getElementById('fmtCntCancel').textContent = fmtData.filter(r=>r.status==='cancelled').length;
+}
+
+function applyFmtFilter() {
+    const fMode   = document.getElementById('ffLicType').value;
+    const fFmt    = document.getElementById('ffFmt').value;
+    const fStatus = document.getElementById('ffStatus').value;
+    const filtered = fmtData.filter(r => {
+        if (fMode   && r.licMode   !== fMode)   return false;
+        if (fFmt    && r.fmtType   !== fFmt)    return false;
+        if (fStatus && r.status    !== fStatus) return false;
+        return true;
+    });
+    renderFmt(filtered);
+}
+
+function clearFmtFilters() {
+    ['ffLicType','ffFmt','ffStatus'].forEach(id => document.getElementById(id).value = '');
+    renderFmt(fmtData);
+}
+
+function onFmtTypeChange(sel) {
+    const isAuto = ['full_auto','semi_receive','semi_fee'].includes(sel.value);
+    document.getElementById('fmtESignSection').style.display = isAuto ? '' : 'none';
+}
+
+document.getElementById('btnAddFmt').addEventListener('click', function () {
+    resetFmtForm();
+    document.getElementById('modalFmtTitle').textContent = 'เพิ่มรูปแบบการจัดทำใบอนุญาต';
+});
+
+function resetFmtForm() {
+    document.getElementById('fmtEditId').value = '';
+    document.getElementById('fldFmtLicType').value = '';
+    document.getElementById('fldFmtType').value = '';
+    document.getElementById('fldFmtStart').value = '';
+    document.getElementById('fldFmtEnd').value = '';
+    document.getElementById('fldFmtStatus').value = 'active';
+    document.getElementById('fldFmtSigner').value = '';
+    document.getElementById('fldFmtSignFile').value = '';
+    document.getElementById('fldFmtShowSign').checked = true;
+    document.getElementById('fldFmtRemark').value = '';
+    document.getElementById('fmtESignSection').style.display = 'none';
+}
+
+function openEditFmt(id) {
+    const r = fmtData.find(x => x.id === id);
+    if (!r) return;
+    document.getElementById('fmtEditId').value = id;
+    document.getElementById('modalFmtTitle').textContent = 'แก้ไขรูปแบบการจัดทำใบอนุญาต';
+    document.getElementById('fldFmtLicType').value = r.licCode;
+    document.getElementById('fldFmtType').value = r.fmtType;
+    document.getElementById('fldFmtStart').value = r.effStart;
+    document.getElementById('fldFmtEnd').value = r.effEnd;
+    document.getElementById('fldFmtStatus').value = r.status;
+    document.getElementById('fldFmtRemark').value = r.remark;
+    const isAuto = ['full_auto','semi_receive','semi_fee'].includes(r.fmtType);
+    document.getElementById('fmtESignSection').style.display = isAuto ? '' : 'none';
+    if (isAuto) {
+        document.getElementById('fldFmtSigner').value = '';
+        document.getElementById('fldFmtSignFile').value = r.signFile || '';
+        document.getElementById('fldFmtShowSign').checked = r.showSign;
+    }
+    new bootstrap.Modal(document.getElementById('modalFormat')).show();
+}
+
+function saveFmt() {
+    const licCode = document.getElementById('fldFmtLicType').value;
+    const fmtType = document.getElementById('fldFmtType').value;
+    if (!licCode || !fmtType) {
+        if (!licCode) document.getElementById('fldFmtLicType').classList.add('is-invalid');
+        if (!fmtType) document.getElementById('fldFmtType').classList.add('is-invalid');
+        return;
+    }
+    ['fldFmtLicType','fldFmtType'].forEach(id => document.getElementById(id).classList.remove('is-invalid'));
+
+    const editId = parseInt(document.getElementById('fmtEditId').value) || 0;
+    const sel    = document.getElementById('fldFmtLicType').options[document.getElementById('fldFmtLicType').selectedIndex];
+    const isAuto = ['full_auto','semi_receive','semi_fee'].includes(fmtType);
+
+    const rec = {
+        licCode, fmtType,
+        licMode:  sel.getAttribute('data-mode') || '',
+        licLabel: sel.text,
+        signerName: isAuto ? (document.getElementById('fldFmtSigner').selectedOptions[0]?.text || '-') : '-',
+        signFile:   isAuto ? document.getElementById('fldFmtSignFile').value : '',
+        showSign:   isAuto && document.getElementById('fldFmtShowSign').checked,
+        effStart: document.getElementById('fldFmtStart').value,
+        effEnd:   document.getElementById('fldFmtEnd').value,
+        status:   document.getElementById('fldFmtStatus').value,
+        remark:   document.getElementById('fldFmtRemark').value
+    };
+
+    if (editId) {
+        const idx = fmtData.findIndex(r => r.id === editId);
+        rec.id = editId;
+        rec.history = fmtData[idx].history.concat([{dt:nowStr(),action:'แก้ไข',user:'admin',note:'-'}]);
+        fmtData[idx] = rec;
+    } else {
+        rec.id = fmtNextId++;
+        rec.history = [{dt:nowStr(),action:'เพิ่ม',user:'admin',note:'-'}];
+        fmtData.push(rec);
+    }
+    bootstrap.Modal.getInstance(document.getElementById('modalFormat')).hide();
+    renderFmt(fmtData);
+    updateFmtSummary();
+}
+
+// ============================================================
+// TAB 2: E-Signature
+// ============================================================
+function renderSign(data) {
+    const tbody = document.getElementById('signBody');
+    document.getElementById('signTblCount').textContent = data.length ? `แสดง ${data.length} รายการ` : '';
+    if (!data.length) { tbody.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-3">ไม่พบข้อมูล</td></tr>'; return; }
+    tbody.innerHTML = data.map((r,i) => {
+        const rowCls = r.status==='cancelled' ? 'table-secondary text-muted' : r.status==='suspended' ? 'table-warning' : '';
+        const signImg = r.signFile
+            ? `<span class="badge bg-light text-dark border"><i class="ri-image-line me-1"></i>${r.signFile}</span>`
+            : '<span class="text-muted small">-</span>';
+        const fmtTags = (r.fmtTypes||[]).map(f=>`<span class="badge esign-badge ${FMT_CLASSES[f]||''} me-1">${FMT_LABELS[f]||f}</span>`).join('');
+        let actions = `<button class="btn btn-xs btn-outline-secondary me-1" title="ประวัติ" onclick="openHistory('sign',${r.id})"><i class="ri-history-line"></i></button>`;
+        if (r.status !== 'cancelled') {
+            actions = `<button class="btn btn-xs btn-outline-primary me-1" title="แก้ไข" onclick="openEditSign(${r.id})"><i class="ri-edit-line"></i></button>` + actions;
+            if (r.status === 'active') {
+                actions += `<button class="btn btn-xs btn-outline-warning me-1" title="ระงับ" onclick="openSC('sign',${r.id},'suspend')"><i class="ri-pause-line"></i></button>`;
+                actions += `<button class="btn btn-xs btn-outline-danger" title="ยกเลิก" onclick="openSC('sign',${r.id},'cancel')"><i class="ri-close-line"></i></button>`;
+            } else if (r.status === 'suspended') {
+                actions += `<button class="btn btn-xs btn-outline-success me-1" title="ปลดระงับ" onclick="openSC('sign',${r.id},'restore')"><i class="ri-play-line"></i></button>`;
+                actions += `<button class="btn btn-xs btn-outline-danger" title="ยกเลิก" onclick="openSC('sign',${r.id},'cancel')"><i class="ri-close-line"></i></button>`;
+            }
         }
-    </script>
+        return `<tr class="${rowCls}">
+            <td class="text-center text-muted">${i+1}</td>
+            <td>
+                <div class="fw-semibold">${r.name}</div>
+                <small class="text-muted">${r.position}</small>
+            </td>
+            <td><small>${r.division}</small></td>
+            <td class="text-center">${signImg}${r.showOnDoc?'<br/><small class="text-success" style="font-size:0.72rem;"><i class="ri-eye-line"></i> แสดงบนเอกสาร</small>':''}</td>
+            <td class="text-center">${r.effStart||'-'}</td>
+            <td class="text-center">${r.effEnd||'ไม่กำหนด'}</td>
+            <td class="text-center">${fmtTags}</td>
+            <td class="text-center">${statusBadge(r.status)}</td>
+            <td class="text-center" style="white-space:nowrap;">${actions}</td>
+        </tr>`;
+    }).join('');
+}
+
+function updateSignSummary() {
+    document.getElementById('sCntAll').textContent    = signData.length;
+    document.getElementById('sCntActive').textContent = signData.filter(r=>r.status==='active').length;
+    document.getElementById('sCntSusp').textContent   = signData.filter(r=>r.status==='suspended').length;
+    document.getElementById('sCntCancel').textContent = signData.filter(r=>r.status==='cancelled').length;
+}
+
+function applySignFilter() {
+    const fDiv    = document.getElementById('sfDivision').value;
+    const fStatus = document.getElementById('sfStatus').value;
+    const fName   = document.getElementById('sfName').value.trim().toLowerCase();
+    const filtered = signData.filter(r => {
+        if (fDiv    && r.division !== fDiv)     return false;
+        if (fStatus && r.status   !== fStatus)  return false;
+        if (fName   && !r.name.toLowerCase().includes(fName)) return false;
+        return true;
+    });
+    renderSign(filtered);
+}
+
+function clearSignFilters() {
+    ['sfDivision','sfStatus'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('sfName').value = '';
+    renderSign(signData);
+}
+
+document.getElementById('btnAddSign').addEventListener('click', function() { resetSignForm(); document.getElementById('modalSignTitle').textContent = 'เพิ่มลายมือชื่ออิเล็กทรอนิกส์'; });
+
+function resetSignForm() {
+    document.getElementById('signEditId').value = '';
+    ['fldSignName','fldSignPosition','fldSignCertSerial','fldSignCA','fldSignRemark','fldSignStart','fldSignEnd','fldSignCurrentFile'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('fldSignDivision').value = '';
+    document.getElementById('fldSignStatus').value = 'active';
+    document.getElementById('fldSignShowOnDoc').checked = true;
+    document.getElementById('signPreviewImg').style.display = 'none';
+    document.getElementById('signPreviewText').style.display = '';
+}
+
+function openEditSign(id) {
+    const r = signData.find(x => x.id === id);
+    if (!r) return;
+    document.getElementById('signEditId').value = id;
+    document.getElementById('modalSignTitle').textContent = 'แก้ไขลายมือชื่ออิเล็กทรอนิกส์';
+    document.getElementById('fldSignName').value = r.name;
+    document.getElementById('fldSignPosition').value = r.position;
+    document.getElementById('fldSignDivision').value = r.division;
+    document.getElementById('fldSignStart').value = r.effStart;
+    document.getElementById('fldSignEnd').value = r.effEnd;
+    document.getElementById('fldSignStatus').value = r.status;
+    document.getElementById('fldSignCertSerial').value = r.certSerial || '';
+    document.getElementById('fldSignCA').value = r.ca || '';
+    document.getElementById('fldSignRemark').value = r.remark || '';
+    document.getElementById('fldSignShowOnDoc').checked = r.showOnDoc;
+    document.getElementById('fldSignCurrentFile').value = r.signFile || '';
+    // fmtTypes multi-select
+    const sel = document.getElementById('fldSignFmtType');
+    Array.from(sel.options).forEach(o => { o.selected = (r.fmtTypes||[]).includes(o.value); });
+    document.getElementById('signPreviewImg').style.display = 'none';
+    document.getElementById('signPreviewText').style.display = '';
+    new bootstrap.Modal(document.getElementById('modalESign')).show();
+}
+
+function previewSign(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+        const img = document.getElementById('signPreviewImg');
+        img.src = e.target.result;
+        img.style.display = '';
+        document.getElementById('signPreviewText').style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+}
+
+function saveSign() {
+    const name = document.getElementById('fldSignName').value.trim();
+    const pos  = document.getElementById('fldSignPosition').value.trim();
+    const div  = document.getElementById('fldSignDivision').value;
+    if (!name || !pos || !div) {
+        if (!name) document.getElementById('fldSignName').classList.add('is-invalid');
+        if (!pos)  document.getElementById('fldSignPosition').classList.add('is-invalid');
+        if (!div)  document.getElementById('fldSignDivision').classList.add('is-invalid');
+        return;
+    }
+    ['fldSignName','fldSignPosition','fldSignDivision'].forEach(id => document.getElementById(id).classList.remove('is-invalid'));
+
+    const editId = parseInt(document.getElementById('signEditId').value) || 0;
+    const fmtSel = document.getElementById('fldSignFmtType');
+    const fmtTypes = Array.from(fmtSel.selectedOptions).map(o => o.value);
+
+    const rec = {
+        name, pos, position: pos,
+        division: div,
+        signFile: document.getElementById('fldSignCurrentFile').value || document.getElementById('fldSignFile').value,
+        showOnDoc: document.getElementById('fldSignShowOnDoc').checked,
+        fmtTypes,
+        effStart: document.getElementById('fldSignStart').value,
+        effEnd:   document.getElementById('fldSignEnd').value,
+        status:   document.getElementById('fldSignStatus').value,
+        certSerial: document.getElementById('fldSignCertSerial').value,
+        ca:   document.getElementById('fldSignCA').value,
+        remark: document.getElementById('fldSignRemark').value
+    };
+
+    if (editId) {
+        const idx = signData.findIndex(r => r.id === editId);
+        rec.id = editId;
+        rec.history = signData[idx].history.concat([{dt:nowStr(),action:'แก้ไข',user:'admin',note:'-'}]);
+        signData[idx] = rec;
+    } else {
+        rec.id = signNextId++;
+        rec.history = [{dt:nowStr(),action:'เพิ่ม',user:'admin',note:'-'}];
+        signData.push(rec);
+    }
+    bootstrap.Modal.getInstance(document.getElementById('modalESign')).hide();
+    renderSign(signData);
+    updateSignSummary();
+}
+
+// ============================================================
+// Shared: Suspend / Cancel / Restore
+// ============================================================
+const SC_CONFIG = {
+    suspend: { title:'ระงับการใช้งาน', cls:'bg-warning text-dark', btnCls:'btn-warning', btnTxt:'ยืนยันระงับ', newStatus:'suspended', histAction:'ระงับ' },
+    cancel:  { title:'ยกเลิก',         cls:'bg-danger',            btnCls:'btn-danger',  btnTxt:'ยืนยันยกเลิก', newStatus:'cancelled', histAction:'ยกเลิก' },
+    restore: { title:'ปลดระงับ',       cls:'bg-success',           btnCls:'btn-success', btnTxt:'ยืนยันปลดระงับ', newStatus:'active',  histAction:'ปลดระงับ' }
+};
+
+function openSC(type, id, action) {
+    const cfg = SC_CONFIG[action];
+    const data = type === 'fmt' ? fmtData : signData;
+    const r = data.find(x => x.id === id);
+    if (!r) return;
+    document.getElementById('scId').value = id;
+    document.getElementById('scType').value = type;
+    document.getElementById('scAction').value = action;
+    document.getElementById('scModalHeader').className = `modal-header py-2 ${cfg.cls}`;
+    document.getElementById('scModalTitle').textContent = cfg.title;
+    document.getElementById('scTargetName').innerHTML = `<strong>รายการ:</strong> ${type==='fmt'?r.licLabel:r.name}`;
+    document.getElementById('scConfirmBtn').className = `btn btn-sm ${cfg.btnCls}`;
+    document.getElementById('scConfirmBtn').textContent = cfg.btnTxt;
+    document.getElementById('scReason').value = '';
+    document.getElementById('scReason').classList.remove('is-invalid');
+    new bootstrap.Modal(document.getElementById('modalStatusChange')).show();
+}
+
+function confirmStatusChange() {
+    const reason = document.getElementById('scReason').value.trim();
+    if (!reason) { document.getElementById('scReason').classList.add('is-invalid'); return; }
+    document.getElementById('scReason').classList.remove('is-invalid');
+    const id     = parseInt(document.getElementById('scId').value);
+    const type   = document.getElementById('scType').value;
+    const action = document.getElementById('scAction').value;
+    const cfg    = SC_CONFIG[action];
+    const arr    = type === 'fmt' ? fmtData : signData;
+    const idx    = arr.findIndex(r => r.id === id);
+    if (idx >= 0) {
+        arr[idx].status = cfg.newStatus;
+        arr[idx].history.push({dt:nowStr(), action:cfg.histAction, user:'admin', note:reason});
+    }
+    bootstrap.Modal.getInstance(document.getElementById('modalStatusChange')).hide();
+    if (type === 'fmt')  { renderFmt(fmtData);   updateFmtSummary(); }
+    else                 { renderSign(signData);  updateSignSummary(); }
+}
+
+// ============================================================
+// Shared: History
+// ============================================================
+function openHistory(type, id) {
+    const arr = type === 'fmt' ? fmtData : signData;
+    const r   = arr.find(x => x.id === id);
+    if (!r) return;
+    const tbody = document.getElementById('historyBody');
+    tbody.innerHTML = (r.history||[]).slice().reverse().map(h =>
+        `<tr><td class="text-nowrap">${h.dt}</td><td class="text-center"><span class="badge ${ACT_COLORS[h.action]||'bg-secondary'}">${h.action}</span></td><td>${h.user}</td><td>${h.note}</td></tr>`
+    ).join('') || '<tr><td colspan="4" class="text-muted text-center">ไม่มีประวัติ</td></tr>';
+    new bootstrap.Modal(document.getElementById('modalHistory')).show();
+}
+
+// ============================================================
+// Init
+// ============================================================
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.flatpickr) flatpickr('.flatpickr-date', { dateFormat: 'd/m/Y' });
+    renderFmt(fmtData);   updateFmtSummary();
+    renderSign(signData); updateSignSummary();
+});
+</script>
 }

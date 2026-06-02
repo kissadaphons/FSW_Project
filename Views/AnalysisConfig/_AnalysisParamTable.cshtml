@@ -1,0 +1,77 @@
+@{
+    // Model is anonymous array — cast to dynamic enumerable
+    var items = Model as IEnumerable<dynamic> ?? Enumerable.Empty<dynamic>();
+}
+
+<div class="table-responsive">
+    <table class="table table-bordered table-sm mb-0" style="font-size:0.83rem;">
+        <thead class="table-light">
+            <tr>
+                <th class="text-center" style="width:40px;">ลำดับ</th>
+                <th style="width:80px;">รหัส</th>
+                <th>ชื่อพารามิเตอร์ (ไทย)</th>
+                <th>ชื่อพารามิเตอร์ (อังกฤษ)</th>
+                <th class="text-center">กลุ่ม</th>
+                <th class="text-center">หน่วยนับ</th>
+                <th class="text-center">ค่ามาตรฐาน</th>
+                <th>วิธีทดสอบ</th>
+                <th class="text-center">สถานะ</th>
+                <th class="text-center" style="width:100px;">จัดการ</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var p in items)
+            {
+                string catClass = ((string)p.Category) switch {
+                    "โรคสัตว์น้ำ"  => "bg-label-danger",
+                    "สารตกค้าง"    => "bg-label-warning",
+                    "โลหะหนัก"     => "bg-label-dark",
+                    "จุลชีววิทยา"  => "bg-label-info",
+                    _              => "bg-label-secondary"
+                };
+                <tr>
+                    <td class="text-center">@p.No</td>
+                    <td><span class="badge bg-label-secondary">@p.ParamCode</span></td>
+                    <td class="fw-semibold">@p.ParamNameTH</td>
+                    <td class="text-muted small">@p.ParamNameEN</td>
+                    <td class="text-center"><span class="badge @catClass">@p.Category</span></td>
+                    <td class="text-center fw-semibold">@p.Unit</td>
+                    <td class="text-center">
+                        <span class="badge bg-label-primary">@p.Standard</span>
+                        @if (p.StandardNum != null)
+                        {
+                            <small class="text-muted d-block">@p.StandardNum @p.Unit</small>
+                        }
+                    </td>
+                    <td class="small">@p.Method</td>
+                    <td class="text-center">
+                        @if ((bool)p.Active)
+                        { <span class="badge bg-label-success">ใช้งาน</span> }
+                        else
+                        { <span class="badge bg-label-secondary">ปิดใช้งาน</span> }
+                    </td>
+                    <td class="text-center">
+                        <div class="d-flex gap-1 justify-content-center">
+                            <a asp-controller="AnalysisConfig" asp-action="Edit" asp-route-id="@p.ParamCode"
+                               class="btn btn-icon btn-sm btn-outline-primary" title="แก้ไข">
+                                <i class="ri ri-edit-line"></i>
+                            </a>
+                            <button type="button" class="btn btn-icon btn-sm btn-outline-danger btn-delete-param"
+                                    data-code="@p.ParamCode" data-name="@p.ParamNameTH" title="ลบ">
+                                <i class="ri ri-delete-bin-line"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            }
+            @if (!items.Any())
+            {
+                <tr>
+                    <td colspan="10" class="text-center text-muted py-4">
+                        <i class="ri ri-inbox-line fs-4 d-block mb-1"></i>ไม่มีข้อมูล
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

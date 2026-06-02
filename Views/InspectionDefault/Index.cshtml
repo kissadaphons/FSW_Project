@@ -2,186 +2,449 @@
     ViewData["Title"] = "กำหนดค่าเริ่มต้นการแจ้งตรวจสินค้า";
 }
 
+@section VendorStyles {
+    <link rel="stylesheet" href="~/vendor/libs/select2/select2.css" />
+    <link rel="stylesheet" href="~/vendor/libs/flatpickr/flatpickr.css" />
+}
+
+@section PageStyles {
+<style>
+    .nav-tabs .nav-link { font-size: 0.85rem; padding: 6px 14px; }
+    .table th, .table td { font-size: 0.82rem; vertical-align: middle; }
+    .section-header { background: #f8f9fa; border-left: 3px solid #696cff; padding: 6px 14px; font-weight: 600; font-size: 0.85rem; }
+    .btn-xs { padding: 2px 6px; font-size: 0.75rem; }
+    .linkage-card { border-radius: 10px; transition: box-shadow .2s; }
+    .linkage-card:hover { box-shadow: 0 4px 14px rgba(0,0,0,.1); }
+    .status-ok    { color: #28a745; font-weight: 600; }
+    .status-warn  { color: #ffc107; font-weight: 600; }
+    .status-error { color: #dc3545; font-weight: 600; }
+    .pulse-ok    { width:10px;height:10px;border-radius:50%;background:#28a745;display:inline-block;margin-right:5px;animation:pulseOk 2s infinite; }
+    .pulse-error { width:10px;height:10px;border-radius:50%;background:#dc3545;display:inline-block;margin-right:5px;animation:pulseErr 1s infinite; }
+    .pulse-warn  { width:10px;height:10px;border-radius:50%;background:#ffc107;display:inline-block;margin-right:5px; }
+    @@keyframes pulseOk  { 0%,100%{opacity:1} 50%{opacity:.4} }
+    @@keyframes pulseErr { 0%,100%{opacity:1} 50%{opacity:.2} }
+    .badge-disease  { background:#fce4ec; color:#c62828; font-weight:600; }
+    .badge-residue  { background:#e8f5e9; color:#1b5e20; font-weight:600; }
+    .badge-mode-manual { background:#e3f2fd; color:#0d47a1; font-weight:600; }
+    .badge-mode-auto   { background:#e8f5e9; color:#1b5e20; font-weight:600; }
+    .badge-mode-semi   { background:#fff3e0; color:#e65100; font-weight:600; }
+</style>
+}
+
 <div class="container-xxl flex-grow-1 container-p-y">
 
-    <h4 class="fw-bold mb-1">กำหนดค่าเริ่มต้นการแจ้งตรวจสินค้า</h4>
-    <small class="text-muted d-block mb-4">กำหนดรายการตรวจวิเคราะห์ รูปแบบการอนุมัติ และการเชื่อมโยงข้อมูลใบขนสินค้า</small>
+    <h4 class="fw-bold mb-1"><i class="ri-microscope-line me-2 text-primary"></i>กำหนดค่าเริ่มต้นการแจ้งตรวจสินค้า</h4>
+    <small class="text-muted d-block mb-3">กำหนดรายการตรวจวิเคราะห์ รูปแบบการอนุมัติ และการเชื่อมโยงข้อมูลใบขนสินค้า</small>
 
-    <ul class="nav nav-tabs mb-4" role="tablist">
-        <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#tab-analysis-list">รายการตรวจวิเคราะห์</a></li>
-        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-approval-mode">รูปแบบการอนุมัติ</a></li>
-        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-linkage-status">สถานะการเชื่อมโยง</a></li>
+    <ul class="nav nav-tabs mb-0" id="inspDefTabs" role="tablist">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-analysis" type="button"><i class="ri-test-tube-line me-1"></i>รายการตรวจวิเคราะห์</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-approval" type="button"><i class="ri-checkbox-circle-line me-1"></i>รูปแบบการอนุมัติ</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-linkage" type="button"><i class="ri-links-line me-1"></i>สถานะการเชื่อมโยงข้อมูล</button></li>
     </ul>
 
-    <div class="tab-content">
+    <div class="tab-content border border-top-0 rounded-bottom bg-white p-3">
 
-        <!-- Tab 1: รายการตรวจวิเคราะห์ -->
-        <div class="tab-pane fade show active" id="tab-analysis-list">
-            <div class="card">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h6 class="mb-0">รายการตรวจวิเคราะห์โรค / ตรวจวิเคราะห์สารตกค้าง</h6>
-                    <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addAnalysisItemModal">
-                        <i class="ri-add-line me-1"></i>เพิ่ม
-                    </button>
-                </div>
-                <div class="card-datatable table-responsive pt-0">
-                    <table class="table table-bordered" style="font-size:0.82rem;">
-                        <thead class="table-light">
-                            <tr>
-                                <th class="text-center" style="width:50px;">#</th>
-                                <th>รายการตรวจวิเคราะห์</th>
-                                <th>ประเภท</th>
-                                <th>กลุ่มสัตว์น้ำ</th>
-                                <th>ชนิดสัตว์น้ำ</th>
-                                <th>พิกัดสินค้า</th>
-                                <th class="text-center" style="width:90px;">สถานะ</th>
-                                <th class="text-center" style="width:110px;">จัดการ</th>
-                            </tr>
-                        </thead>
-                        <tbody><tr><td class="text-center text-muted" colspan="8">ไม่พบข้อมูล</td></tr></tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
+        <!-- ===== TAB 1: รายการตรวจวิเคราะห์ (ข้อ 1) ===== -->
+        <div class="tab-pane fade show active" id="tab-analysis">
 
-        <!-- Tab 2: รูปแบบการอนุมัติ -->
-        <div class="tab-pane fade" id="tab-approval-mode">
-            <div class="card">
-                <div class="card-body">
-                    <h6 class="fw-semibold mb-3">รูปแบบการอนุมัติคำขอแจ้งตรวจสินค้า</h6>
-                    <div class="row g-3">
-                        <div class="col-md-5">
-                            <label class="form-label">หน่วยงาน</label>
-                            <select class="form-select" id="approvalAgency">
-                                <option value="">-- เลือกหน่วยงาน --</option>
+            <!-- Filter -->
+            <div class="card mb-3">
+                <div class="card-body py-2">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-2">
+                            <label class="form-label mb-1" style="font-size:0.8rem;">ประเภทการตรวจ</label>
+                            <select class="form-select form-select-sm" id="afType">
+                                <option value="">ทั้งหมด</option>
+                                <option value="disease">ตรวจวิเคราะห์โรค</option>
+                                <option value="residue">ตรวจวิเคราะห์สารตกค้าง</option>
                             </select>
                         </div>
-                        <div class="col-md-5">
-                            <label class="form-label">รูปแบบการอนุมัติ</label>
-                            <select class="form-select" id="approvalMode">
-                                <option value="manual">เจ้าหน้าที่อนุมัติเอง</option>
-                                <option value="auto">อนุมัติแบบอัตโนมัติ</option>
-                                <option value="semi">อนุมัติแบบกึ่งอัตโนมัติ</option>
+                        <div class="col-md-2">
+                            <label class="form-label mb-1" style="font-size:0.8rem;">กลุ่มสัตว์น้ำ</label>
+                            <select class="form-select form-select-sm" id="afGroup">
+                                <option value="">ทั้งหมด</option>
+                                <option>กุ้งทะเล</option>
+                                <option>ปลาทะเล</option>
+                                <option>ปลาน้ำจืด</option>
+                                <option>หอย</option>
+                                <option>ปู / กั้ง</option>
+                                <option>สัตว์น้ำอื่น ๆ</option>
                             </select>
                         </div>
-                        <div class="col-md-2 d-flex align-items-end">
-                            <button class="btn btn-primary w-100">
-                                <i class="ri-save-line me-1"></i>บันทึก
+                        <div class="col-md-2">
+                            <label class="form-label mb-1" style="font-size:0.8rem;">สถานะ</label>
+                            <select class="form-select form-select-sm" id="afStatus">
+                                <option value="">ทั้งหมด</option>
+                                <option value="active">ใช้งาน</option>
+                                <option value="cancelled">ยกเลิก</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label mb-1" style="font-size:0.8rem;">ค้นหารายการ / HS Code</label>
+                            <input type="text" class="form-control form-control-sm" id="afKeyword" placeholder="ค้นหา..." />
+                        </div>
+                        <div class="col-md-3 d-flex gap-1 align-items-end">
+                            <button class="btn btn-sm btn-primary" onclick="applyAFilter()"><i class="ri-search-line"> ค้นหา</i></button>
+                            <button class="btn btn-sm btn-outline-secondary" onclick="clearAFilter()"><i class="ri-refresh-line"> รีเฟรช</i></button>
+                            <button class="btn btn-sm btn-success ms-auto" id="btnAddAnalysis" data-bs-toggle="modal" data-bs-target="#modalAnalysis">
+                                <i class="ri-add-line"></i> เพิ่ม
                             </button>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <!-- Tab 3: สถานะการเชื่อมโยง -->
-        <div class="tab-pane fade" id="tab-linkage-status">
+            <!-- Summary -->
+            <div class="row g-3 mb-3">
+                <div class="col-6 col-md-3"><div class="card border-0 shadow-sm text-center py-2"><div style="font-size:1.6rem;font-weight:700;" class="text-dark" id="aCntAll">0</div><div class="text-muted small">ทั้งหมด</div></div></div>
+                <div class="col-6 col-md-3"><div class="card border-0 shadow-sm text-center py-2"><div style="font-size:1.6rem;font-weight:700;" class="text-danger" id="aCntDisease">0</div><div class="text-muted small">ตรวจโรค</div></div></div>
+                <div class="col-6 col-md-3"><div class="card border-0 shadow-sm text-center py-2"><div style="font-size:1.6rem;font-weight:700;" class="text-success" id="aCntResidue">0</div><div class="text-muted small">ตรวจสารตกค้าง</div></div></div>
+                <div class="col-6 col-md-3"><div class="card border-0 shadow-sm text-center py-2"><div style="font-size:1.6rem;font-weight:700;" class="text-secondary" id="aCntCancel">0</div><div class="text-muted small">ยกเลิก</div></div></div>
+            </div>
+
+            <!-- Table -->
             <div class="card">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h6 class="mb-0">สถานะการเชื่อมโยงข้อมูล</h6>
-                    <button class="btn btn-sm btn-outline-primary">
-                        <i class="ri-refresh-line me-1"></i>รีเฟรช
-                    </button>
+                <div class="card-header d-flex justify-content-between py-2">
+                    <h6 class="mb-0"><i class="ri-test-tube-line me-1 text-primary"></i>รายการตรวจวิเคราะห์โรค / สารตกค้าง</h6>
+                    <small class="text-muted" id="aTblCount"></small>
                 </div>
-                <div class="card-body">
-                    <div class="row g-3">
-                        <div class="col-md-4">
-                            <div class="d-flex align-items-center p-3 border rounded">
-                                <div class="flex-shrink-0 me-3">
-                                    <span class="badge bg-label-success p-2"><i class="ri-building-line" style="font-size:1.3rem;"></i></span>
-                                </div>
-                                <div>
-                                    <div class="fw-semibold">ใบขนสินค้า (กรมศุลกากร)</div>
-                                    <small class="text-muted" id="customsStatus">ตรวจสอบ...</small>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="d-flex align-items-center p-3 border rounded">
-                                <div class="flex-shrink-0 me-3">
-                                    <span class="badge bg-label-info p-2"><i class="ri-global-line" style="font-size:1.3rem;"></i></span>
-                                </div>
-                                <div>
-                                    <div class="fw-semibold">ATIGA e-Form D</div>
-                                    <small class="text-muted" id="atiigaStatus">ตรวจสอบ...</small>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="d-flex align-items-center p-3 border rounded">
-                                <div class="flex-shrink-0 me-3">
-                                    <span class="badge bg-label-warning p-2"><i class="ri-exchange-line" style="font-size:1.3rem;"></i></span>
-                                </div>
-                                <div>
-                                    <div class="fw-semibold">THAI NSW</div>
-                                    <small class="text-muted" id="nswStatus">ตรวจสอบ...</small>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="mt-4">
-                        <h6 class="fw-semibold mb-2">บันทึกการเชื่อมโยง</h6>
-                        <table class="table table-sm table-bordered" style="font-size:0.82rem;">
-                            <thead class="table-light">
-                                <tr>
-                                    <th>วันที่/เวลา</th>
-                                    <th>ระบบ</th>
-                                    <th>สถานะ</th>
-                                    <th>สาเหตุ</th>
-                                    <th class="text-center" style="width:110px;">ดำเนินการ</th>
-                                </tr>
-                            </thead>
-                            <tbody><tr><td class="text-center text-muted" colspan="5">ไม่พบข้อมูล</td></tr></tbody>
-                        </table>
-                    </div>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="text-center" style="width:38px;">#</th>
+                                <th>รายการตรวจวิเคราะห์</th>
+                                <th class="text-center" style="width:130px;">ประเภท</th>
+                                <th style="width:120px;">กลุ่มสัตว์น้ำ</th>
+                                <th>ชนิดสัตว์น้ำ</th>
+                                <th style="width:160px;">พิกัดสินค้า (HS)</th>
+                                <th style="width:110px;">วิธีทดสอบ</th>
+                                <th class="text-center" style="width:80px;">สถานะ</th>
+                                <th class="text-center" style="width:100px;">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="analysisTblBody"></tbody>
+                    </table>
                 </div>
             </div>
         </div>
 
-    </div>
-</div>
+        <!-- ===== TAB 2: รูปแบบการอนุมัติ (ข้อ 2) ===== -->
+        <div class="tab-pane fade" id="tab-approval">
 
-<!-- Add Analysis Item Modal -->
-<div class="modal fade" id="addAnalysisItemModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
+            <!-- Info Alert -->
+            <div class="alert alert-info d-flex gap-2 align-items-start mb-3 py-2" style="font-size:0.82rem;">
+                <i class="ri-information-line fs-5 mt-1 flex-shrink-0"></i>
+                <div>
+                    <strong>รูปแบบการอนุมัติ:</strong>
+                    <strong>เจ้าหน้าที่อนุมัติเอง</strong> = เจ้าหน้าที่ตรวจสอบและอนุมัติทุกคำขอ |
+                    <strong>อัตโนมัติทั้งกระบวนการ</strong> = ระบบอนุมัติและออกใบแจ้งตรวจทันที |
+                    <strong>กึ่งอัตโนมัติ</strong> = ระบบรับคำขอแต่เจ้าหน้าที่ยืนยันขั้นสุดท้าย
+                </div>
+            </div>
+
+            <!-- Filter -->
+            <div class="card mb-3">
+                <div class="card-body py-2">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-3">
+                            <label class="form-label mb-1" style="font-size:0.8rem;">หน่วยงาน/ด่าน</label>
+                            <select class="form-select form-select-sm" id="apfAgency">
+                                <option value="">ทั้งหมด</option>
+                                <option>ด่านตรวจสัตว์น้ำสุวรรณภูมิ</option>
+                                <option>ด่านตรวจสัตว์น้ำแหลมฉบัง</option>
+                                <option>ด่านตรวจสัตว์น้ำกรุงเทพ (ท่าเรือ)</option>
+                                <option>ด่านตรวจสัตว์น้ำหาดใหญ่</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label mb-1" style="font-size:0.8rem;">รูปแบบการอนุมัติ</label>
+                            <select class="form-select form-select-sm" id="apfMode">
+                                <option value="">ทั้งหมด</option>
+                                <option value="manual">เจ้าหน้าที่อนุมัติเอง</option>
+                                <option value="auto">อัตโนมัติทั้งกระบวนการ</option>
+                                <option value="semi">กึ่งอัตโนมัติ</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2 d-flex gap-1 align-items-end">
+                            <button class="btn btn-sm btn-primary" onclick="applyApFilter()"><i class="ri-search-line"></i></button>
+                            <button class="btn btn-sm btn-outline-secondary" onclick="clearApFilter()"><i class="ri-refresh-line"></i></button>
+                            <button class="btn btn-sm btn-success ms-auto" id="btnAddApproval" data-bs-toggle="modal" data-bs-target="#modalApproval">
+                                <i class="ri-add-line"></i> เพิ่ม
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header d-flex justify-content-between py-2">
+                    <h6 class="mb-0"><i class="ri-checkbox-circle-line me-1 text-primary"></i>การกำหนดรูปแบบการอนุมัติตามหน่วยงาน/ประเภทคำขอ</h6>
+                    <small class="text-muted" id="apTblCount"></small>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="text-center" style="width:38px;">#</th>
+                                <th>หน่วยงาน / ด่านตรวจสัตว์น้ำ</th>
+                                <th style="width:140px;">ประเภทคำขอ</th>
+                                <th class="text-center" style="width:160px;">รูปแบบการอนุมัติ</th>
+                                <th style="width:160px;">เงื่อนไขพิเศษ</th>
+                                <th class="text-center" style="width:110px;">วันที่เริ่มมีผล</th>
+                                <th class="text-center" style="width:80px;">สถานะ</th>
+                                <th class="text-center" style="width:100px;">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="approvalTblBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== TAB 3: สถานะการเชื่อมโยงข้อมูล (ข้อ 3) ===== -->
+        <div class="tab-pane fade" id="tab-linkage">
+
+            <!-- Realtime Status Cards -->
+            <div class="row g-3 mb-3">
+                <div class="col-md-4">
+                    <div class="card linkage-card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <div class="fw-semibold"><i class="ri-building-line text-primary me-1"></i>ใบขนสินค้า (กรมศุลกากร)</div>
+                                    <small class="text-muted">Customs NSW API</small>
+                                </div>
+                                <span id="customsIndicator" class="badge bg-success">Online</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <small class="text-muted">สถานะ:</small>
+                                <span id="customsStatusTxt" class="status-ok"><span class="pulse-ok"></span>เชื่อมโยงปกติ</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-1">
+                                <small class="text-muted">ตรวจสอบล่าสุด:</small>
+                                <small id="customsLastCheck">28/04/2569 09:15</small>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <small class="text-muted">Response time:</small>
+                                <small class="text-success fw-semibold">245 ms</small>
+                            </div>
+                            <div class="d-flex gap-1">
+                                <button class="btn btn-xs btn-outline-primary flex-fill" onclick="retryLink('customs')"><i class="ri-refresh-line me-1"></i>ทดสอบเชื่อมโยง</button>
+                                <button class="btn btn-xs btn-outline-secondary" onclick="viewLinkLog('customs')" title="บันทึก"><i class="ri-history-line"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card linkage-card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <div class="fw-semibold"><i class="ri-global-line text-info me-1"></i>ATIGA e-Form D</div>
+                                    <small class="text-muted">ASEAN Single Window</small>
+                                </div>
+                                <span id="atiigaIndicator" class="badge bg-warning text-dark">Warning</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <small class="text-muted">สถานะ:</small>
+                                <span id="atiigaStatusTxt" class="status-warn"><span class="pulse-warn"></span>ตอบกลับล่าช้า</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-1">
+                                <small class="text-muted">ตรวจสอบล่าสุด:</small>
+                                <small id="atiigaLastCheck">28/04/2569 09:10</small>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <small class="text-muted">Response time:</small>
+                                <small class="text-warning fw-semibold">3,420 ms</small>
+                            </div>
+                            <div class="d-flex gap-1">
+                                <button class="btn btn-xs btn-outline-warning flex-fill" onclick="retryLink('atiga')"><i class="ri-refresh-line me-1"></i>ขอเชื่อมโยงซ้ำ</button>
+                                <button class="btn btn-xs btn-outline-secondary" onclick="viewLinkLog('atiga')" title="บันทึก"><i class="ri-history-line"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card linkage-card border-0 shadow-sm h-100 border-danger border-opacity-50">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <div class="fw-semibold"><i class="ri-exchange-line text-danger me-1"></i>THAI NSW (ใบรับรอง)</div>
+                                    <small class="text-muted">National Single Window</small>
+                                </div>
+                                <span id="nswIndicator" class="badge bg-danger">Error</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <small class="text-muted">สถานะ:</small>
+                                <span id="nswStatusTxt" class="status-error"><span class="pulse-error"></span>เชื่อมโยงไม่สำเร็จ</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-1">
+                                <small class="text-muted">ตรวจสอบล่าสุด:</small>
+                                <small id="nswLastCheck">28/04/2569 08:55</small>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <small class="text-muted">สาเหตุ:</small>
+                                <small class="text-danger fw-semibold">Connection timeout (30s)</small>
+                            </div>
+                            <div class="d-flex gap-1">
+                                <button class="btn btn-xs btn-outline-danger flex-fill" onclick="retryLink('nsw')"><i class="ri-repeat-line me-1"></i>ขอเชื่อมโยงซ้ำ</button>
+                                <button class="btn btn-xs btn-outline-secondary" onclick="viewLinkLog('nsw')" title="บันทึก"><i class="ri-history-line"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alert: NSW Error Detail -->
+            <div class="alert alert-danger d-flex gap-2 align-items-start mb-3 py-2" id="nswErrorAlert" style="font-size:0.82rem;">
+                <i class="ri-error-warning-line fs-5 mt-1 flex-shrink-0"></i>
+                <div class="flex-grow-1">
+                    <strong>พบปัญหาการเชื่อมโยง THAI NSW:</strong>
+                    การเชื่อมโยงล้มเหลวตั้งแต่ 28/04/2569 08:55 — Connection timeout (HTTP 504)
+                    กรุณาตรวจสอบ Network/Firewall หรือติดต่อ ETDA
+                    <div class="mt-1">
+                        <button class="btn btn-xs btn-danger me-1" onclick="retryLink('nsw')"><i class="ri-repeat-line me-1"></i>ขอเชื่อมโยงซ้ำอัตโนมัติ</button>
+                        <button class="btn btn-xs btn-outline-secondary" onclick="openDiagnose('nsw')"><i class="ri-stethoscope-line me-1"></i>วินิจฉัยปัญหา</button>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" onclick="document.getElementById('nswErrorAlert').style.display='none'"></button>
+            </div>
+
+            <!-- Filter & Log Table -->
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center py-2">
+                    <h6 class="mb-0"><i class="ri-file-list-line me-1 text-primary"></i>บันทึกการเชื่อมโยงข้อมูล (Transaction Log)</h6>
+                    <div class="d-flex gap-2 align-items-center">
+                        <select class="form-select form-select-sm" id="logFilterSys" style="width:160px;" onchange="filterLog()">
+                            <option value="">ทุกระบบ</option>
+                            <option value="customs">กรมศุลกากร</option>
+                            <option value="atiga">ATIGA e-Form D</option>
+                            <option value="nsw">THAI NSW</option>
+                        </select>
+                        <select class="form-select form-select-sm" id="logFilterStatus" style="width:130px;" onchange="filterLog()">
+                            <option value="">ทุกสถานะ</option>
+                            <option value="ok">สำเร็จ</option>
+                            <option value="timeout">Timeout</option>
+                            <option value="error">Error</option>
+                            <option value="retry">ขอซ้ำ</option>
+                        </select>
+                        <button class="btn btn-sm btn-outline-primary" onclick="refreshLog()"><i class="ri-refresh-line me-1"></i>รีเฟรช</button>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width:140px;">วันที่/เวลา</th>
+                                <th style="width:120px;">ระบบ</th>
+                                <th>เลขที่อ้างอิง / คำขอ</th>
+                                <th class="text-center" style="width:100px;">สถานะ</th>
+                                <th>สาเหตุ / รายละเอียด</th>
+                                <th style="width:80px;" class="text-center">Response (ms)</th>
+                                <th class="text-center" style="width:120px;">ดำเนินการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /tab-content -->
+</div><!-- /container -->
+
+<!-- ============================================================
+     Modal: รายการตรวจวิเคราะห์ Add/Edit
+     ============================================================ -->
+<div class="modal fade" id="modalAnalysis" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">เพิ่ม/แก้ไขรายการตรวจวิเคราะห์</h5>
+                <h5 class="modal-title" id="modalAnalysisTitle">เพิ่มรายการตรวจวิเคราะห์</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
+                <input type="hidden" id="aEditId" />
                 <div class="row g-3">
                     <div class="col-12">
-                        <label class="form-label">รายการตรวจวิเคราะห์ <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control" id="analysisItemName" required />
+                        <label class="form-label fw-semibold">ชื่อรายการตรวจวิเคราะห์ <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="aName" required placeholder="เช่น ตรวจหาเชื้อ WSSV ในกุ้ง" />
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label">ประเภท <span class="text-danger">*</span></label>
-                        <select class="form-select" id="analysisType" required>
-                            <option value="">-- เลือก --</option>
+                        <label class="form-label fw-semibold">ประเภทการตรวจ <span class="text-danger">*</span></label>
+                        <select class="form-select" id="aType" required>
+                            <option value="">-- เลือกประเภท --</option>
                             <option value="disease">ตรวจวิเคราะห์โรค</option>
                             <option value="residue">ตรวจวิเคราะห์สารตกค้าง</option>
                         </select>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label">กลุ่มสัตว์น้ำ</label>
-                        <select class="form-select" id="animalGroup">
-                            <option value="">-- ทั้งหมด --</option>
+                        <label class="form-label fw-semibold">กลุ่มสัตว์น้ำ</label>
+                        <select class="form-select" id="aGroup">
+                            <option value="">ทุกกลุ่ม</option>
+                            <option>กุ้งทะเล</option>
+                            <option>ปลาทะเล</option>
+                            <option>ปลาน้ำจืด</option>
+                            <option>หอย</option>
+                            <option>ปู / กั้ง</option>
+                            <option>สัตว์น้ำอื่น ๆ</option>
                         </select>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label">ชนิดสัตว์น้ำ</label>
-                        <select class="form-select" id="animalSpecies">
-                            <option value="">-- ทั้งหมด --</option>
-                        </select>
+                        <label class="form-label fw-semibold">ชนิดสัตว์น้ำ</label>
+                        <input type="text" class="form-control" id="aSpecies" placeholder="เช่น กุ้งขาวแวนนาไม, ปลาทูน่า" />
                     </div>
-                    <div class="col-md-6">
-                        <label class="form-label">พิกัดสินค้าประมง</label>
-                        <input type="text" class="form-control" id="hscode" placeholder="HS Code" />
+                    <!-- พิกัดสินค้า -->
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">พิกัดสินค้าประมง (HS Code) <small class="text-muted">(คั่นด้วยเครื่องหมาย , หรือเว้นวรรค)</small></label>
+                        <input type="text" class="form-control" id="aHsCode" placeholder="เช่น 0306.17, 0302.41, 1604" />
                     </div>
-                    <div class="col-md-3">
-                        <label class="form-label">สถานะ</label>
-                        <select class="form-select" id="analysisItemStatus">
+                    <!-- เงื่อนไขการบังคับตรวจ -->
+                    <div class="col-12">
+                        <div class="card border-primary">
+                            <div class="card-header bg-primary bg-opacity-10 py-2 fw-semibold text-primary" style="font-size:0.85rem;">
+                                <i class="ri-filter-3-line me-1"></i>เงื่อนไขการบังคับตรวจ (Trigger Conditions)
+                            </div>
+                            <div class="card-body">
+                                <div class="row g-2">
+                                    <div class="col-md-4">
+                                        <label class="form-label mb-1">ประเทศต้นทาง</label>
+                                        <input type="text" class="form-control form-control-sm" id="aOriginCountry" placeholder="ทุกประเทศ หรือระบุ เช่น VN, CN" />
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label mb-1">รูปแบบพิธีการ</label>
+                                        <select class="form-select form-select-sm" id="aMode">
+                                            <option value="">ทุกรูปแบบ</option>
+                                            <option>นำเข้า</option>
+                                            <option>ส่งออก</option>
+                                            <option>นำผ่าน</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label mb-1">ความถี่การสุ่มตรวจ (%)</label>
+                                        <input type="number" class="form-control form-control-sm" id="aSampleRate" min="0" max="100" placeholder="100 = ตรวจทุกครั้ง" />
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label mb-1">เงื่อนไขเพิ่มเติม / หมายเหตุ</label>
+                                        <textarea class="form-control form-control-sm" id="aCondition" rows="2" placeholder="เช่น ตรวจเฉพาะกุ้งสดแช่เย็น น้ำหนักต่อตู้ > 10 ตัน"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- วิธีทดสอบ -->
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">วิธีทดสอบมาตรฐาน</label>
+                        <input type="text" class="form-control" id="aMethod" placeholder="เช่น PCR, ELISA, LC-MS/MS" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">ห้องปฏิบัติการ</label>
+                        <input type="text" class="form-control" id="aLab" placeholder="เช่น กรมวิทยาศาสตร์การแพทย์" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">สถานะ</label>
+                        <select class="form-select" id="aStatus">
                             <option value="active">ใช้งาน</option>
                             <option value="cancelled">ยกเลิก</option>
                         </select>
@@ -190,19 +453,649 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
-                <button type="button" class="btn btn-primary" onclick="saveAnalysisItem()">
-                    <i class="ri-save-line me-1"></i>บันทึก
-                </button>
+                <button type="button" class="btn btn-primary" onclick="saveAnalysis()"><i class="ri-save-line me-1"></i>บันทึก</button>
             </div>
         </div>
     </div>
 </div>
 
+<!-- ============================================================
+     Modal: รูปแบบการอนุมัติ Add/Edit
+     ============================================================ -->
+<div class="modal fade" id="modalApproval" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalApprovalTitle">เพิ่มการกำหนดรูปแบบการอนุมัติ</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="apEditId" />
+                <div class="row g-3">
+                    <div class="col-md-7">
+                        <label class="form-label fw-semibold">หน่วยงาน / ด่านตรวจสัตว์น้ำ <span class="text-danger">*</span></label>
+                        <select class="form-select" id="apAgency" required>
+                            <option value="">-- เลือกหน่วยงาน --</option>
+                            <option>ด่านตรวจสัตว์น้ำสุวรรณภูมิ</option>
+                            <option>ด่านตรวจสัตว์น้ำแหลมฉบัง</option>
+                            <option>ด่านตรวจสัตว์น้ำกรุงเทพ (ท่าเรือ)</option>
+                            <option>ด่านตรวจสัตว์น้ำหาดใหญ่</option>
+                            <option>ด่านตรวจสัตว์น้ำภูเก็ต</option>
+                            <option>ด่านตรวจสัตว์น้ำเชียงราย</option>
+                            <option>ส่วนกลาง (สำนักงานใหญ่)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label fw-semibold">ประเภทคำขอ</label>
+                        <select class="form-select" id="apReqType">
+                            <option value="">ทุกประเภท</option>
+                            <option>นำเข้า</option>
+                            <option>ส่งออก</option>
+                            <option>นำผ่าน</option>
+                        </select>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label fw-semibold">รูปแบบการอนุมัติ <span class="text-danger">*</span></label>
+                        <select class="form-select" id="apMode" required onchange="onApModeChange(this)">
+                            <option value="">-- เลือกรูปแบบ --</option>
+                            <option value="manual">เจ้าหน้าที่อนุมัติเอง</option>
+                            <option value="auto">อัตโนมัติทั้งกระบวนการ</option>
+                            <option value="semi">กึ่งอัตโนมัติ</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">วันที่เริ่มมีผล <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control flatpickr-date" id="apEffStart" required placeholder="วว/ดด/ปปปป" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">สถานะ</label>
+                        <select class="form-select" id="apStatus">
+                            <option value="active">ใช้งาน</option>
+                            <option value="cancelled">ยกเลิก</option>
+                        </select>
+                    </div>
+                    <!-- Auto options -->
+                    <div class="col-12" id="apAutoPanel" style="display:none;">
+                        <div class="card border-success">
+                            <div class="card-header bg-success bg-opacity-10 py-2 fw-semibold text-success" style="font-size:0.85rem;">
+                                <i class="ri-robot-line me-1"></i>ตั้งค่าการอนุมัติอัตโนมัติ
+                            </div>
+                            <div class="card-body">
+                                <div class="row g-2">
+                                    <div class="col-md-6">
+                                        <label class="form-label mb-1">เงื่อนไขอนุมัติอัตโนมัติ</label>
+                                        <select class="form-select form-select-sm" id="apAutoCondition">
+                                            <option value="all">อนุมัติทุกคำขอ</option>
+                                            <option value="risk_low">เฉพาะคำขอความเสี่ยงต่ำ</option>
+                                            <option value="trusted">เฉพาะผู้นำเข้า/ส่งออกที่เชื่อถือได้</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label mb-1">ระยะเวลาออกใบแจ้งตรวจ (นาที)</label>
+                                        <input type="number" class="form-control form-control-sm" id="apAutoMinutes" value="5" min="1" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">เงื่อนไขพิเศษ / หมายเหตุ</label>
+                        <input type="text" class="form-control" id="apRemark" placeholder="ระบุเงื่อนไขเพิ่มเติม (ถ้ามี)" />
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-primary" onclick="saveApproval()"><i class="ri-save-line me-1"></i>บันทึก</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+     Modal: Cancel (shared)
+     ============================================================ -->
+<div class="modal fade" id="modalCancelItem" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger bg-opacity-10 py-2">
+                <h6 class="modal-title text-danger"><i class="ri-close-circle-line me-1"></i>ยืนยันยกเลิกรายการ</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-2 small" id="cancelItemName"></div>
+                <label class="form-label fw-semibold">เหตุผล <span class="text-danger">*</span></label>
+                <textarea class="form-control" id="cancelItemReason" rows="3" placeholder="ระบุเหตุผล..." required></textarea>
+                <input type="hidden" id="cancelItemSection" /><input type="hidden" id="cancelItemId" />
+            </div>
+            <div class="modal-footer py-2">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="confirmCancelItem()"><i class="ri-check-line me-1"></i>ยืนยัน</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+     Modal: History (shared)
+     ============================================================ -->
+<div class="modal fade" id="modalHistory" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-md modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header py-2">
+                <h6 class="modal-title"><i class="ri-history-line me-1"></i>ประวัติการดำเนินการ</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-0">
+                <table class="table table-sm mb-0" style="font-size:0.8rem;">
+                    <thead class="table-light">
+                        <tr><th style="width:130px;">วันที่/เวลา</th><th class="text-center" style="width:70px;">การกระทำ</th><th>ผู้ดำเนินการ</th><th>หมายเหตุ</th></tr>
+                    </thead>
+                    <tbody id="historyBody"></tbody>
+                </table>
+            </div>
+            <div class="modal-footer py-2"><button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">ปิด</button></div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+     Modal: วินิจฉัยปัญหา
+     ============================================================ -->
+<div class="modal fade" id="modalDiagnose" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header py-2 bg-warning bg-opacity-10">
+                <h6 class="modal-title"><i class="ri-stethoscope-line me-1 text-warning"></i>วินิจฉัยปัญหาการเชื่อมโยง</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="diagnoseResult">
+                    <div class="text-center py-4"><div class="spinner-border text-primary" role="status"></div><div class="mt-2 text-muted">กำลังวินิจฉัยปัญหา...</div></div>
+                </div>
+            </div>
+            <div class="modal-footer py-2">
+                <button class="btn btn-sm btn-warning" onclick="retryLink(document.getElementById('diagnoseSystem').value)"><i class="ri-repeat-line me-1"></i>ขอเชื่อมโยงซ้ำ</button>
+                <button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">ปิด</button>
+            </div>
+            <input type="hidden" id="diagnoseSystem" />
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+     Modal: Log
+     ============================================================ -->
+<div class="modal fade" id="modalLog" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header py-2">
+                <h6 class="modal-title" id="modalLogTitle"><i class="ri-file-list-line me-1"></i>บันทึกการเชื่อมโยง</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-0" id="modalLogBody"></div>
+            <div class="modal-footer py-2"><button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">ปิด</button></div>
+        </div>
+    </div>
+</div>
+
+@section VendorScripts {
+    <script src="~/vendor/libs/select2/select2.js"></script>
+    <script src="~/vendor/libs/flatpickr/flatpickr.js"></script>
+}
+
 @section PageScripts {
-    <script>
-        function saveAnalysisItem() {
-            // TODO: AJAX save
-            bootstrap.Modal.getInstance(document.getElementById('addAnalysisItemModal')).hide();
-        }
-    </script>
+<script>
+// ============================================================
+// UTILITY
+// ============================================================
+function nowStr() {
+    const d = new Date();
+    const p = n => String(n).padStart(2,'0');
+    return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()+543} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function statusBadge(s) {
+    return s==='active' ? '<span class="badge bg-success">ใช้งาน</span>' : '<span class="badge bg-secondary">ยกเลิก</span>';
+}
+const ACT_COLORS = {'เพิ่ม':'bg-success','แก้ไข':'bg-primary','ยกเลิก':'bg-danger'};
+function rowActs(section, id, status, label) {
+    const hist = `<button class="btn btn-xs btn-outline-secondary ms-1" onclick="openHistory('${section}',${id})"><i class="ri-history-line"></i> ประวัติ</button>`;
+    if (status==='cancelled') return hist;
+    return `<button class="btn btn-xs btn-outline-primary me-1" onclick="openEdit('${section}',${id})"><i class="ri-edit-line"></i> แก้ไข</button>${hist}<button class="btn btn-xs btn-outline-danger ms-1" onclick="openCancel('${section}',${id},'${label.replace(/'/g,'')}')"><i class="ri-close-line"></i> ยกเลิก</button>`;
+}
+
+// ============================================================
+// MOCK DATA — Analysis Items (ข้อ 1)
+// ============================================================
+let analysisData = [
+    { id:1, name:'ตรวจหาเชื้อ WSSV (White Spot Syndrome Virus)',     type:'disease', group:'กุ้งทะเล', species:'กุ้งขาวแวนนาไม', hsCode:'0306.17', originCountry:'ทุกประเทศ', mode:'นำเข้า', sampleRate:100, condition:'ตรวจทุกครั้งที่นำเข้า', method:'PCR', lab:'กรมวิทยาศาสตร์การแพทย์', status:'active', history:[{dt:'01/04/2569 09:00',action:'เพิ่ม',user:'admin',note:'-'}] },
+    { id:2, name:'ตรวจหาเชื้อ AHPND (Acute Hepatopancreatic Necrosis)', type:'disease', group:'กุ้งทะเล', species:'กุ้งทะเลทุกชนิด', hsCode:'0306.17, 0306.16', originCountry:'ทุกประเทศ', mode:'นำเข้า', sampleRate:50, condition:'สุ่มตรวจ 50% ของล็อต', method:'PCR', lab:'กรมวิทยาศาสตร์การแพทย์', status:'active', history:[{dt:'01/04/2569 09:05',action:'เพิ่ม',user:'admin',note:'-'}] },
+    { id:3, name:'ตรวจสารตกค้าง Chloramphenicol',   type:'residue', group:'กุ้งทะเล', species:'กุ้งขาวแวนนาไม', hsCode:'0306.17', originCountry:'VN, CN, IN', mode:'ส่งออก', sampleRate:20, condition:'เฉพาะสินค้าส่งออก EU', method:'LC-MS/MS', lab:'กองตรวจสอบคุณภาพสินค้าประมง', status:'active', history:[{dt:'01/04/2569 09:10',action:'เพิ่ม',user:'admin',note:'-'}] },
+    { id:4, name:'ตรวจสารตกค้าง Oxytetracycline',   type:'residue', group:'ปลาทะเล', species:'ปลาทูน่า, ปลาแมคเคอเรล', hsCode:'0302.41, 0302.44', originCountry:'ทุกประเทศ', mode:'ส่งออก', sampleRate:10, condition:'เฉพาะสินค้าส่งออก US', method:'HPLC', lab:'กองตรวจสอบคุณภาพสินค้าประมง', status:'active', history:[{dt:'01/04/2569 09:15',action:'เพิ่ม',user:'admin',note:'-'}] },
+    { id:5, name:'ตรวจหาเชื้อ Salmonella spp.',      type:'disease', group:'ปลาน้ำจืด', species:'ปลาทุกชนิด', hsCode:'0302, 0303', originCountry:'ทุกประเทศ', mode:'ทุกรูปแบบ', sampleRate:5, condition:'สุ่มตรวจ 5% ของล็อต', method:'Culture', lab:'กรมวิทยาศาสตร์การแพทย์', status:'active', history:[{dt:'01/04/2569 09:20',action:'เพิ่ม',user:'admin',note:'-'}] },
+    { id:6, name:'ตรวจสารตกค้าง Malachite Green',    type:'residue', group:'ปลาน้ำจืด', species:'ปลานิล, ปลาดุก', hsCode:'0302.89, 0302.84', originCountry:'CN', mode:'นำเข้า', sampleRate:100, condition:'นำเข้าจากจีน ตรวจทุกครั้ง', method:'LC-MS/MS', lab:'กองตรวจสอบคุณภาพสินค้าประมง', status:'active', history:[{dt:'01/04/2569 09:25',action:'เพิ่ม',user:'admin',note:'-'}] },
+    { id:7, name:'ตรวจหา Vibrio parahaemolyticus',    type:'disease', group:'หอย', species:'หอยนางรม, หอยแมลงภู่', hsCode:'0307.11, 0307.31', originCountry:'ทุกประเทศ', mode:'นำเข้า', sampleRate:30, condition:'ตรวจเฉพาะหอยบริโภคสด', method:'Culture/PCR', lab:'กรมวิทยาศาสตร์การแพทย์', status:'active', history:[{dt:'01/04/2569 09:30',action:'เพิ่ม',user:'admin',note:'-'}] },
+    { id:8, name:'ตรวจสารตกค้าง Nitrofuran',         type:'residue', group:'กุ้งทะเล', species:'กุ้งทะเลทุกชนิด', hsCode:'0306.17', originCountry:'ทุกประเทศ', mode:'ส่งออก', sampleRate:15, condition:'สุ่มตรวจ 15% ส่งออก JP, KR', method:'LC-MS/MS', lab:'กองตรวจสอบคุณภาพสินค้าประมง', status:'cancelled', history:[{dt:'01/04/2569 09:35',action:'เพิ่ม',user:'admin',note:'-'},{dt:'20/04/2569 10:00',action:'ยกเลิก',user:'supervisor',note:'รวมกับ Chloramphenicol Panel'}] }
+];
+let aNextId = 9;
+
+// ============================================================
+// MOCK DATA — Approval Config (ข้อ 2)
+// ============================================================
+let approvalData = [
+    { id:101, agency:'ด่านตรวจสัตว์น้ำสุวรรณภูมิ', reqType:'นำเข้า', mode:'manual', remark:'ทุกคำขอผ่านเจ้าหน้าที่', effStart:'01/01/2569', autoCondition:'', autoMinutes:'', status:'active', history:[{dt:'01/04/2569 09:00',action:'เพิ่ม',user:'admin',note:'-'}] },
+    { id:102, agency:'ด่านตรวจสัตว์น้ำสุวรรณภูมิ', reqType:'ส่งออก', mode:'auto', remark:'เฉพาะความเสี่ยงต่ำ', effStart:'01/04/2569', autoCondition:'risk_low', autoMinutes:'5', status:'active', history:[{dt:'01/04/2569 09:05',action:'เพิ่ม',user:'admin',note:'-'}] },
+    { id:103, agency:'ด่านตรวจสัตว์น้ำแหลมฉบัง', reqType:'นำเข้า', mode:'semi', remark:'ระบบรับ เจ้าหน้าที่ยืนยัน', effStart:'01/01/2569', autoCondition:'', autoMinutes:'', status:'active', history:[{dt:'01/04/2569 09:10',action:'เพิ่ม',user:'admin',note:'-'}] },
+    { id:104, agency:'ด่านตรวจสัตว์น้ำแหลมฉบัง', reqType:'ส่งออก', mode:'auto', remark:'อัตโนมัติทุกรายการ', effStart:'01/03/2569', autoCondition:'all', autoMinutes:'3', status:'active', history:[{dt:'01/04/2569 09:15',action:'เพิ่ม',user:'admin',note:'-'}] },
+    { id:105, agency:'ด่านตรวจสัตว์น้ำกรุงเทพ (ท่าเรือ)', reqType:'นำผ่าน', mode:'manual', remark:'-', effStart:'01/01/2569', autoCondition:'', autoMinutes:'', status:'active', history:[{dt:'01/04/2569 09:20',action:'เพิ่ม',user:'admin',note:'-'}] },
+    { id:106, agency:'ด่านตรวจสัตว์น้ำหาดใหญ่', reqType:'ทุกประเภท', mode:'semi', remark:'กึ่งอัตโนมัติ ตรวจสอบประวัติ', effStart:'01/02/2569', autoCondition:'', autoMinutes:'', status:'active', history:[{dt:'01/04/2569 09:25',action:'เพิ่ม',user:'admin',note:'-'}] }
+];
+let apNextId = 107;
+
+// ============================================================
+// MOCK DATA — Linkage Log (ข้อ 3)
+// ============================================================
+let logData = [
+    { id:201, system:'nsw',     sysLabel:'THAI NSW',          refNo:'INS-2026-01234', status:'error',   detail:'Connection timeout — HTTP 504 Gateway Timeout', ms:30000, dt:'28/04/2569 08:55' },
+    { id:202, system:'atiga',   sysLabel:'ATIGA e-Form D',    refNo:'IMP-2026-00489', status:'timeout', detail:'Response time เกินกำหนด (3,420 ms > threshold 2,000 ms)', ms:3420, dt:'28/04/2569 09:10' },
+    { id:203, system:'customs', sysLabel:'กรมศุลกากร',        refNo:'IMP-2026-00491', status:'ok',      detail:'สำเร็จ — ดึงข้อมูลใบขน 2 รายการ', ms:245, dt:'28/04/2569 09:15' },
+    { id:204, system:'customs', sysLabel:'กรมศุลกากร',        refNo:'IMP-2026-00490', status:'ok',      detail:'สำเร็จ — ดึงข้อมูลใบขน 1 รายการ', ms:318, dt:'28/04/2569 09:12' },
+    { id:205, system:'nsw',     sysLabel:'THAI NSW',          refNo:'INS-2026-01233', status:'retry',   detail:'ขอเชื่อมโยงซ้ำ (ครั้งที่ 2) — รอผลตอบกลับ', ms:0, dt:'28/04/2569 08:58' },
+    { id:206, system:'atiga',   sysLabel:'ATIGA e-Form D',    refNo:'IMP-2026-00487', status:'ok',      detail:'สำเร็จ — ดึง e-Form D ASEAN', ms:890, dt:'28/04/2569 08:45' },
+    { id:207, system:'customs', sysLabel:'กรมศุลกากร',        refNo:'EXP-2026-00321', status:'ok',      detail:'สำเร็จ — ส่งข้อมูลอนุมัติ', ms:201, dt:'28/04/2569 08:30' },
+    { id:208, system:'nsw',     sysLabel:'THAI NSW',          refNo:'INS-2026-01232', status:'error',   detail:'SSL Certificate expired — ติดต่อทีม NSW', ms:0, dt:'27/04/2569 16:00' },
+    { id:209, system:'customs', sysLabel:'กรมศุลกากร',        refNo:'IMP-2026-00480', status:'ok',      detail:'สำเร็จ', ms:289, dt:'27/04/2569 15:55' },
+    { id:210, system:'atiga',   sysLabel:'ATIGA e-Form D',    refNo:'IMP-2026-00479', status:'ok',      detail:'สำเร็จ — ASEAN SW ปกติ', ms:720, dt:'27/04/2569 15:30' }
+];
+
+// ============================================================
+// RENDER — Analysis
+// ============================================================
+const TYPE_LABELS = { disease:'ตรวจโรค', residue:'สารตกค้าง' };
+const TYPE_BADGE  = { disease:'badge-disease', residue:'badge-residue' };
+
+function renderAnalysis(data) {
+    const tbody = document.getElementById('analysisTblBody');
+    document.getElementById('aTblCount').textContent = data.length ? `แสดง ${data.length} รายการ` : '';
+    if (!data.length) { tbody.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-3">ไม่พบข้อมูล</td></tr>'; return; }
+    tbody.innerHTML = data.map((r,i) => {
+        const rowCls = r.status==='cancelled' ? 'table-secondary' : '';
+        return `<tr class="${rowCls}">
+            <td class="text-center text-muted">${i+1}</td>
+            <td>
+                <div class="fw-semibold">${r.name}</div>
+                <small class="text-muted">${r.condition||''} ${r.sampleRate?'| สุ่มตรวจ '+r.sampleRate+'%':''}</small>
+            </td>
+            <td class="text-center"><span class="badge ${TYPE_BADGE[r.type]||''}" style="font-size:0.75rem;">${TYPE_LABELS[r.type]||r.type}</span></td>
+            <td>${r.group||'-'}</td>
+            <td><small>${r.species||'ทุกชนิด'}</small></td>
+            <td><small><code>${r.hsCode||'-'}</code></small></td>
+            <td><small>${r.method||'-'}</small></td>
+            <td class="text-center">${statusBadge(r.status)}</td>
+            <td class="text-center" style="white-space:nowrap;">${rowActs('analysis',r.id,r.status,r.name)}</td>
+        </tr>`;
+    }).join('');
+}
+
+function updateAnalysisSummary() {
+    document.getElementById('aCntAll').textContent     = analysisData.length;
+    document.getElementById('aCntDisease').textContent = analysisData.filter(r=>r.type==='disease').length;
+    document.getElementById('aCntResidue').textContent = analysisData.filter(r=>r.type==='residue').length;
+    document.getElementById('aCntCancel').textContent  = analysisData.filter(r=>r.status==='cancelled').length;
+}
+
+function applyAFilter() {
+    const fType    = document.getElementById('afType').value;
+    const fGroup   = document.getElementById('afGroup').value;
+    const fStatus  = document.getElementById('afStatus').value;
+    const fKw      = document.getElementById('afKeyword').value.trim().toLowerCase();
+    renderAnalysis(analysisData.filter(r => {
+        if (fType   && r.type   !== fType)   return false;
+        if (fGroup  && r.group  !== fGroup)  return false;
+        if (fStatus && r.status !== fStatus) return false;
+        if (fKw && !r.name.toLowerCase().includes(fKw) && !r.hsCode.toLowerCase().includes(fKw)) return false;
+        return true;
+    }));
+}
+function clearAFilter() {
+    ['afType','afGroup','afStatus'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('afKeyword').value='';
+    renderAnalysis(analysisData);
+}
+
+// ============================================================
+// RENDER — Approval
+// ============================================================
+const AP_LABELS = { manual:'เจ้าหน้าที่อนุมัติเอง', auto:'อัตโนมัติทั้งกระบวนการ', semi:'กึ่งอัตโนมัติ' };
+const AP_BADGE  = { manual:'badge-mode-manual', auto:'badge-mode-auto', semi:'badge-mode-semi' };
+
+function renderApproval(data) {
+    const tbody = document.getElementById('approvalTblBody');
+    document.getElementById('apTblCount').textContent = data.length ? `แสดง ${data.length} รายการ` : '';
+    if (!data.length) { tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-3">ไม่พบข้อมูล</td></tr>'; return; }
+    tbody.innerHTML = data.map((r,i) => {
+        const rowCls = r.status==='cancelled' ? 'table-secondary' : '';
+        return `<tr class="${rowCls}">
+            <td class="text-center text-muted">${i+1}</td>
+            <td class="fw-semibold">${r.agency}</td>
+            <td class="text-center"><span class="badge bg-secondary">${r.reqType||'ทุกประเภท'}</span></td>
+            <td class="text-center"><span class="badge ${AP_BADGE[r.mode]||''}" style="font-size:0.75rem;padding:3px 8px;">${AP_LABELS[r.mode]||r.mode}</span></td>
+            <td><small>${r.remark||'-'}</small></td>
+            <td class="text-center">${r.effStart||'-'}</td>
+            <td class="text-center">${statusBadge(r.status)}</td>
+            <td class="text-center" style="white-space:nowrap;">${rowActs('approval',r.id,r.status,r.agency)}</td>
+        </tr>`;
+    }).join('');
+}
+
+function applyApFilter() {
+    const fAg   = document.getElementById('apfAgency').value;
+    const fMode = document.getElementById('apfMode').value;
+    renderApproval(approvalData.filter(r => {
+        if (fAg   && r.agency !== fAg)   return false;
+        if (fMode && r.mode   !== fMode) return false;
+        return true;
+    }));
+}
+function clearApFilter() {
+    ['apfAgency','apfMode'].forEach(id=>document.getElementById(id).value='');
+    renderApproval(approvalData);
+}
+
+function onApModeChange(sel) {
+    document.getElementById('apAutoPanel').style.display = sel.value==='auto' ? '' : 'none';
+}
+
+// ============================================================
+// RENDER — Linkage Log
+// ============================================================
+const LOG_BADGE = {
+    ok:      '<span class="badge bg-success">สำเร็จ</span>',
+    timeout: '<span class="badge bg-warning text-dark">Timeout</span>',
+    error:   '<span class="badge bg-danger">Error</span>',
+    retry:   '<span class="badge bg-info text-dark">ขอซ้ำ</span>'
+};
+const SYS_BADGE = {
+    customs: '<span class="badge bg-primary">กรมศุลกากร</span>',
+    atiga:   '<span class="badge bg-info text-dark">ATIGA</span>',
+    nsw:     '<span class="badge bg-dark">THAI NSW</span>'
+};
+
+function renderLog(data) {
+    const tbody = document.getElementById('logBody');
+    if (!data.length) { tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-3">ไม่พบข้อมูล</td></tr>'; return; }
+    tbody.innerHTML = data.map(r => {
+        const msCell = r.ms > 0 ? `<span class="${r.ms>2000?'text-danger':r.ms>1000?'text-warning':'text-success'} fw-semibold">${r.ms.toLocaleString()}</span>` : '<span class="text-muted">-</span>';
+        const retryBtn = (r.status==='error'||r.status==='timeout')
+            ? `<button class="btn btn-xs btn-outline-danger" onclick="retrySpecific(${r.id})"><i class="ri-repeat-line me-1"></i>ขอซ้ำ</button>`
+            : '';
+        return `<tr>
+            <td class="text-nowrap"><small>${r.dt}</small></td>
+            <td>${SYS_BADGE[r.system]||r.sysLabel}</td>
+            <td><small><code>${r.refNo}</code></small></td>
+            <td class="text-center">${LOG_BADGE[r.status]||r.status}</td>
+            <td><small>${r.detail}</small></td>
+            <td class="text-center">${msCell}</td>
+            <td class="text-center">${retryBtn}</td>
+        </tr>`;
+    }).join('');
+}
+
+function filterLog() {
+    const fSys    = document.getElementById('logFilterSys').value;
+    const fStatus = document.getElementById('logFilterStatus').value;
+    renderLog(logData.filter(r => {
+        if (fSys    && r.system !== fSys)     return false;
+        if (fStatus && r.status !== fStatus)  return false;
+        return true;
+    }));
+}
+
+function refreshLog() {
+    document.getElementById('logFilterSys').value = '';
+    document.getElementById('logFilterStatus').value = '';
+    renderLog(logData);
+}
+
+// ============================================================
+// ADD / EDIT
+// ============================================================
+let _editSection = null, _editId = null;
+
+function openEdit(section, id) {
+    _editSection = section; _editId = id;
+    if (section === 'analysis') {
+        const r = analysisData.find(x=>x.id===id) || {};
+        fillAnalysisForm(r);
+        document.getElementById('modalAnalysisTitle').textContent = 'แก้ไขรายการตรวจวิเคราะห์';
+        new bootstrap.Modal(document.getElementById('modalAnalysis')).show();
+    } else if (section === 'approval') {
+        const r = approvalData.find(x=>x.id===id) || {};
+        fillApprovalForm(r);
+        document.getElementById('modalApprovalTitle').textContent = 'แก้ไขการกำหนดรูปแบบการอนุมัติ';
+        new bootstrap.Modal(document.getElementById('modalApproval')).show();
+    }
+}
+
+document.getElementById('btnAddAnalysis').addEventListener('click', function() {
+    _editSection='analysis'; _editId=null;
+    clearAnalysisForm();
+    document.getElementById('modalAnalysisTitle').textContent = 'เพิ่มรายการตรวจวิเคราะห์';
+});
+document.getElementById('btnAddApproval').addEventListener('click', function() {
+    _editSection='approval'; _editId=null;
+    clearApprovalForm();
+    document.getElementById('modalApprovalTitle').textContent = 'เพิ่มการกำหนดรูปแบบการอนุมัติ';
+});
+
+function fillAnalysisForm(r) {
+    document.getElementById('aEditId').value      = r.id||'';
+    document.getElementById('aName').value        = r.name||'';
+    document.getElementById('aType').value        = r.type||'';
+    document.getElementById('aGroup').value       = r.group||'';
+    document.getElementById('aSpecies').value     = r.species||'';
+    document.getElementById('aHsCode').value      = r.hsCode||'';
+    document.getElementById('aOriginCountry').value = r.originCountry||'';
+    document.getElementById('aMode').value        = r.mode||'';
+    document.getElementById('aSampleRate').value  = r.sampleRate||'';
+    document.getElementById('aCondition').value   = r.condition||'';
+    document.getElementById('aMethod').value      = r.method||'';
+    document.getElementById('aLab').value         = r.lab||'';
+    document.getElementById('aStatus').value      = r.status||'active';
+}
+function clearAnalysisForm() { fillAnalysisForm({}); }
+
+function saveAnalysis() {
+    const name = document.getElementById('aName').value.trim();
+    const type = document.getElementById('aType').value;
+    if (!name||!type) { if(!name) document.getElementById('aName').classList.add('is-invalid'); if(!type) document.getElementById('aType').classList.add('is-invalid'); return; }
+    ['aName','aType'].forEach(id=>document.getElementById(id).classList.remove('is-invalid'));
+    const editId = parseInt(document.getElementById('aEditId').value)||0;
+    const rec = {
+        name, type,
+        group: document.getElementById('aGroup').value,
+        species: document.getElementById('aSpecies').value,
+        hsCode: document.getElementById('aHsCode').value,
+        originCountry: document.getElementById('aOriginCountry').value,
+        mode: document.getElementById('aMode').value,
+        sampleRate: document.getElementById('aSampleRate').value,
+        condition: document.getElementById('aCondition').value,
+        method: document.getElementById('aMethod').value,
+        lab: document.getElementById('aLab').value,
+        status: document.getElementById('aStatus').value
+    };
+    if (editId) {
+        const idx = analysisData.findIndex(r=>r.id===editId);
+        rec.id = editId; rec.history = analysisData[idx].history.concat([{dt:nowStr(),action:'แก้ไข',user:'admin',note:'-'}]);
+        analysisData[idx] = rec;
+    } else {
+        rec.id = aNextId++; rec.history = [{dt:nowStr(),action:'เพิ่ม',user:'admin',note:'-'}];
+        analysisData.push(rec);
+    }
+    bootstrap.Modal.getInstance(document.getElementById('modalAnalysis')).hide();
+    renderAnalysis(analysisData); updateAnalysisSummary();
+}
+
+function fillApprovalForm(r) {
+    document.getElementById('apEditId').value    = r.id||'';
+    document.getElementById('apAgency').value    = r.agency||'';
+    document.getElementById('apReqType').value   = r.reqType||'';
+    document.getElementById('apMode').value      = r.mode||'';
+    document.getElementById('apEffStart').value  = r.effStart||'';
+    document.getElementById('apStatus').value    = r.status||'active';
+    document.getElementById('apRemark').value    = r.remark||'';
+    document.getElementById('apAutoPanel').style.display = r.mode==='auto' ? '' : 'none';
+    if (r.mode==='auto') {
+        document.getElementById('apAutoCondition').value = r.autoCondition||'all';
+        document.getElementById('apAutoMinutes').value   = r.autoMinutes||'5';
+    }
+}
+function clearApprovalForm() { fillApprovalForm({}); document.getElementById('apAutoPanel').style.display='none'; }
+
+function saveApproval() {
+    const agency = document.getElementById('apAgency').value;
+    const mode   = document.getElementById('apMode').value;
+    if (!agency||!mode) { if(!agency) document.getElementById('apAgency').classList.add('is-invalid'); if(!mode) document.getElementById('apMode').classList.add('is-invalid'); return; }
+    ['apAgency','apMode'].forEach(id=>document.getElementById(id).classList.remove('is-invalid'));
+    const editId = parseInt(document.getElementById('apEditId').value)||0;
+    const rec = {
+        agency, mode,
+        reqType: document.getElementById('apReqType').value,
+        effStart: document.getElementById('apEffStart').value,
+        status: document.getElementById('apStatus').value,
+        remark: document.getElementById('apRemark').value,
+        autoCondition: document.getElementById('apAutoCondition').value,
+        autoMinutes: document.getElementById('apAutoMinutes').value
+    };
+    if (editId) {
+        const idx = approvalData.findIndex(r=>r.id===editId);
+        rec.id=editId; rec.history=approvalData[idx].history.concat([{dt:nowStr(),action:'แก้ไข',user:'admin',note:'-'}]);
+        approvalData[idx]=rec;
+    } else {
+        rec.id=apNextId++; rec.history=[{dt:nowStr(),action:'เพิ่ม',user:'admin',note:'-'}];
+        approvalData.push(rec);
+    }
+    bootstrap.Modal.getInstance(document.getElementById('modalApproval')).hide();
+    renderApproval(approvalData);
+}
+
+// ============================================================
+// CANCEL
+// ============================================================
+function openCancel(section, id, label) {
+    document.getElementById('cancelItemSection').value = section;
+    document.getElementById('cancelItemId').value = id;
+    document.getElementById('cancelItemName').innerHTML = `<strong>รายการ:</strong> ${label}`;
+    document.getElementById('cancelItemReason').value = '';
+    document.getElementById('cancelItemReason').classList.remove('is-invalid');
+    new bootstrap.Modal(document.getElementById('modalCancelItem')).show();
+}
+function confirmCancelItem() {
+    const reason = document.getElementById('cancelItemReason').value.trim();
+    if (!reason) { document.getElementById('cancelItemReason').classList.add('is-invalid'); return; }
+    document.getElementById('cancelItemReason').classList.remove('is-invalid');
+    const section = document.getElementById('cancelItemSection').value;
+    const id = parseInt(document.getElementById('cancelItemId').value);
+    const arr = section==='analysis' ? analysisData : approvalData;
+    const r = arr.find(x=>x.id===id);
+    if (r) { r.status='cancelled'; r.history.push({dt:nowStr(),action:'ยกเลิก',user:'admin',note:reason}); }
+    bootstrap.Modal.getInstance(document.getElementById('modalCancelItem')).hide();
+    if (section==='analysis') { renderAnalysis(analysisData); updateAnalysisSummary(); }
+    else renderApproval(approvalData);
+}
+
+// ============================================================
+// HISTORY
+// ============================================================
+function openHistory(section, id) {
+    const arr = section==='analysis' ? analysisData : approvalData;
+    const r = arr.find(x=>x.id===id);
+    if (!r) return;
+    const tbody = document.getElementById('historyBody');
+    tbody.innerHTML = (r.history||[]).slice().reverse().map(h =>
+        `<tr><td class="text-nowrap">${h.dt}</td><td class="text-center"><span class="badge ${ACT_COLORS[h.action]||'bg-secondary'}">${h.action}</span></td><td>${h.user}</td><td>${h.note}</td></tr>`
+    ).join('') || '<tr><td colspan="4" class="text-center text-muted">ไม่มีประวัติ</td></tr>';
+    new bootstrap.Modal(document.getElementById('modalHistory')).show();
+}
+
+// ============================================================
+// LINKAGE — Retry / Diagnose / Log
+// ============================================================
+const SYS_NAME = { customs:'กรมศุลกากร', atiga:'ATIGA e-Form D', nsw:'THAI NSW' };
+
+function retryLink(system) {
+    const dt = nowStr();
+    logData.unshift({ id: Date.now(), system, sysLabel: SYS_NAME[system], refNo:'(retry)', status:'retry', detail:'ขอเชื่อมโยงซ้ำโดยเจ้าหน้าที่', ms:0, dt });
+    filterLog();
+    alert(`ส่งคำขอเชื่อมโยง ${SYS_NAME[system]} ซ้ำแล้ว — กรุณารอผลตอบกลับ (ระยะเวลาปกติ < 30 วินาที)`);
+}
+
+function retrySpecific(id) {
+    const r = logData.find(x=>x.id===id);
+    if (!r) return;
+    retryLink(r.system);
+}
+
+function viewLinkLog(system) {
+    const sysData = logData.filter(r=>r.system===system);
+    document.getElementById('modalLogTitle').innerHTML = `<i class="ri-file-list-line me-1"></i>บันทึก — ${SYS_NAME[system]}`;
+    const rows = sysData.map(r => `<tr>
+        <td class="text-nowrap"><small>${r.dt}</small></td>
+        <td><small><code>${r.refNo}</code></small></td>
+        <td class="text-center">${LOG_BADGE[r.status]||r.status}</td>
+        <td><small>${r.detail}</small></td>
+        <td class="text-center"><small class="${r.ms>2000?'text-danger':r.ms>0?'text-success':''}">${r.ms>0?r.ms.toLocaleString()+' ms':'-'}</small></td>
+    </tr>`).join('') || '<tr><td colspan="5" class="text-center text-muted py-3">ไม่พบข้อมูล</td></tr>';
+    document.getElementById('modalLogBody').innerHTML = `
+        <table class="table table-sm mb-0" style="font-size:0.8rem;">
+            <thead class="table-light"><tr><th style="width:130px;">วันที่/เวลา</th><th>เลขที่อ้างอิง</th><th class="text-center" style="width:90px;">สถานะ</th><th>รายละเอียด</th><th class="text-center" style="width:90px;">Response</th></tr></thead>
+            <tbody>${rows}</tbody>
+        </table>`;
+    new bootstrap.Modal(document.getElementById('modalLog')).show();
+}
+
+function openDiagnose(system) {
+    document.getElementById('diagnoseSystem').value = system;
+    document.getElementById('diagnoseResult').innerHTML = '<div class="text-center py-4"><div class="spinner-border text-primary" role="status"></div><div class="mt-2 text-muted">กำลังวินิจฉัยปัญหา...</div></div>';
+    new bootstrap.Modal(document.getElementById('modalDiagnose')).show();
+    setTimeout(() => {
+        const diagMap = {
+            nsw: `<div class="alert alert-danger mb-2"><strong><i class="ri-error-warning-line me-1"></i>ผลการวินิจฉัย — THAI NSW:</strong></div>
+                <table class="table table-sm table-bordered" style="font-size:0.82rem;">
+                    <tr><td class="fw-semibold" style="width:200px;">DNS Resolution</td><td><span class="text-success">✓ สำเร็จ</span> — nsw.go.th → 203.150.xx.xx</td></tr>
+                    <tr><td class="fw-semibold">TCP Connection (443)</td><td><span class="text-success">✓ สำเร็จ</span></td></tr>
+                    <tr><td class="fw-semibold">SSL Handshake</td><td><span class="text-success">✓ สำเร็จ</span></td></tr>
+                    <tr><td class="fw-semibold">HTTP Request (GET /api/health)</td><td><span class="text-danger">✗ Timeout หลัง 30 วินาที — HTTP 504</span></td></tr>
+                    <tr><td class="fw-semibold">สาเหตุที่น่าจะเป็น</td><td>Backend service ของ THAI NSW ตอบกลับช้า / Load สูง</td></tr>
+                    <tr><td class="fw-semibold">คำแนะนำ</td><td>1) รอ 5-10 นาที แล้วขอเชื่อมโยงซ้ำ<br/>2) ติดต่อ NSW Help Desk: 02-209-3456<br/>3) กรณีเร่งด่วน ดำเนินการ Manual แทน</td></tr>
+                </table>`,
+            atiga: `<div class="alert alert-warning mb-2"><strong>ผลการวินิจฉัย — ATIGA e-Form D:</strong></div>
+                <table class="table table-sm table-bordered" style="font-size:0.82rem;">
+                    <tr><td class="fw-semibold" style="width:200px;">ASW Connection</td><td><span class="text-success">✓ เชื่อมต่อได้</span></td></tr>
+                    <tr><td class="fw-semibold">Response Time</td><td><span class="text-warning">⚠ ช้า (3,420 ms) — threshold: 2,000 ms</span></td></tr>
+                    <tr><td class="fw-semibold">สาเหตุ</td><td>Load สูงจาก ASEAN SW — อาจเกิดจากประเทศสมาชิกส่งข้อมูลพร้อมกัน</td></tr>
+                    <tr><td class="fw-semibold">คำแนะนำ</td><td>ขอเชื่อมโยงซ้ำได้ — ระบบยังทำงานแต่ช้า</td></tr>
+                </table>`,
+            customs: `<div class="alert alert-success mb-2"><strong>ผลการวินิจฉัย — กรมศุลกากร:</strong></div>
+                <table class="table table-sm table-bordered" style="font-size:0.82rem;">
+                    <tr><td class="fw-semibold" style="width:200px;">การเชื่อมต่อ</td><td><span class="text-success">✓ ปกติ</span></td></tr>
+                    <tr><td class="fw-semibold">Response Time</td><td><span class="text-success">245 ms</span></td></tr>
+                    <tr><td class="fw-semibold">สรุป</td><td>ระบบทำงานปกติ ไม่พบปัญหา</td></tr>
+                </table>`
+        };
+        document.getElementById('diagnoseResult').innerHTML = diagMap[system] || '<p class="text-muted">ไม่มีข้อมูล</p>';
+    }, 1800);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.flatpickr) flatpickr('.flatpickr-date', { dateFormat: 'd/m/Y' });
+    renderAnalysis(analysisData);
+    updateAnalysisSummary();
+    renderApproval(approvalData);
+    renderLog(logData);
+});
+</script>
 }

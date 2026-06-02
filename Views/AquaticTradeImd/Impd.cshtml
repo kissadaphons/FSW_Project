@@ -1,38 +1,621 @@
-@{
+﻿@{
     ViewData["Title"] = "IMPD - หนังสือกำกับการซื้อขายสัตว์น้ำนำเข้า";
+
+    var impdList = new[]
+    {
+        new {
+            No=1, ImpdNo="IMPD-2568-00087", SrcDoc="IMD-2568-00125", SrcType="IMD",
+            SellerName="บริษัท ซีฟู้ด เทรดดิ้ง จำกัด", BuyerName="ห้างหุ้นส่วน ทะเลทอง",
+            Species="กุ้งขาวแวนนาไม", TotalWeight=3000m, RemainingWeight=1200m,
+            IssueDate="12/04/2568", Status="ขายออกแล้วบางส่วน", StatusClass="bg-label-warning",
+            BuyerType="non_factory", CanSell=true
+        },
+        new {
+            No=2, ImpdNo="IMPD-2568-00082", SrcDoc="IMD-2568-00124", SrcType="IMD",
+            SellerName="บริษัท ซีฟู้ด เทรดดิ้ง จำกัด", BuyerName="บริษัท โปรเทค ฟู้ด จำกัด (มหาชน)",
+            Species="ปลาทูน่าสด", TotalWeight=8500m, RemainingWeight=0m,
+            IssueDate="09/04/2568", Status="ขายออกทั้งหมดแล้ว", StatusClass="bg-label-secondary",
+            BuyerType="factory", CanSell=false
+        },
+        new {
+            No=3, ImpdNo="IMPD-2568-00078", SrcDoc="IMPD-2568-00060", SrcType="IMPD",
+            SellerName="ห้างหุ้นส่วน ทะเลทอง", BuyerName="ร้านค้าปลีกสัตว์น้ำสด A",
+            Species="กุ้งขาวแวนนาไม", TotalWeight=1200m, RemainingWeight=1200m,
+            IssueDate="14/04/2568", Status="ใช้งานอยู่", StatusClass="bg-label-success",
+            BuyerType="non_factory", CanSell=true
+        },
+        new {
+            No=4, ImpdNo="IMPD-2568-00070", SrcDoc="IMD-2568-00120", SrcType="IMD",
+            SellerName="บริษัท ซีฟู้ด เทรดดิ้ง จำกัด", BuyerName="บริษัท มาริน โปรดักส์ จำกัด",
+            Species="ปลาหมึกกล้วย", TotalWeight=2500m, RemainingWeight=2500m,
+            IssueDate="03/04/2568", Status="ใช้งานอยู่", StatusClass="bg-label-success",
+            BuyerType="factory", CanSell=false
+        },
+        new {
+            No=5, ImpdNo="IMPD-2568-00060", SrcDoc="IMD-2568-00108", SrcType="IMD",
+            SellerName="บริษัท ซีฟู้ด เทรดดิ้ง จำกัด", BuyerName="ห้างหุ้นส่วน ทะเลทอง",
+            Species="ปลาแซลมอน", TotalWeight=1800m, RemainingWeight=0m,
+            IssueDate="17/03/2568", Status="ยกเลิก", StatusClass="bg-label-danger",
+            BuyerType="non_factory", CanSell=false
+        },
+    };
 }
 
 <div class="container-xxl flex-grow-1 container-p-y">
-    <div class="d-flex align-items-center justify-content-between mb-4">
+
+    <!-- Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
         <div>
-            <h4 class="mb-0">IMPD - หนังสือกำกับการซื้อขายสัตว์น้ำนำเข้า</h4>
-            <p class="text-muted small mb-0">รายการ IMPD ที่ผู้ซื้อสร้างจากการยืนยันรับซื้อสัตว์น้ำ</p>
+            <h4 class="fw-bold mb-1">
+                <i class="ri-file-transfer-line me-2 text-info"></i>IMPD — หนังสือกำกับการซื้อขายสัตว์น้ำนำเข้า
+            </h4>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb breadcrumb-style1 mb-0" style="font-size:0.8rem;">
+                    <li class="breadcrumb-item"><a href="#">หน้าหลัก</a></li>
+                    <li class="breadcrumb-item"><a asp-controller="AquaticTradeImd" asp-action="Index">IMD</a></li>
+                    <li class="breadcrumb-item active">IMPD</li>
+                </ol>
+            </nav>
         </div>
-        <a asp-controller="AquaticTradeImd" asp-action="ImpdCreate" class="btn btn-primary">
+        <a asp-controller="AquaticTradeImd" asp-action="ImpdCreate" class="btn btn-primary btn-sm">
             <i class="ri-add-line me-1"></i>สร้าง IMPD ใหม่
         </a>
     </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-sm-3">
+            <div class="card border-0 shadow-none bg-label-info h-100">
+                <div class="card-body p-3 text-center">
+                    <div class="fw-bold" style="font-size:1.7rem;">@impdList.Length</div>
+                    <div class="small text-muted">IMPD ทั้งหมด</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-sm-3">
+            <div class="card border-0 shadow-none bg-label-success h-100">
+                <div class="card-body p-3 text-center">
+                    @{ var activeCount = impdList.Count(x => x.Status == "ใช้งานอยู่" || x.Status == "ขายออกแล้วบางส่วน"); }
+                    <div class="fw-bold" style="font-size:1.7rem;">@activeCount</div>
+                    <div class="small text-muted">ใช้งานอยู่</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-sm-3">
+            <div class="card border-0 shadow-none bg-label-warning h-100">
+                <div class="card-body p-3 text-center">
+                    @{ var partSold = impdList.Count(x => x.Status == "ขายออกแล้วบางส่วน"); }
+                    <div class="fw-bold" style="font-size:1.7rem;">@partSold</div>
+                    <div class="small text-muted">ขายบางส่วนแล้ว</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-sm-3">
+            <div class="card border-0 shadow-none bg-label-secondary h-100">
+                <div class="card-body p-3 text-center">
+                    @{ var fullSold = impdList.Count(x => x.Status == "ขายออกทั้งหมดแล้ว" || x.Status == "ยกเลิก"); }
+                    <div class="fw-bold" style="font-size:1.7rem;">@fullSold</div>
+                    <div class="small text-muted">ปิดแล้ว/ยกเลิก</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter + Table -->
     <div class="card">
-        <div class="card-datatable table-responsive pt-0">
-            <table class="table table-bordered" style="font-size:0.82rem;">
+        <!-- Filter -->
+        <div class="card-header border-bottom bg-light py-3">
+            <div class="row g-2 align-items-end" style="font-size:0.83rem;">
+                <div class="col-sm-3">
+                    <label class="form-label mb-1 small">เลขที่ IMPD / เอกสารต้นทาง</label>
+                    <input type="text" class="form-control form-control-sm" id="filterImpdNo" placeholder="ค้นหา..." />
+                </div>
+                <div class="col-sm-2">
+                    <label class="form-label mb-1 small">ชนิดสัตว์น้ำ</label>
+                    <input type="text" class="form-control form-control-sm" id="filterImpdSpecies" placeholder="ชนิด..." />
+                </div>
+                <div class="col-sm-2">
+                    <label class="form-label mb-1 small">ผู้ขาย / ผู้ซื้อ</label>
+                    <input type="text" class="form-control form-control-sm" id="filterImpdParty" placeholder="ชื่อ..." />
+                </div>
+                <div class="col-sm-2">
+                    <label class="form-label mb-1 small">สถานะ</label>
+                    <select class="form-select form-select-sm" id="filterImpdStatus">
+                        <option value="">ทั้งหมด</option>
+                        <option>ใช้งานอยู่</option>
+                        <option>ขายออกแล้วบางส่วน</option>
+                        <option>ขายออกทั้งหมดแล้ว</option>
+                        <option>ยกเลิก</option>
+                    </select>
+                </div>
+                <div class="col-sm-3 d-flex gap-1">
+                    <div class="flex-fill">
+                        <label class="form-label mb-1 small">วันที่ออก (จาก)</label>
+                        <input type="date" class="form-control form-control-sm" id="filterImpdDateFrom" />
+                    </div>
+                    <div class="flex-fill">
+                        <label class="form-label mb-1 small">ถึง</label>
+                        <input type="date" class="form-control form-control-sm" id="filterImpdDateTo" />
+                    </div>
+                </div>
+                <div class="col-sm-12 d-flex gap-2 justify-content-end mt-1">
+                    <button class="btn btn-sm btn-primary px-3" onclick="applyFilter()">
+                        <i class="ri-search-line me-1"></i>ค้นหา
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary px-3" onclick="clearFilter()">
+                        <i class="ri-refresh-line me-1"></i>ล้าง
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-responsive">
+            <table class="table table-bordered mb-0" style="font-size:0.82rem;" id="impdTable">
                 <thead class="table-light">
                     <tr>
-                        <th class="text-center" style="width:50px;">#</th>
-                        <th>เลขที่ IMPD</th>
-                        <th>อ้างอิง IMD/IMPD</th>
+                        <th class="text-center" style="width:40px;">#</th>
+                        <th style="width:155px;">เลขที่ IMPD</th>
+                        <th style="width:140px;">เอกสารต้นทาง</th>
                         <th>ผู้ขาย</th>
+                        <th>ผู้ซื้อ (เจ้าของ IMPD)</th>
                         <th>ชนิดสัตว์น้ำ</th>
                         <th class="text-end" style="width:110px;">น้ำหนัก (กก.)</th>
                         <th class="text-end" style="width:110px;">คงเหลือ (กก.)</th>
-                        <th class="text-center" style="width:120px;">วันที่</th>
+                        <th class="text-center" style="width:110px;">วันที่ออก</th>
+                        <th class="text-center" style="width:110px;">สถานะผู้ซื้อ</th>
                         <th class="text-center" style="width:90px;">สถานะ</th>
-                        <th class="text-center" style="width:130px;">จัดการ</th>
+                        <th class="text-center" style="width:210px;">จัดการ</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr><td class="text-center text-muted" colspan="10">ไม่พบข้อมูล</td></tr>
+                    @foreach (var p in impdList)
+                    {
+                        <tr>
+                            <td class="text-center">@p.No</td>
+                            <td>
+                                <a href="#" class="fw-semibold text-primary"
+                                   onclick="previewDoc('@p.ImpdNo'); return false;">@p.ImpdNo</a>
+                            </td>
+                            <td class="small">
+                                <span class="badge bg-label-info me-1">@p.SrcType</span>@p.SrcDoc
+                            </td>
+                            <td class="small">@p.SellerName</td>
+                            <td class="small fw-semibold">@p.BuyerName</td>
+                            <td>@p.Species</td>
+                            <td class="text-end">@p.TotalWeight.ToString("N0")</td>
+                            <td class="text-end fw-semibold @(p.RemainingWeight > 0 ? "text-success" : "text-muted")">
+                                @p.RemainingWeight.ToString("N0")
+                            </td>
+                            <td class="text-center small">@p.IssueDate</td>
+                            <td class="text-center">
+                                @if (p.BuyerType == "factory")
+                                {
+                                    <span class="badge" style="background:#f0e6ff;color:#7c3aed;">โรงงาน (RMBS1)</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-label-info">ไม่ใช่โรงงาน</span>
+                                }
+                            </td>
+                            <td class="text-center"><span class="badge @p.StatusClass">@p.Status</span></td>
+                            <td class="text-center">
+                                <!-- พรีวิว -->
+                                <button class="btn btn-icon btn-sm btn-outline-primary"
+                                        onclick="previewDoc('@p.ImpdNo')" title="พรีวิว PDF">
+                                    <i class="ri-eye-line"></i>
+                                </button>
+                                <!-- พิมพ์ -->
+                                <button class="btn btn-icon btn-sm btn-outline-secondary"
+                                        onclick="printDoc('@p.ImpdNo')" title="พิมพ์">
+                                    <i class="ri-printer-line"></i>
+                                </button>
+                                @if (p.CanSell && p.RemainingWeight > 0)
+                                {
+                                    <!-- บันทึกการขาย -->
+                                    <button class="btn btn-icon btn-sm btn-outline-success"
+                                            onclick="openSellModal('@p.ImpdNo','@p.Species',@p.RemainingWeight,'@p.BuyerType')"
+                                            title="บันทึกการขาย">
+                                        <i class="ri-shopping-cart-line"></i>
+                                    </button>
+                                    <!-- สร้างใบรับรองแหล่งที่มา -->
+                                    <button class="btn btn-icon btn-sm btn-outline-info"
+                                            onclick="openCertModal('@p.ImpdNo')"
+                                            title="สร้างใบรับรองแหล่งที่มา">
+                                        <i class="ri-award-line"></i>
+                                    </button>
+                                }
+                                @if (p.BuyerType == "factory" && p.Status != "ยกเลิก")
+                                {
+                                    <!-- โรงงาน: ปรับปรุงจาก RMBS1 -->
+                                    <button class="btn btn-icon btn-sm btn-outline-warning"
+                                            onclick="openRmbs1UpdateModal('@p.ImpdNo')"
+                                            title="ปรับปรุงจาก RMBS1">
+                                        <i class="ri-refresh-line"></i>
+                                    </button>
+                                }
+                            </td>
+                        </tr>
+                    }
                 </tbody>
             </table>
         </div>
+
+        <!-- Footer: Pagination + Legend -->
+        <div class="card-footer d-flex flex-column gap-2">
+            <div class="d-flex justify-content-between align-items-center" style="font-size:0.82rem;">
+                <span class="text-muted">แสดง @impdList.Length รายการ</span>
+                <nav><ul class="pagination pagination-sm mb-0"><li class="page-item active"><a class="page-link">1</a></li></ul></nav>
+            </div>
+            <div class="small text-muted">
+                <i class="ri-eye-line me-1"></i>พรีวิว PDF &nbsp;
+                <i class="ri-printer-line me-1"></i>พิมพ์ &nbsp;
+                <i class="ri-shopping-cart-line me-1 text-success"></i>บันทึกการขาย (เฉพาะ "ไม่ใช่โรงงาน") &nbsp;
+                <i class="ri-award-line me-1 text-info"></i>สร้างใบรับรองแหล่งที่มา &nbsp;
+                <i class="ri-refresh-line me-1 text-warning"></i>ปรับปรุงจาก RMBS1 (เฉพาะโรงงาน)
+            </div>
+            <div class="alert alert-info small py-2 mb-0">
+                <i class="ri-information-line me-1"></i>
+                <strong>ผู้ซื้อที่ไม่ใช่โรงงาน</strong> — ขายสัตว์น้ำต่อผ่าน <strong>IMD/IMPD</strong> ได้ &nbsp;|&nbsp;
+                <strong>ผู้ซื้อที่เป็นโรงงาน</strong> — ต้องขายผ่าน <strong>RMBS1</strong> และนำรายการมาปรับปรุงใน IMPD นี้
+            </div>
+        </div>
     </div>
 </div>
+
+<!-- ===== Modal: PDF Preview ===== -->
+<div class="modal fade" id="pdfPreviewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="pdfModalTitle">
+                    <i class="ri-file-pdf-line me-2 text-danger"></i>พรีวิว IMPD
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-0">
+                <div class="p-4 bg-light text-center d-flex flex-column align-items-center justify-content-center" style="min-height:500px;">
+                    <i class="ri-file-pdf-line text-danger" style="font-size:4rem;"></i>
+                    <h5 class="mt-3 mb-1" id="pdfDocNoLabel">—</h5>
+                    <p class="text-muted small">ตัวอย่างหน้าเอกสาร IMPD (TODO: ฝัง iframe / PDF.js)</p>
+                    <div class="border rounded bg-white p-4 mt-3 text-start" style="width:100%;max-width:600px;font-size:0.83rem;">
+                        <div class="text-center mb-3">
+                            <strong>กรมประมง</strong><br />
+                            <strong>หนังสือกำกับการซื้อขายสัตว์น้ำนำเข้า (IMPD)</strong>
+                        </div>
+                        <div class="row">
+                            <div class="col-6"><strong>เลขที่:</strong> <span id="pdfFieldNo">—</span></div>
+                            <div class="col-6 text-end"><strong>วันที่:</strong> <span id="pdfFieldDate">—</span></div>
+                        </div>
+                        <hr />
+                        <div><strong>อ้างอิงเอกสารต้นทาง:</strong> <span id="pdfFieldSrc">—</span></div>
+                        <div><strong>ชนิดสัตว์น้ำ:</strong> <span id="pdfFieldSpecies">—</span></div>
+                        <div><strong>น้ำหนัก:</strong> <span id="pdfFieldWeight">—</span> กก.</div>
+                        <div><strong>ผู้ขาย:</strong> <span id="pdfFieldSeller">—</span></div>
+                        <div><strong>ผู้ซื้อ:</strong> <span id="pdfFieldBuyer">—</span></div>
+                        <div class="mt-3 text-center text-muted">[ลายเซ็นเจ้าหน้าที่]</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ปิด</button>
+                <button type="button" class="btn btn-danger" onclick="printCurrentDoc()">
+                    <i class="ri-printer-line me-1"></i>พิมพ์
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== Modal: บันทึกการขาย ===== -->
+<div class="modal fade" id="sellModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="ri-shopping-cart-line me-2 text-success"></i>บันทึกการขายสัตว์น้ำ (IMPD)</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3 p-2 bg-light rounded small">
+                    <strong>IMPD:</strong> <span id="sellRefImpd" class="fw-semibold text-primary"></span>
+                    &nbsp;|&nbsp; <strong>ชนิด:</strong> <span id="sellSpecies"></span>
+                    &nbsp;|&nbsp; <strong>คงเหลือ:</strong> <span id="sellRemaining" class="fw-semibold text-success"></span> กก.
+                </div>
+                <!-- ประเภทผู้ซื้อ -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">ประเภทผู้ซื้อ <span class="text-danger">*</span></label>
+                    <div class="d-flex gap-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="impdBuyerTypeRadio"
+                                   id="impdBuyerIn" value="in_system" onchange="toggleImpdBuyerFields()" checked />
+                            <label class="form-check-label small" for="impdBuyerIn">ผู้ซื้ออยู่ในระบบ</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="impdBuyerTypeRadio"
+                                   id="impdBuyerOut" value="out_system" onchange="toggleImpdBuyerFields()" />
+                            <label class="form-check-label small" for="impdBuyerOut">ผู้ซื้ออยู่นอกระบบ</label>
+                        </div>
+                    </div>
+                </div>
+                <!-- ในระบบ -->
+                <div id="impdBuyerInFields">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">ค้นหาผู้ซื้อในระบบ <span class="text-danger">*</span></label>
+                            <div class="input-group input-group-sm">
+                                <input type="text" id="impdBuyerSearch" class="form-control" placeholder="ชื่อ / เลขทะเบียน..." />
+                                <button class="btn btn-outline-primary" onclick="searchImpdBuyer()"><i class="ri-search-line"></i></button>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">ผู้ซื้อที่เลือก</label>
+                            <input type="text" id="impdBuyerSelected" class="form-control form-control-sm bg-light"
+                                   readonly value="ร้านค้าปลีกสัตว์น้ำสด B (Mock)" />
+                        </div>
+                    </div>
+                </div>
+                <!-- นอกระบบ -->
+                <div id="impdBuyerOutFields" class="d-none">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">ชื่อผู้ซื้อ <span class="text-danger">*</span></label>
+                            <input type="text" id="impdBuyerOutName" class="form-control form-control-sm" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">เลขบัตรประชาชน / ทะเบียนการค้า</label>
+                            <input type="text" id="impdBuyerOutId" class="form-control form-control-sm" />
+                        </div>
+                    </div>
+                </div>
+                <!-- รายละเอียด -->
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold small">น้ำหนักที่ขาย (กก.) <span class="text-danger">*</span></label>
+                        <input type="number" id="impdSellWeight" class="form-control form-control-sm"
+                               min="0.01" step="0.01" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold small">ราคาต่อกก. (บาท)</label>
+                        <input type="number" id="impdSellPrice" class="form-control form-control-sm" min="0" step="0.01" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold small">วันที่ขาย <span class="text-danger">*</span></label>
+                        <input type="date" id="impdSellDate" class="form-control form-control-sm" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold small">หมายเหตุ</label>
+                        <textarea id="impdSellNote" class="form-control form-control-sm" rows="2"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-success" onclick="saveImpdSell()">
+                    <i class="ri-save-line me-1"></i>บันทึกการขาย
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== Modal: สร้างใบรับรองแหล่งที่มา ===== -->
+<div class="modal fade" id="certModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="ri-award-line me-2 text-info"></i>สร้างหนังสือรับรองแหล่งที่มาของสัตว์น้ำ (กรณีนำเข้า)</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-info small py-2 mb-3">
+                    <i class="ri-information-line me-1"></i>
+                    สร้างหนังสือรับรองแหล่งที่มาจาก IMPD เพื่อยืนยันที่มาของสัตว์น้ำนำเข้า
+                </div>
+                <div class="mb-3 p-2 bg-light rounded small">
+                    <strong>IMPD ต้นทาง:</strong> <span id="certRefImpd" class="fw-semibold text-primary"></span>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small">วัตถุประสงค์ <span class="text-danger">*</span></label>
+                        <select id="certPurpose" class="form-select form-select-sm">
+                            <option value="">-- เลือก --</option>
+                            <option>เพื่อการส่งออก</option>
+                            <option>เพื่อการแปรรูป</option>
+                            <option>เพื่อจำหน่ายภายในประเทศ</option>
+                            <option>อื่นๆ</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small">น้ำหนักที่ขอรับรอง (กก.) <span class="text-danger">*</span></label>
+                        <input type="number" id="certWeight" class="form-control form-control-sm" min="0.01" step="0.01" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold small">หมายเหตุ</label>
+                        <textarea id="certNote" class="form-control form-control-sm" rows="2"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-info text-white" onclick="saveCert()">
+                    <i class="ri-award-line me-1"></i>สร้างใบรับรองแหล่งที่มา
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== Modal: ปรับปรุงจาก RMBS1 ===== -->
+<div class="modal fade" id="rmbs1Modal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="ri-refresh-line me-2 text-warning"></i>ปรับปรุงรายการขาย IMPD จาก RMBS1</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning small py-2 mb-3">
+                    <i class="ri-alert-line me-1"></i>
+                    ผู้ซื้อที่เป็น <strong>โรงงาน</strong> ต้องขายสัตว์น้ำผ่านระบบ <strong>RMBS1</strong> —
+                    ระบุเลขที่ RMBS1 เพื่อนำรายการมาปรับปรุงใน IMPD นี้
+                </div>
+                <div class="mb-3 p-2 bg-light rounded small">
+                    <strong>IMPD:</strong> <span id="rmbs1RefImpd" class="fw-semibold text-primary"></span>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small">เลขที่ RMBS1 <span class="text-danger">*</span></label>
+                        <div class="input-group input-group-sm">
+                            <input type="text" id="rmbs1No" class="form-control" placeholder="RMBS1-2568-XXXXX" />
+                            <button class="btn btn-outline-primary" onclick="loadRmbs1()"><i class="ri-search-line"></i></button>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small">น้ำหนัก (กก.) ที่ขาย</label>
+                        <input type="number" id="rmbs1Weight" class="form-control form-control-sm" min="0" step="0.01" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold small">หมายเหตุ</label>
+                        <textarea id="rmbs1Note" class="form-control form-control-sm" rows="2"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-warning text-dark" onclick="saveRmbs1Update()">
+                    <i class="ri-refresh-line me-1"></i>ปรับปรุงรายการ
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+<script>
+    // ── Filter ─────────────────────────────────────────────────────────────────
+    function applyFilter() {
+        const no      = document.getElementById('filterImpdNo').value.toLowerCase();
+        const species = document.getElementById('filterImpdSpecies').value.toLowerCase();
+        const party   = document.getElementById('filterImpdParty').value.toLowerCase();
+        const status  = document.getElementById('filterImpdStatus').value.toLowerCase();
+        document.querySelectorAll('#impdTable tbody tr').forEach(tr => {
+            const text = tr.innerText.toLowerCase();
+            tr.style.display = (!no || text.includes(no))
+                && (!species || text.includes(species))
+                && (!party   || text.includes(party))
+                && (!status  || text.includes(status)) ? '' : 'none';
+        });
+    }
+    function clearFilter() {
+        ['filterImpdNo','filterImpdSpecies','filterImpdParty','filterImpdDateFrom','filterImpdDateTo']
+            .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+        document.getElementById('filterImpdStatus').value = '';
+        document.querySelectorAll('#impdTable tbody tr').forEach(tr => tr.style.display = '');
+    }
+
+    // ── PDF Preview ────────────────────────────────────────────────────────────
+    let _currentDocNo = '';
+    function previewDoc(docNo) {
+        _currentDocNo = docNo;
+        document.getElementById('pdfModalTitle').innerHTML =
+            '<i class="ri-file-pdf-line me-2 text-danger"></i>พรีวิว IMPD — ' + docNo;
+        document.getElementById('pdfDocNoLabel').textContent = docNo;
+        document.getElementById('pdfFieldNo').textContent = docNo;
+        document.getElementById('pdfFieldDate').textContent = '27/04/2569';
+        document.getElementById('pdfFieldSrc').textContent = 'IMD-2568-00125 (Mock)';
+        document.getElementById('pdfFieldSpecies').textContent = 'กุ้งขาวแวนนาไม (Mock)';
+        document.getElementById('pdfFieldWeight').textContent = '3,000';
+        document.getElementById('pdfFieldSeller').textContent = 'บริษัท ซีฟู้ด เทรดดิ้ง จำกัด';
+        document.getElementById('pdfFieldBuyer').textContent = 'ห้างหุ้นส่วน ทะเลทอง';
+        new bootstrap.Modal(document.getElementById('pdfPreviewModal')).show();
+    }
+    function printCurrentDoc() {
+        alert('พิมพ์ ' + _currentDocNo + ' (TODO: PDF print)');
+    }
+    function printDoc(docNo) {
+        alert('พิมพ์ ' + docNo + ' (TODO: PDF print)');
+    }
+
+    // ── Sell modal ─────────────────────────────────────────────────────────────
+    let _impdSellMax = 0;
+    function openSellModal(impdNo, species, remaining, buyerType) {
+        _impdSellMax = remaining;
+        document.getElementById('sellRefImpd').textContent = impdNo;
+        document.getElementById('sellSpecies').textContent = species;
+        document.getElementById('sellRemaining').textContent = parseFloat(remaining).toLocaleString();
+        document.getElementById('impdSellWeight').value = '';
+        document.getElementById('impdSellWeight').max = remaining;
+        document.getElementById('impdSellDate').valueAsDate = new Date();
+        document.getElementById('impdSellNote').value = '';
+        document.getElementById('impdBuyerIn').checked = true;
+        toggleImpdBuyerFields();
+        new bootstrap.Modal(document.getElementById('sellModal')).show();
+    }
+    function toggleImpdBuyerFields() {
+        const inSys = document.getElementById('impdBuyerIn').checked;
+        document.getElementById('impdBuyerInFields').classList.toggle('d-none', !inSys);
+        document.getElementById('impdBuyerOutFields').classList.toggle('d-none', inSys);
+    }
+    function searchImpdBuyer() {
+        const q = document.getElementById('impdBuyerSearch').value.trim();
+        if (!q) { alert('กรุณาระบุคำค้นหา'); return; }
+        document.getElementById('impdBuyerSelected').value = 'ร้านค้าปลีกสัตว์น้ำสด B (Mock)';
+        alert('พบผู้ซื้อ (TODO: เรียก API)');
+    }
+    function saveImpdSell() {
+        const weight = parseFloat(document.getElementById('impdSellWeight').value);
+        const date   = document.getElementById('impdSellDate').value;
+        if (!weight || weight <= 0 || weight > _impdSellMax) {
+            alert('กรุณาระบุน้ำหนักที่ถูกต้อง (ไม่เกิน ' + _impdSellMax.toLocaleString() + ' กก.)');
+            return;
+        }
+        if (!date) { alert('กรุณาระบุวันที่ขาย'); return; }
+        bootstrap.Modal.getInstance(document.getElementById('sellModal')).hide();
+        alert('บันทึกการขาย ' + weight.toLocaleString() + ' กก. เรียบร้อยแล้ว (TODO: POST)');
+    }
+
+    // ── Source Certificate ──────────────────────────────────────────────────────
+    function openCertModal(impdNo) {
+        document.getElementById('certRefImpd').textContent = impdNo;
+        document.getElementById('certPurpose').value = '';
+        document.getElementById('certWeight').value = '';
+        document.getElementById('certNote').value = '';
+        new bootstrap.Modal(document.getElementById('certModal')).show();
+    }
+    function saveCert() {
+        const purpose = document.getElementById('certPurpose').value;
+        const weight  = parseFloat(document.getElementById('certWeight').value);
+        if (!purpose || !weight || weight <= 0) {
+            alert('กรุณากรอกวัตถุประสงค์และน้ำหนัก');
+            return;
+        }
+        bootstrap.Modal.getInstance(document.getElementById('certModal')).hide();
+        alert('สร้างหนังสือรับรองแหล่งที่มาเรียบร้อย (TODO: POST)');
+    }
+
+    // ── RMBS1 Update ───────────────────────────────────────────────────────────
+    function openRmbs1UpdateModal(impdNo) {
+        document.getElementById('rmbs1RefImpd').textContent = impdNo;
+        document.getElementById('rmbs1No').value = '';
+        document.getElementById('rmbs1Weight').value = '';
+        document.getElementById('rmbs1Note').value = '';
+        new bootstrap.Modal(document.getElementById('rmbs1Modal')).show();
+    }
+    function loadRmbs1() {
+        const no = document.getElementById('rmbs1No').value.trim();
+        if (!no) { alert('กรุณาระบุเลขที่ RMBS1'); return; }
+        document.getElementById('rmbs1Weight').value = '2500';
+        alert('โหลดข้อมูล RMBS1 เรียบร้อย (TODO: AJAX)');
+    }
+    function saveRmbs1Update() {
+        const no     = document.getElementById('rmbs1No').value.trim();
+        const weight = parseFloat(document.getElementById('rmbs1Weight').value);
+        if (!no || !weight || weight <= 0) {
+            alert('กรุณาระบุเลขที่ RMBS1 และน้ำหนัก');
+            return;
+        }
+        bootstrap.Modal.getInstance(document.getElementById('rmbs1Modal')).hide();
+        alert('ปรับปรุงรายการ RMBS1 เรียบร้อย (TODO: POST)');
+    }
+</script>
+}

@@ -1,0 +1,141 @@
+@{
+    ViewData["Title"] = "คำขอยกเลิกใบรับรอง";
+
+    var cancelRequests = new[] {
+        new { ReqNo="CANCEL-2568-0001", CertNo="CERT-2568-01099", Reason="สินค้าไม่ผ่านการส่งออก",
+              ReturnKg=900m, SubmitDate="01/03/2568", Status="อนุมัติ", QuotaReturned=true },
+    };
+}
+
+@section VendorStyles { <link rel="stylesheet" href="~/vendor/libs/select2/select2.css" /><link rel="stylesheet" href="~/vendor/libs/flatpickr/flatpickr.css" /> }
+@section VendorScripts { <script src="~/vendor/libs/select2/select2.js"></script><script src="~/vendor/libs/flatpickr/flatpickr.js"></script> }
+
+@section PageStyles {
+<style>
+    .upload-zone { border:2px dashed #dc3545; border-radius:8px; cursor:pointer; }
+    .upload-zone:hover { background:#fff5f5; }
+</style>
+}
+
+<h4 class="mb-1 fw-bold"><i class="ri ri-close-circle-line me-2 text-danger"></i>คำขอยกเลิกใบรับรอง</h4>
+<p class="mb-1 text-muted small">ยื่นขอยกเลิกใบรับรองที่ออกแล้ว พร้อมติดตามผลคืนน้ำหนักโควตา</p>
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider:'>'; font-size:.75rem;">
+        <li class="breadcrumb-item"><a asp-controller="PSDeclaration" asp-action="OperatorDashboard" class="text-primary fw-semibold">Dashboard</a></li>
+        <li class="breadcrumb-item"><a asp-controller="PSDeclaration" asp-action="CertificateSearch" class="text-primary">ใบรับรอง</a></li>
+        <li class="breadcrumb-item active text-secondary">ขอยกเลิก</li>
+    </ol>
+</nav>
+
+<div class="nav-align-top nav-tabs-shadow">
+    <ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabCanList"><i class="ri ri-list-check me-1"></i>รายการคำขอยกเลิก</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabCanNew"><i class="ri ri-add-circle-line me-1"></i>ยื่นคำขอยกเลิกใหม่</button></li>
+    </ul>
+    <div class="tab-content">
+        <div id="tabCanList" class="tab-pane fade show active" role="tabpanel">
+            <div class="p-4">
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered align-middle">
+                        <thead class="table-light"><tr><th>เลขที่คำขอ</th><th>ใบรับรองอ้างอิง</th><th>เหตุผล</th><th class="text-end">น้ำหนักคืนโควตา (กก.)</th><th>วันที่ยื่น</th><th class="text-center">สถานะ</th><th class="text-center">โควตาคืนแล้ว</th></tr></thead>
+                        <tbody>
+                            @foreach (var r in cancelRequests) {
+                                <tr>
+                                    <td class="fw-semibold">@r.ReqNo</td>
+                                    <td><a asp-controller="PSDeclaration" asp-action="CertificateSearch" class="text-primary">@r.CertNo</a></td>
+                                    <td>@r.Reason</td>
+                                    <td class="text-end text-success">@r.ReturnKg.ToString("N0")</td>
+                                    <td>@r.SubmitDate</td>
+                                    <td class="text-center"><span class="badge bg-label-success">@r.Status</span></td>
+                                    <td class="text-center">@(r.QuotaReturned ? "<i class='ri ri-checkbox-circle-fill text-success'></i>" : "<i class='ri ri-time-line text-warning'></i>")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="alert alert-info py-2 small mt-3">
+                    <i class="ri ri-information-line me-1"></i>
+                    เมื่ออนุมัติการยกเลิก น้ำหนักที่ระบุในใบรับรองจะถูกคืนเข้า Balance Stock โดยอัตโนมัติ
+                </div>
+            </div>
+        </div>
+        <div id="tabCanNew" class="tab-pane fade" role="tabpanel">
+            <div class="p-4">
+                <h6 class="fw-bold mb-3">ฟอร์มยื่นขอยกเลิกใบรับรอง</h6>
+                <div class="alert alert-danger py-2 small mb-3">
+                    <i class="ri ri-alert-fill me-1"></i>
+                    <strong>คำเตือน:</strong> การยกเลิกใบรับรองเป็นการกระทำที่ไม่สามารถย้อนกลับได้ — โปรดตรวจสอบให้ถูกต้องก่อนยื่น
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-5">
+                        <div class="form-floating form-floating-outline">
+                            <select class="select2 form-select"><option>-- เลือกใบรับรองที่ต้องการยกเลิก --</option><option>CERT-2568-04521</option><option>CERT-2568-03201</option></select>
+                            <label>ใบรับรองที่ขอยกเลิก <span class="text-danger">●</span></label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <select class="select2 form-select">
+                                <option>สินค้าไม่ผ่านการส่งออก</option>
+                                <option>เปลี่ยนแปลงปลายทาง</option>
+                                <option>ยกเลิกออเดอร์</option>
+                                <option>ใบรับรองออกผิดพลาด</option>
+                                <option>อื่นๆ</option>
+                            </select>
+                            <label>เหตุผล <span class="text-danger">●</span></label>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-floating form-floating-outline">
+                            <input type="number" id="returnKgInput" class="form-control" placeholder="น้ำหนักที่ขอคืนโควตา" />
+                            <label>น้ำหนักคืนโควตา (กก.)</label>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-floating form-floating-outline">
+                            <textarea class="form-control" style="height:70px;" placeholder="รายละเอียดเพิ่มเติม"></textarea>
+                            <label>รายละเอียด</label>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold small">เอกสารหลักฐาน</label>
+                        <div class="upload-zone text-center py-3" onclick="document.getElementById('cancelFiles').click()">
+                            <i class="ri ri-upload-cloud-2-line" style="font-size:1.5rem; color:#dc3545;"></i>
+                            <div class="small mt-1">คลิกอัพโหลดหลักฐาน</div>
+                            <input type="file" id="cancelFiles" class="d-none" multiple />
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="chkCancel" />
+                            <label class="form-check-label small text-danger fw-semibold" for="chkCancel">ข้าพเจ้ายืนยันว่าต้องการยกเลิกใบรับรองฉบับนี้และรับทราบว่าการกระทำนี้ไม่สามารถย้อนกลับได้</label>
+                        </div>
+                    </div>
+                    <div class="col-12 d-flex gap-2">
+                        <button class="btn btn-outline-secondary"><i class="ri ri-close-line me-1"></i>ยกเลิก</button>
+                        <button class="btn btn-danger" onclick="submitCancel()"><i class="ri ri-close-circle-line me-1"></i>ยื่นคำขอยกเลิกใบรับรอง</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.jQuery && $.fn.select2) $('.select2').select2({ width: '100%' });
+    document.querySelectorAll('.flatpickr-date').forEach(el => flatpickr(el, { dateFormat: 'd/m/Y', allowInput: true }));
+});
+function submitCancel() {
+    if (!document.getElementById('chkCancel').checked) {
+        alert('กรุณายืนยันการยกเลิกโดยคลิก checkbox ก่อน'); return;
+    }
+    const el = document.createElement('div'); el.className = 'alert alert-success position-fixed shadow';
+    el.style.cssText = 'bottom:1.5rem;right:1.5rem;z-index:9999;min-width:280px;';
+    el.innerHTML = '<i class="ri ri-checkbox-circle-line me-2"></i>ยื่นคำขอยกเลิกใบรับรองเรียบร้อย';
+    document.body.appendChild(el); setTimeout(() => el.remove(), 3000);
+}
+</script>
+}

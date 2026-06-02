@@ -30,6 +30,23 @@
         </a>
     </div>
 
+    <!-- แจ้งเตือนผลการตรวจสอบจากระบบ (req 1.1.12) -->
+    <div class="alert alert-danger d-flex align-items-center gap-2 py-2 mb-3" role="alert">
+        <i class="ri ri-error-warning-line fs-5 flex-shrink-0"></i>
+        <div class="small">
+            <strong>แจ้งเตือนระบบ:</strong> ตรวจพบข้อผิดพลาด — <strong>Bill of Lading</strong> ยังไม่ครบถ้วน เลขที่ตู้คอนเทนเนอร์ไม่ตรงกับใบขนสินค้า —
+            <strong>กรุณาแก้ไขเอกสารและยื่นคำขอใหม่</strong>
+        </div>
+    </div>
+
+    <!-- สถานะออกใบอนุญาตอัตโนมัติ (req 1.1.17) -->
+    <div class="alert alert-info d-flex align-items-center gap-2 py-2 mb-3" role="alert" id="autoLicAlert" style="display:none!important;">
+        <i class="ri ri-robot-line fs-5 flex-shrink-0"></i>
+        <div class="small">
+            <strong>ระบบอยู่ระหว่างออกใบอนุญาตอัตโนมัติ</strong> — คำขอนี้ผ่านเกณฑ์ออกใบอนุญาตอัตโนมัติ ใบอนุญาตจะส่งอีเมลแจ้งเมื่อออกแล้ว
+        </div>
+    </div>
+
     <!-- รายละเอียดการแจ้งแก้ไข (req 1.1.6) -->
     <div class="card border-warning mb-4">
         <div class="card-header bg-label-warning">
@@ -153,11 +170,30 @@
                             <div class="small text-muted">QR Code สำหรับตรวจสอบความถูกต้องของใบอนุญาต<br/>(จะแสดงเมื่อออกใบอนุญาตแล้ว)</div>
                         </div>
                     </div>
+
+                    <!-- เอกสารแหล่งที่มาสัตว์น้ำ - กรณีส่งออก (req 1.1.26) -->
+                    <div class="col-12" id="exportSourceVerifyPanel">
+                        <div class="border rounded p-3 bg-label-success">
+                            <div class="small fw-semibold mb-2"><i class="ri ri-file-search-line text-success me-1"></i>ผลตรวจสอบเอกสารแหล่งที่มาสัตว์น้ำ (req 1.1.26)</div>
+                            <div class="row g-2 small">
+                                <div class="col-md-4"><span class="text-muted">เลขที่ใบสำคัญรับซื้อ:</span> <span class="fw-semibold">PN-2026-00567</span></div>
+                                <div class="col-md-4"><span class="text-muted">เลขที่เอกสารกำกับประมง:</span> <span class="fw-semibold">FV-2026-10045</span></div>
+                                <div class="col-md-4"><span class="text-muted">สถานะตรวจสอบ:</span> <span class="badge bg-success">ผ่าน</span></div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
             <!-- Tab เอกสารประกอบ -->
             <div class="tab-pane fade" id="tabDocs" role="tabpanel">
+                <!-- เพิ่ม/แก้ไขเอกสารหลังออกใบอนุญาต (req 1.1.25) -->
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="small text-muted">สามารถเพิ่มเดิม — แก้ไขเอกสารหลังได้ตั้งแต่ออกใบอนุญาตจนถึงก่อนสร้าง RMBS1</div>
+                    <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalAddDoc">
+                        <i class="ri ri-add-line me-1"></i>เพิ่มเอกสาร
+                    </button>
+                </div>
                 <table class="table table-sm table-bordered mb-0">
                     <thead class="table-light">
                         <tr>
@@ -284,6 +320,10 @@
         <a asp-controller="MemberLicense" asp-action="Edit" class="btn btn-warning">
             <i class="ri ri-edit-line me-1"></i>แก้ไขและยื่นใหม่
         </a>
+        <!-- แจ้งขอเปลี่ยนแปลงใบอนุญาต (req 1.1.11) -->
+        <button type="button" class="btn btn-outline-warning" data-bs-toggle="modal" data-bs-target="#modalAmendLicense">
+            <i class="ri ri-edit-circle-line me-1"></i>แจ้งขอเปลี่ยนแปลง
+        </button>
         <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalCancel">
             <i class="ri ri-close-circle-line me-1"></i>ยกเลิกคำขอ
         </button>
@@ -309,6 +349,133 @@
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ปิด</button>
                 <button type="button" class="btn btn-danger">ยืนยันยกเลิก</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal แจ้งขอเปลี่ยนแปลงใบอนุญาต (req 1.1.11) -->
+<div class="modal fade" id="modalAmendLicense" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-warning"><i class="ri ri-edit-circle-line me-1"></i>แจ้งขอเปลี่ยนแปลงใบอนุญาต</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">ประเภทการขอเปลี่ยนแปลง <span class="text-danger">*</span></label>
+                    <select class="form-select">
+                        <option value="">-- เลือกประเภท --</option>
+                        <option>แก้ไขปริมาณสินค้า</option>
+                        <option>แก้ไขวันที่นำเข้า / ส่งออก</option>
+                        <option>แก้ไขประเทศต้นทาง / ปลายทาง</option>
+                        <option>เพิ่มเอกสารประกอบ</option>
+                        <option>อื่นๆ</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">รายละเอียดการขอแก้ไข <span class="text-danger">*</span></label>
+                    <textarea class="form-control" rows="3" placeholder="อธิบายรายละเอียดการเปลี่ยนแปลงที่ต้องการ"></textarea>
+                </div>
+                <!-- เอกสารประกอบการขอแก้ไข -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">แนบเอกสารประกอบ</label>
+                    <input type="file" class="form-control" multiple />
+                    <div class="form-text">สามารถแนบได้หลายไฟล์ (PDF, JPG, PNG ไม่เกิน 20 MB)</div>
+                </div>
+                <!-- ลงลายมือชื่ออิเล็กทรอนิกส์ (req 1.1.11) -->
+                <div class="border rounded p-3 bg-label-secondary">
+                    <div class="fw-semibold small mb-2"><i class="ri ri-pen-nib-line me-1"></i>ลงลายมือชื่ออิเล็กทรอนิกส์</div>
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <input type="text" class="form-control form-control-sm bg-light" value="นายสมพงษ์ ทะเลใส" readonly />
+                        </div>
+                        <div class="col-md-6">
+                            <input type="password" class="form-control form-control-sm" placeholder="PIN ลายมือชื่อ *" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-warning">ยื่นแจ้งขอเปลี่ยนแปลง</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal แจ้งขอยกเลิกใบอนุญาต (req 1.1.11) -->
+<div class="modal fade" id="modalCancelLicense" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-danger"><i class="ri ri-close-circle-line me-1"></i>แจ้งขอยกเลิกใบอนุญาต</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning py-2 small">การยกเลิกใบอนุญาตจะต้องผ่านการพิจารณาจากเจ้าหน้าที่กรมประมง</div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">เหตุผลการยกเลิก <span class="text-danger">*</span></label>
+                    <textarea class="form-control" rows="3" placeholder="ระบุเหตุผลที่ต้องการยกเลิกใบอนุญาต"></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">แนบเอกสารประกอบการยกเลิก</label>
+                    <input type="file" class="form-control" multiple />
+                </div>
+                <div class="border rounded p-3 bg-label-secondary">
+                    <div class="fw-semibold small mb-2"><i class="ri ri-pen-nib-line me-1"></i>ลงลายมือชื่ออิเล็กทรอนิกส์</div>
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <input type="text" class="form-control form-control-sm bg-light" value="นายสมพงษ์ ทะเลใส" readonly />
+                        </div>
+                        <div class="col-md-6">
+                            <input type="password" class="form-control form-control-sm" placeholder="PIN ลายมือชื่อ *" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-danger">ยื่นแจ้งยกเลิกใบอนุญาต</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal เพิ่มเอกสารหลังออกใบอนุญาต (req 1.1.25) -->
+<div class="modal fade" id="modalAddDoc" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="ri ri-attachment-line me-1"></i>เพิ่มเอกสารประกอบ</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-info py-2 small">สามารถเพิ่มเอกสารประกอบหลังออกใบอนุญาตแล้วจนถึงก่อนการจัดทำ RMBS1 (req 1.1.25)</div>
+                <div class="mb-3">
+                    <label class="form-label">ประเภทเอกสาร <span class="text-danger">*</span></label>
+                    <select class="form-select">
+                        <option value="">-- เลือก --</option>
+                        <option>EU Catch Certificate</option>
+                        <option>Health Certificate</option>
+                        <option>Invoice</option>
+                        <option>Bill of Lading</option>
+                        <option>อื่นๆ</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">เลขที่เอกสาร</label>
+                    <input type="text" class="form-control" placeholder="เลขที่เอกสาร" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">แนบไฟล์ <span class="text-danger">*</span></label>
+                    <input type="file" class="form-control" />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-primary">บันทึกเอกสาร</button>
             </div>
         </div>
     </div>

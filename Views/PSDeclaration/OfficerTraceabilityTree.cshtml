@@ -1,0 +1,166 @@
+@{
+    ViewData["Title"] = "Traceability Tree + มาตรการ (เจ้าหน้าที่)";
+}
+
+@section PageStyles {
+<style>
+.trace-tree { list-style:none; padding-left:0; }
+.trace-tree ul { list-style:none; padding-left:1.5rem; border-left:2px solid #dee2e6; margin-left:.75rem; }
+.trace-node { padding:.35rem .7rem; border-radius:6px; border:1px solid #dee2e6; background:#fff;
+    cursor:pointer; display:inline-flex; align-items:center; gap:.4rem; font-size:.82rem; white-space:nowrap; }
+.trace-node:hover { background:#f0f5ff; }
+.trace-node.node-imd { border-color:#6ea8fe; background:#e7f1ff; }
+.trace-node.node-rmbs1 { border-color:#a3cfbb; background:#e8f7f0; }
+.trace-node.node-ps { border-color:#79bebe; background:#e0f4f4; }
+.trace-node.node-batch { border-color:#f6d860; background:#fffce6; }
+.trace-node.node-rmbs2 { border-color:#c5a3e8; background:#f4effe; }
+.trace-node.node-cert { border-color:#f4a26e; background:#fff3e8; }
+.trace-item { margin:.3rem 0; }
+.toggle-btn { cursor:pointer; font-size:.7rem; color:#6c757d; font-weight:600; margin-right:.2rem; }
+.flag-chip { padding:.1rem .5rem; border-radius:999px; font-size:.72rem; font-weight:600; }
+</style>
+}
+
+<h4 class="mb-1 fw-bold"><i class="ri ri-git-branch-line me-2 text-primary"></i>Traceability Tree + มาตรการ (เจ้าหน้าที่)</h4>
+<p class="mb-1 text-muted small">ตรวจสอบเส้นทางทั้งสาย, มาตรการประเทศคู่ค้า, สุขอนามัย และ export รายงาน</p>
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider:'>'; font-size:.75rem;">
+        <li class="breadcrumb-item"><a asp-controller="PSDeclaration" asp-action="OfficerDashboard" class="text-primary fw-semibold">Dashboard</a></li>
+        <li class="breadcrumb-item active text-secondary">Traceability Tree</li>
+    </ol>
+</nav>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body py-3">
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label small mb-1">ค้นหาจาก</label>
+                        <select class="form-select form-select-sm" id="searchType">
+                            <option>เลขที่ใบรับรอง</option><option>เลขที่ RMBS2</option>
+                            <option>เลขที่ Batch</option><option>เลขที่ RMBS1 PS</option>
+                        </select>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label small mb-1">เลขอ้างอิง</label>
+                        <input class="form-control form-control-sm" id="searchRef" value="CERT-2568-01099" />
+                    </div>
+                    <div class="col-md-3 d-flex gap-2">
+                        <button class="btn btn-primary btn-sm w-100" onclick="buildTree()"><i class="ri ri-search-line me-1"></i>ค้นหา</button>
+                        <button class="btn btn-outline-secondary btn-sm" onclick="exportTree()" title="Export"><i class="ri ri-download-line"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card border-0 shadow-sm">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h6 class="mb-0 fw-bold">Traceability Tree</h6>
+                <button class="btn btn-sm btn-outline-secondary" onclick="expandAll()"><i class="ri ri-expand-diagonal-line me-1"></i>ขยายทั้งหมด</button>
+            </div>
+            <div class="card-body p-4" id="treeContainer">
+                <div class="text-center text-muted py-4">
+                    <i class="ri ri-git-branch-line" style="font-size:2.5rem; opacity:.3;"></i>
+                    <div class="mt-2 small">กรอกเลขที่แล้วกด "ค้นหา"</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <!-- Measures Panel -->
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header py-2"><h6 class="mb-0 fw-semibold small"><i class="ri ri-flag-2-line me-1 text-warning"></i>มาตรการประเทศปลายทาง</h6></div>
+            <div class="card-body p-3">
+                <div class="mb-2">
+                    <div class="d-flex align-items-center justify-content-between mb-1">
+                        <span class="small fw-semibold">ญี่ปุ่น (JP)</span>
+                        <span class="flag-chip" style="background:#fff3e8;color:#e07000;border:1px solid #f4a26e;">ต้องมี HC</span>
+                    </div>
+                    <ul class="list-unstyled ms-2 mb-0">
+                        <li class="small text-muted">• ต้องแนบ Health Certificate</li>
+                        <li class="small text-muted">• ตรวจสารตกค้าง (Residue Test)</li>
+                        <li class="small text-muted">• ขีดจำกัด: Chloramphenicol &lt; 0.3 ppb</li>
+                    </ul>
+                </div>
+                <hr class="my-2" />
+                <div>
+                    <div class="d-flex align-items-center justify-content-between mb-1">
+                        <span class="small fw-semibold">สหรัฐ (US)</span>
+                        <span class="flag-chip" style="background:#e7f1ff;color:#0a58ca;border:1px solid #6ea8fe;">HACCP Required</span>
+                    </div>
+                    <ul class="list-unstyled ms-2 mb-0">
+                        <li class="small text-muted">• ต้องมีแผน HACCP ที่ผ่านการตรวจสอบ</li>
+                        <li class="small text-muted">• ลงทะเบียนโรงงานกับ FDA</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <!-- HC Status -->
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header py-2"><h6 class="mb-0 fw-semibold small"><i class="ri ri-health-book-line me-1 text-success"></i>สถานะ Health Certificate</h6></div>
+            <div class="card-body p-3">
+                <table class="table table-sm mb-0">
+                    <tr><td class="text-muted small">HC เลขที่</td><td class="small fw-semibold">HC-2568-04521</td></tr>
+                    <tr><td class="text-muted small">ปลายทาง</td><td class="small">ญี่ปุ่น</td></tr>
+                    <tr><td class="text-muted small">วันออก</td><td class="small">28/04/2568</td></tr>
+                    <tr><td class="text-muted small">วันหมดอายุ</td><td class="small">28/07/2568</td></tr>
+                    <tr><td class="text-muted small">สถานะ</td><td><span class="badge bg-label-success">ใช้งานได้</span></td></tr>
+                </table>
+            </div>
+        </div>
+        <!-- Flag Alert -->
+        <div class="alert alert-warning py-2 small">
+            <i class="ri ri-alert-fill me-1"></i>
+            <strong>พบความเสี่ยง:</strong> ผู้ส่งออก (IMD-2568-00042) มีประวัติร้องเรียน 1 ครั้ง — ตรวจสอบเพิ่มเติม
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+<script>
+const MOCK_TREE = {
+    type:'cert', id:'CERT-2568-01099', children:[{
+        type:'rmbs2', id:'RMBS2-2568-05201', children:[{
+            type:'batch', id:'BATCH-2568-0421-01', children:[{
+                type:'ps', id:'RMBS1-PS-2568-00201', children:[{
+                    type:'rmbs1', id:'RMBS1-NPS-2568-00101', children:[{
+                        type:'imd', id:'IMD-2568-00042', children:[]
+                    }]
+                }]
+            }]
+        }]
+    }]
+};
+const ICONS = { imd:'ri-ship-2-line', rmbs1:'ri-box-3-line', ps:'ri-shield-check-line', batch:'ri-tools-line', rmbs2:'ri-archive-line', cert:'ri-award-line' };
+const LABELS = { imd:'IMD', rmbs1:'RMBS1 NoPS', ps:'RMBS1 PS', batch:'Batch', rmbs2:'RMBS2', cert:'ใบรับรอง' };
+function renderNode(n) {
+    const hasChildren = n.children?.length > 0;
+    let html = `<li class="trace-item">`;
+    html += hasChildren ? `<span class="toggle-btn" onclick="toggle(this)">▾</span>` : `<span class="toggle-btn" style="visibility:hidden">▾</span>`;
+    html += `<span class="trace-node node-${n.type}"><i class="ri ${ICONS[n.type]||'ri-file-line'}"></i><strong>${LABELS[n.type]||n.type}:</strong> ${n.id}</span>`;
+    if (hasChildren) html += `<ul>${n.children.map(renderNode).join('')}</ul>`;
+    return html + `</li>`;
+}
+function buildTree() {
+    document.getElementById('treeContainer').innerHTML = `<ul class="trace-tree">${renderNode(MOCK_TREE)}</ul>`;
+}
+function toggle(el) {
+    const ul = el.parentElement.querySelector('ul');
+    if (!ul) return;
+    ul.style.display = ul.style.display === 'none' ? '' : 'none';
+    el.textContent = ul.style.display === 'none' ? '▸' : '▾';
+}
+function expandAll() {
+    document.querySelectorAll('#treeContainer ul').forEach(el => el.style.display = '');
+    document.querySelectorAll('.toggle-btn').forEach(el => el.textContent = '▾');
+}
+function exportTree() {
+    const el = document.createElement('div'); el.className = 'alert alert-info position-fixed shadow';
+    el.style.cssText = 'bottom:1.5rem;right:1.5rem;z-index:9999;min-width:240px;';
+    el.innerHTML = '<i class="ri ri-download-line me-2"></i>Export Traceability PDF...';
+    document.body.appendChild(el); setTimeout(() => el.remove(), 2500);
+}
+document.addEventListener('DOMContentLoaded', buildTree);
+</script>
+}

@@ -1,0 +1,122 @@
+@{
+    ViewData["Title"] = "คำขอคืนน้ำหนักวัตถุดิบ";
+
+    var returnRequests = new[] {
+        new { ReqNo="RW-2568-0005", Rmbs1No="RMBS1-PS-2568-00201", Species="กุ้งขาวแวนนาไม",
+              ReturnKg=300m, Reason="วัตถุดิบเหลือหลังการผลิต", SubmitDate="20/04/2568",
+              Status="อนุมัติ", ApproveDate="25/04/2568" },
+        new { ReqNo="RW-2568-0009", Rmbs1No="RMBS1-PS-2568-00295", Species="กุ้งขาวแวนนาไม",
+              ReturnKg=150m, Reason="ยกเลิกแผนการผลิตบางส่วน", SubmitDate="05/05/2568",
+              Status="รอพิจารณา", ApproveDate="" },
+    };
+}
+
+@section VendorStyles { <link rel="stylesheet" href="~/vendor/libs/select2/select2.css" /><link rel="stylesheet" href="~/vendor/libs/flatpickr/flatpickr.css" /> }
+@section VendorScripts { <script src="~/vendor/libs/select2/select2.js"></script><script src="~/vendor/libs/flatpickr/flatpickr.js"></script> }
+
+<h4 class="mb-1 fw-bold"><i class="ri ri-exchange-dollar-line me-2 text-primary"></i>คำขอคืนน้ำหนักวัตถุดิบ</h4>
+<p class="mb-1 text-muted small">ยื่นคำขอคืนน้ำหนักวัตถุดิบที่ไม่ได้ใช้กลับเข้าโควตา RMBS1</p>
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider:'>'; font-size:.75rem;">
+        <li class="breadcrumb-item"><a asp-controller="PSDeclaration" asp-action="OperatorDashboard" class="text-primary fw-semibold">Dashboard</a></li>
+        <li class="breadcrumb-item active text-secondary">คืนน้ำหนัก</li>
+    </ol>
+</nav>
+
+<div class="nav-align-top nav-tabs-shadow">
+    <ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabRwList"><i class="ri ri-list-check me-1"></i>รายการคำขอ</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabRwNew"><i class="ri ri-add-circle-line me-1"></i>ยื่นคำขอใหม่</button></li>
+    </ul>
+    <div class="tab-content">
+        <div id="tabRwList" class="tab-pane fade show active" role="tabpanel">
+            <div class="p-4">
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered align-middle">
+                        <thead class="table-light"><tr><th>เลขที่คำขอ</th><th>RMBS1 PS อ้างอิง</th><th>ชนิดสัตว์น้ำ</th><th class="text-end">น้ำหนักขอคืน (กก.)</th><th>เหตุผล</th><th>วันที่ยื่น</th><th>วันที่อนุมัติ</th><th class="text-center">สถานะ</th></tr></thead>
+                        <tbody>
+                            @foreach (var r in returnRequests) {
+                                <tr>
+                                    <td class="fw-semibold">@r.ReqNo</td>
+                                    <td><a asp-controller="PSDeclaration" asp-action="Rmbs1PsRequest" class="text-primary">@r.Rmbs1No</a></td>
+                                    <td>@r.Species</td>
+                                    <td class="text-end fw-semibold text-success">@r.ReturnKg.ToString("N0")</td>
+                                    <td class="small">@r.Reason</td>
+                                    <td>@r.SubmitDate</td>
+                                    <td>@(string.IsNullOrEmpty(r.ApproveDate) ? "—" : r.ApproveDate)</td>
+                                    <td class="text-center"><span class="badge @(r.Status == "อนุมัติ" ? "bg-label-success" : "bg-label-warning")">@r.Status</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="alert alert-info py-2 small mt-3">
+                    <i class="ri ri-information-line me-1"></i>
+                    เมื่อคำขอได้รับอนุมัติ น้ำหนักจะถูกคืนเข้า Balance Stock ของ RMBS1 PS ที่อ้างอิงอัตโนมัติ
+                </div>
+            </div>
+        </div>
+        <div id="tabRwNew" class="tab-pane fade" role="tabpanel">
+            <div class="p-4">
+                <h6 class="fw-bold mb-3">ฟอร์มยื่นคำขอคืนน้ำหนักวัตถุดิบ</h6>
+                <div class="row g-3">
+                    <div class="col-md-5">
+                        <div class="form-floating form-floating-outline">
+                            <select class="select2 form-select"><option>-- เลือก RMBS1 PS --</option><option>RMBS1-PS-2568-00295 (คงเหลือ: 5,300 กก.)</option><option>RMBS1-PS-2568-00201 (คงเหลือ: 0 กก.)</option></select>
+                            <label>RMBS1 PS อ้างอิง <span class="text-danger">●</span></label>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-floating form-floating-outline">
+                            <input type="number" class="form-control" placeholder="น้ำหนักที่ขอคืน (กก.)" />
+                            <label>น้ำหนักขอคืน (กก.) <span class="text-danger">●</span></label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <input type="text" class="form-control flatpickr-date" />
+                            <label>วันที่ยื่น</label>
+                        </div>
+                    </div>
+                    <div class="col-md-5">
+                        <div class="form-floating form-floating-outline">
+                            <select class="select2 form-select">
+                                <option>วัตถุดิบเหลือหลังการผลิต</option>
+                                <option>ยกเลิกแผนการผลิต</option>
+                                <option>วัตถุดิบเสียหาย/ไม่ได้คุณภาพ</option>
+                                <option>อื่นๆ</option>
+                            </select>
+                            <label>เหตุผล <span class="text-danger">●</span></label>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-floating form-floating-outline">
+                            <textarea class="form-control" style="height:70px;" placeholder="รายละเอียดเพิ่มเติม"></textarea>
+                            <label>รายละเอียด</label>
+                        </div>
+                    </div>
+                    <div class="col-12 d-flex gap-2">
+                        <button class="btn btn-outline-secondary"><i class="ri ri-close-line me-1"></i>ยกเลิก</button>
+                        <button class="btn btn-primary" onclick="submitReturn()"><i class="ri ri-send-plane-line me-1"></i>ยื่นคำขอคืนน้ำหนัก</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.jQuery && $.fn.select2) $('.select2').select2({ width: '100%' });
+    document.querySelectorAll('.flatpickr-date').forEach(el => flatpickr(el, { dateFormat: 'd/m/Y', allowInput: true }));
+});
+function submitReturn() {
+    const el = document.createElement('div'); el.className = 'alert alert-success position-fixed shadow';
+    el.style.cssText = 'bottom:1.5rem;right:1.5rem;z-index:9999;min-width:280px;';
+    el.innerHTML = '<i class="ri ri-checkbox-circle-line me-2"></i>ยื่นคำขอคืนน้ำหนักวัตถุดิบเรียบร้อย';
+    document.body.appendChild(el); setTimeout(() => el.remove(), 3000);
+}
+</script>
+}

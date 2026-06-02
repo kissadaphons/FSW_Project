@@ -1,0 +1,188 @@
+@{
+    ViewData["Title"] = "Traceability Tree";
+}
+
+@section PageStyles {
+<style>
+.trace-tree { list-style: none; padding-left: 0; }
+.trace-tree ul { list-style: none; padding-left: 1.5rem; border-left: 2px solid #dee2e6; margin-left: 0.75rem; }
+.trace-node { padding: 0.4rem 0.75rem; border-radius: 6px; border: 1px solid #dee2e6; background: #fff;
+    cursor: pointer; user-select: none; display: inline-flex; align-items: center; gap: 0.5rem;
+    font-size: .85rem; transition: background .15s; white-space: nowrap; }
+.trace-node:hover { background: #f0f5ff; }
+.trace-node.node-imd { border-color: #6ea8fe; background: #e7f1ff; }
+.trace-node.node-rmbs1 { border-color: #a3cfbb; background: #e8f7f0; }
+.trace-node.node-ps { border-color: #79bebe; background: #e0f4f4; }
+.trace-node.node-batch { border-color: #f6d860; background: #fffce6; }
+.trace-node.node-rmbs2 { border-color: #c5a3e8; background: #f4effe; }
+.trace-node.node-cert { border-color: #f4a26e; background: #fff3e8; }
+.trace-item { margin: 0.35rem 0; }
+.trace-toggle { cursor: pointer; font-weight: 600; font-size: .7rem; margin-right: .25rem; color: #6c757d; }
+.tree-legend { display: flex; gap: .75rem; flex-wrap: wrap; font-size: .78rem; }
+.legend-chip { padding: .15rem .6rem; border-radius: 999px; border: 1px solid; font-weight: 500; }
+</style>
+}
+
+<h4 class="mb-1 fw-bold"><i class="ri ri-git-branch-line me-2 text-primary"></i>Traceability Tree — สายโซ่ตรวจสอบย้อนกลับ</h4>
+<p class="mb-1 text-muted small">แสดงความสัมพันธ์ของวัตถุดิบตั้งแต่ต้นทางจนถึงใบรับรองส่งออก</p>
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider:'>'; font-size:.75rem;">
+        <li class="breadcrumb-item"><a asp-controller="PSDeclaration" asp-action="OperatorDashboard" class="text-primary fw-semibold">Dashboard</a></li>
+        <li class="breadcrumb-item active text-secondary">Traceability Tree</li>
+    </ol>
+</nav>
+
+<!-- Filter -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body py-3">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small mb-1">ค้นหาจาก</label>
+                <select class="form-select form-select-sm" id="searchType">
+                    <option value="cert">เลขที่ใบรับรอง (CERT)</option>
+                    <option value="rmbs2">เลขที่ RMBS2</option>
+                    <option value="batch">เลขที่ Batch</option>
+                    <option value="rmbs1">เลขที่ RMBS1 PS</option>
+                    <option value="imd">เลขที่ IMD</option>
+                </select>
+            </div>
+            <div class="col-md-5">
+                <label class="form-label small mb-1">เลขอ้างอิง</label>
+                <input class="form-control form-control-sm" id="searchRef" placeholder="พิมพ์เลขที่เอกสาร..." value="CERT-2568-01099" />
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button class="btn btn-primary btn-sm w-100" onclick="buildTree()"><i class="ri ri-search-line me-1"></i>ค้นหา</button>
+                <button class="btn btn-outline-secondary btn-sm" onclick="exportTree()" title="Export"><i class="ri ri-download-line"></i></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Legend -->
+<div class="tree-legend mb-3">
+    <span class="legend-chip" style="border-color:#6ea8fe;background:#e7f1ff;"><i class="ri ri-ship-2-line me-1"></i>IMD (นำเข้า)</span>
+    <span class="legend-chip" style="border-color:#a3cfbb;background:#e8f7f0;"><i class="ri ri-box-3-line me-1"></i>RMBS1 NoPS</span>
+    <span class="legend-chip" style="border-color:#79bebe;background:#e0f4f4;"><i class="ri ri-shield-check-line me-1"></i>RMBS1 PS</span>
+    <span class="legend-chip" style="border-color:#f6d860;background:#fffce6;"><i class="ri ri-tools-line me-1"></i>Batch ผลิต</span>
+    <span class="legend-chip" style="border-color:#c5a3e8;background:#f4effe;"><i class="ri ri-archive-line me-1"></i>RMBS2</span>
+    <span class="legend-chip" style="border-color:#f4a26e;background:#fff3e8;"><i class="ri ri-award-line me-1"></i>ใบรับรอง</span>
+</div>
+
+<!-- Tree output -->
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4" id="treeContainer">
+        <div class="text-center text-muted py-5">
+            <i class="ri ri-git-branch-line" style="font-size:3rem; opacity:.3;"></i>
+            <div class="mt-2 small">กรอกเลขที่เอกสาร แล้วกด "ค้นหา" เพื่อแสดง Traceability Tree</div>
+        </div>
+    </div>
+</div>
+
+<!-- Detail modal -->
+<div class="modal fade" id="modalNodeDetail" tabindex="-1">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <div class="modal-header py-3">
+                <h6 class="modal-title fw-bold" id="nodeDetailTitle">รายละเอียด</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="nodeDetailBody"></div>
+            <div class="modal-footer py-2"><button class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">ปิด</button></div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+<script>
+const MOCK_TREE = {
+    type: 'cert', id: 'CERT-2568-01099', label: 'ใบรับรอง PS', detail: { certType: 'PS', qty: '18,000 กก.', dest: 'ญี่ปุ่น', issueDate: '28/04/2568', status: 'อนุมัติ' },
+    children: [{
+        type: 'rmbs2', id: 'RMBS2-2568-05201', label: 'RMBS2', detail: { product: 'กุ้งต้ม IQF P&D', qty: '20,000 กก.', date: '20/04/2568' },
+        children: [{
+            type: 'batch', id: 'BATCH-2568-0421-01', label: 'Batch ผลิต', detail: { yieldPct: '72.5%', inputKg: '27,586 กก.', outputKg: '20,000 กก.', date: '21/04/2568' },
+            children: [{
+                type: 'ps', id: 'RMBS1-PS-2568-00201', label: 'RMBS1 PS', detail: { species: 'กุ้งขาวแวนนาไม', approvedKg: '30,000 กก.', yieldApproved: '72.5%' },
+                children: [{
+                    type: 'rmbs1', id: 'RMBS1-NPS-2568-00101', label: 'RMBS1 NoPS', detail: { species: 'กุ้งขาวแวนนาไม', qty: '35,000 กก.', receiveDate: '10/03/2568' },
+                    children: [{
+                        type: 'imd', id: 'IMD-2568-00042', label: 'IMD นำเข้า', detail: { country: 'เอกวาดอร์', qtyKg: '40,000 กก.', importDate: '01/03/2568', vessel: 'M/V PACIFICA' },
+                        children: []
+                    }]
+                }]
+            }]
+        }]
+    }]
+};
+
+const NODE_ICONS = { imd: 'ri-ship-2-line', rmbs1: 'ri-box-3-line', ps: 'ri-shield-check-line', batch: 'ri-tools-line', rmbs2: 'ri-archive-line', cert: 'ri-award-line' };
+const NODE_LABELS = { imd: 'IMD', rmbs1: 'RMBS1 NoPS', ps: 'RMBS1 PS', batch: 'Batch', rmbs2: 'RMBS2', cert: 'ใบรับรอง' };
+
+function renderNode(node) {
+    const hasChildren = node.children && node.children.length > 0;
+    const icon = NODE_ICONS[node.type] || 'ri-file-line';
+    const nodeLabel = NODE_LABELS[node.type] || node.type;
+    let html = `<li class="trace-item">`;
+    if (hasChildren) html += `<span class="trace-toggle" onclick="toggleBranch(this)">▾</span>`;
+    else html += `<span class="trace-toggle" style="visibility:hidden;">▾</span>`;
+    html += `<span class="trace-node node-${node.type}" onclick="showNodeDetail('${node.type}','${node.id}')">
+        <i class="ri ${icon}"></i> <strong>${nodeLabel}</strong>: ${node.id}
+    </span>`;
+    if (hasChildren) {
+        html += `<ul>` + node.children.map(renderNode).join('') + `</ul>`;
+    }
+    html += `</li>`;
+    return html;
+}
+
+function buildTree() {
+    const ref = document.getElementById('searchRef').value.trim();
+    if (!ref) return;
+    const html = `<ul class="trace-tree">` + renderNode(MOCK_TREE) + `</ul>`;
+    document.getElementById('treeContainer').innerHTML = `
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <div><span class="text-muted small">ผลลัพธ์สำหรับ:</span> <strong class="text-primary">${ref}</strong></div>
+            <button class="btn btn-sm btn-outline-secondary" onclick="expandAll()"><i class="ri ri-expand-diagonal-line me-1"></i>ขยายทั้งหมด</button>
+        </div>${html}`;
+}
+
+function toggleBranch(el) {
+    const ul = el.parentElement.querySelector('ul');
+    if (!ul) return;
+    if (ul.style.display === 'none') { ul.style.display = ''; el.textContent = '▾'; }
+    else { ul.style.display = 'none'; el.textContent = '▸'; }
+}
+
+function expandAll() {
+    document.querySelectorAll('#treeContainer ul').forEach(el => el.style.display = '');
+    document.querySelectorAll('.trace-toggle').forEach(el => el.textContent = '▾');
+}
+
+const DETAIL_DATA = {
+    'CERT-2568-01099': { title: 'ใบรับรอง CERT-2568-01099', rows: [['ประเภท','PS'],['น้ำหนัก','18,000 กก.'],['ปลายทาง','ญี่ปุ่น'],['วันออก','28/04/2568'],['สถานะ','อนุมัติ']] },
+    'RMBS2-2568-05201': { title: 'RMBS2-2568-05201', rows: [['สินค้า','กุ้งต้ม IQF P&D'],['น้ำหนัก','20,000 กก.'],['วันที่','20/04/2568']] },
+    'BATCH-2568-0421-01': { title: 'BATCH-2568-0421-01', rows: [['%Yield','72.5%'],['Input','27,586 กก.'],['Output','20,000 กก.'],['วันที่','21/04/2568']] },
+    'RMBS1-PS-2568-00201': { title: 'RMBS1-PS-2568-00201', rows: [['ชนิด','กุ้งขาวแวนนาไม'],['อนุมัติ','30,000 กก.'],['%Yield อนุมัติ','72.5%']] },
+    'RMBS1-NPS-2568-00101': { title: 'RMBS1-NPS-2568-00101', rows: [['ชนิด','กุ้งขาวแวนนาไม'],['น้ำหนัก','35,000 กก.'],['รับเข้า','10/03/2568']] },
+    'IMD-2568-00042': { title: 'IMD-2568-00042', rows: [['ประเทศต้นทาง','เอกวาดอร์'],['น้ำหนัก','40,000 กก.'],['นำเข้า','01/03/2568'],['เรือ','M/V PACIFICA']] },
+};
+
+function showNodeDetail(type, id) {
+    const d = DETAIL_DATA[id];
+    if (!d) return;
+    document.getElementById('nodeDetailTitle').textContent = d.title;
+    document.getElementById('nodeDetailBody').innerHTML = `<table class="table table-sm mb-0">${d.rows.map(([k,v]) => `<tr><td class="text-muted small" style="width:45%">${k}</td><td class="fw-semibold small">${v}</td></tr>`).join('')}</table>`;
+    new bootstrap.Modal(document.getElementById('modalNodeDetail')).show();
+}
+
+function exportTree() {
+    const el = document.createElement('div'); el.className = 'alert alert-info position-fixed shadow';
+    el.style.cssText = 'bottom:1.5rem;right:1.5rem;z-index:9999;min-width:240px;';
+    el.innerHTML = '<i class="ri ri-download-line me-2"></i>Export Traceability PDF...';
+    document.body.appendChild(el); setTimeout(() => el.remove(), 2500);
+}
+
+// Auto-build on load for demo
+document.addEventListener('DOMContentLoaded', buildTree);
+</script>
+}

@@ -1,0 +1,210 @@
+@{
+    ViewData["Title"] = "พิจารณาคำขอ RMBS1:PS (เจ้าหน้าที่)";
+
+    var requests = new[] {
+        new { ReqNo="RMBS1-PS-2568-00312", Company="บจ.อาหารทะเลสยาม", Species="กุ้งขาวแวนนาไม",
+              QtyKg=30000m, SubmitDate="26/04/2568", DaysWaiting=2, Priority="ปกติ",
+              Status="รอพิจารณา", HasDoc=true },
+        new { ReqNo="RMBS1-PS-2568-00298", Company="หจก.สยามซีฟู้ด", Species="กุ้งขาวแวนนาไม",
+              QtyKg=15000m, SubmitDate="24/04/2568", DaysWaiting=4, Priority="เร่งด่วน",
+              Status="รอพิจารณา", HasDoc=true },
+        new { ReqNo="RMBS1-PS-2568-00277", Company="บมจ.ไทยฟิชเชอรี่", Species="ปลาทูน่า",
+              QtyKg=50000m, SubmitDate="20/04/2568", DaysWaiting=8, Priority="เร่งด่วน",
+              Status="แจ้งแก้ไข", HasDoc=true },
+    };
+}
+
+@section VendorStyles { <link rel="stylesheet" href="~/vendor/libs/select2/select2.css" /><link rel="stylesheet" href="~/vendor/libs/flatpickr/flatpickr.css" /> }
+@section VendorScripts { <script src="~/vendor/libs/select2/select2.js"></script><script src="~/vendor/libs/flatpickr/flatpickr.js"></script> }
+
+<h4 class="mb-1 fw-bold"><i class="ri ri-shield-check-line me-2 text-primary"></i>พิจารณาคำขอ RMBS1:PS (เจ้าหน้าที่)</h4>
+<p class="mb-1 text-muted small">ตรวจสอบคำขอ, เอกสาร/HC และส่งต่อผู้อนุมัติ</p>
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider:'>'; font-size:.75rem;">
+        <li class="breadcrumb-item"><a asp-controller="PSDeclaration" asp-action="OfficerDashboard" class="text-primary fw-semibold">Dashboard</a></li>
+        <li class="breadcrumb-item active text-secondary">พิจารณา RMBS1 PS</li>
+    </ol>
+</nav>
+
+<!-- Filter -->
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body py-3">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <input class="form-control form-control-sm" id="filterText" placeholder="ค้นหาเลขที่/บริษัท..." oninput="filterTable()" />
+            </div>
+            <div class="col-md-2">
+                <select class="form-select form-select-sm select2" id="filterStatus" onchange="filterTable()">
+                    <option value="">ทุกสถานะ</option><option>รอพิจารณา</option><option>แจ้งแก้ไข</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select class="form-select form-select-sm select2" id="filterPriority" onchange="filterTable()">
+                    <option value="">ทุกความเร่งด่วน</option><option>เร่งด่วน</option><option>ปกติ</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-sm table-bordered align-middle" id="reviewTable">
+        <thead class="table-light">
+            <tr><th><input type="checkbox" id="chkAll" onchange="toggleAll(this)" /></th><th>เลขที่คำขอ</th><th>บริษัท</th><th>ชนิด</th><th class="text-end">น้ำหนัก (กก.)</th><th>วันที่ยื่น</th><th class="text-center">รอ (วัน)</th><th class="text-center">ความเร่งด่วน</th><th class="text-center">สถานะ</th><th class="text-center">เอกสาร</th><th class="text-center">ดำเนินการ</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var r in requests.OrderByDescending(x => x.DaysWaiting)) {
+                <tr class="@(r.DaysWaiting >= 3 ? "table-warning" : "")">
+                    <td><input type="checkbox" class="row-check" value="@r.ReqNo" /></td>
+                    <td class="fw-semibold small"><a href="#" onclick="openReview('@r.ReqNo')" class="text-primary">@r.ReqNo</a></td>
+                    <td class="small">@r.Company</td>
+                    <td class="small">@r.Species</td>
+                    <td class="text-end">@r.QtyKg.ToString("N0")</td>
+                    <td class="small">@r.SubmitDate</td>
+                    <td class="text-center"><span class="badge @(r.DaysWaiting >= 3 ? "bg-danger" : "bg-warning")">@r.DaysWaiting</span></td>
+                    <td class="text-center"><span class="badge @(r.Priority == "เร่งด่วน" ? "bg-danger" : "bg-label-secondary")">@r.Priority</span></td>
+                    <td class="text-center"><span class="badge @(r.Status == "แจ้งแก้ไข" ? "bg-warning" : "bg-label-warning")">@r.Status</span></td>
+                    <td class="text-center"><button class="btn btn-sm btn-icon btn-outline-info" onclick="previewDoc('@r.ReqNo')" title="ดูเอกสาร"><i class="ri ri-file-pdf-line"></i></button></td>
+                    <td class="text-center d-flex gap-1 justify-content-center">
+                        <button class="btn btn-sm btn-icon btn-primary" onclick="openReview('@r.ReqNo')" title="พิจารณา"><i class="ri ri-eye-line"></i></button>
+                        <button class="btn btn-sm btn-icon btn-warning" onclick="openReturn('@r.ReqNo')" title="แจ้งแก้ไข"><i class="ri ri-edit-line"></i></button>
+                        <button class="btn btn-sm btn-icon btn-success" onclick="openForward('@r.ReqNo')" title="ส่งต่อผู้อนุมัติ"><i class="ri ri-send-plane-line"></i></button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<div class="d-flex gap-2 mt-2">
+    <button class="btn btn-sm btn-outline-warning" onclick="batchReturn()"><i class="ri ri-edit-line me-1"></i>แจ้งแก้ไขที่เลือก</button>
+    <button class="btn btn-sm btn-success" onclick="batchForward()"><i class="ri ri-send-plane-line me-1"></i>ส่งต่อที่เลือก</button>
+</div>
+
+<!-- Review Modal -->
+<div class="modal fade" id="modalReview" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header py-3">
+                <h6 class="modal-title fw-bold" id="reviewModalTitle">พิจารณาคำขอ</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <ul class="nav nav-tabs mb-3" id="reviewTabs" role="tablist">
+                    <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#rtInfo">ข้อมูลคำขอ</button></li>
+                    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#rtDoc">เอกสาร/HC</button></li>
+                    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#rtResult">บันทึกผล</button></li>
+                </ul>
+                <div class="tab-content">
+                    <div id="rtInfo" class="tab-pane fade show active">
+                        <table class="table table-sm table-bordered">
+                            <tr><td class="text-muted small" style="width:35%">เลขที่คำขอ</td><td class="fw-semibold small" id="dtReqNo">—</td></tr>
+                            <tr><td class="text-muted small">บริษัท</td><td class="small">บจ.อาหารทะเลสยาม</td></tr>
+                            <tr><td class="text-muted small">ชนิดสัตว์น้ำ</td><td class="small">กุ้งขาวแวนนาไม</td></tr>
+                            <tr><td class="text-muted small">น้ำหนักขอ RMBS1 PS</td><td class="small">30,000 กก.</td></tr>
+                            <tr><td class="text-muted small">วันที่ยื่น</td><td class="small">26/04/2568</td></tr>
+                            <tr><td class="text-muted small">แหล่งที่มา RMBS1 NoPS</td><td class="small">RMBS1-NPS-2568-00101</td></tr>
+                        </table>
+                    </div>
+                    <div id="rtDoc" class="tab-pane fade">
+                        <div class="alert alert-info py-2 small mb-2"><i class="ri ri-information-line me-1"></i>ตรวจสอบเอกสารให้ครบถ้วนก่อนส่งต่อผู้อนุมัติ</div>
+                        <table class="table table-sm table-bordered">
+                            <thead class="table-light"><tr><th>เอกสาร</th><th class="text-center">สถานะ</th><th class="text-center">ดู</th></tr></thead>
+                            <tbody>
+                                <tr><td class="small">ใบแจ้งปริมาณวัตถุดิบ (RMBS1 NoPS)</td><td class="text-center"><span class="badge bg-success">ครบ</span></td><td class="text-center"><button class="btn btn-xs btn-icon btn-outline-info"><i class="ri ri-eye-line"></i></button></td></tr>
+                                <tr><td class="small">ใบรับรองสุขอนามัย (HC)</td><td class="text-center"><span class="badge bg-success">ครบ</span></td><td class="text-center"><button class="btn btn-xs btn-icon btn-outline-info"><i class="ri ri-eye-line"></i></button></td></tr>
+                                <tr><td class="small">เอกสารแสดงต้นกำเนิดสินค้า</td><td class="text-center"><span class="badge bg-warning">รอตรวจ</span></td><td class="text-center"><button class="btn btn-xs btn-icon btn-outline-info"><i class="ri ri-eye-line"></i></button></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="rtResult" class="tab-pane fade">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">ผลการพิจารณา</label>
+                                <div class="d-flex gap-3">
+                                    <div class="form-check"><input class="form-check-input" type="radio" name="reviewResult" value="pass" id="rPass" /><label class="form-check-label" for="rPass">ผ่าน — ส่งต่อผู้อนุมัติ</label></div>
+                                    <div class="form-check"><input class="form-check-input" type="radio" name="reviewResult" value="return" id="rReturn" /><label class="form-check-label" for="rReturn">แจ้งแก้ไข</label></div>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">หมายเหตุ / รายการแก้ไข</label>
+                                <textarea class="form-control" rows="3"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer py-2">
+                <button class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">ปิด</button>
+                <button class="btn btn-sm btn-warning" onclick="saveReturn()"><i class="ri ri-edit-line me-1"></i>แจ้งแก้ไข</button>
+                <button class="btn btn-sm btn-success" onclick="saveForward()"><i class="ri ri-send-plane-line me-1"></i>ส่งต่อผู้อนุมัติ</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Return modal -->
+<div class="modal fade" id="modalReturn" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header py-3"><h6 class="modal-title fw-bold"><i class="ri ri-edit-line me-1 text-warning"></i>แจ้งแก้ไข</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <p class="small text-muted mb-2">ระบุรายการที่ต้องแก้ไข</p>
+                <div class="form-check mb-1"><input class="form-check-input" type="checkbox" /><label class="form-check-label small">เอกสารไม่ครบ</label></div>
+                <div class="form-check mb-1"><input class="form-check-input" type="checkbox" /><label class="form-check-label small">ข้อมูลไม่ถูกต้อง</label></div>
+                <div class="form-check mb-2"><input class="form-check-input" type="checkbox" /><label class="form-check-label small">อื่นๆ</label></div>
+                <textarea class="form-control form-control-sm" rows="3" placeholder="รายละเอียดเพิ่มเติม..."></textarea>
+            </div>
+            <div class="modal-footer py-2">
+                <button class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button class="btn btn-sm btn-warning" onclick="saveReturn()"><i class="ri ri-send-plane-line me-1"></i>ส่งกลับผู้ประกอบการ</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.jQuery && $.fn.select2) $('.select2').select2({ width: '100%' });
+});
+function filterTable() {
+    const text = document.getElementById('filterText').value.toLowerCase();
+    const status = document.getElementById('filterStatus').value;
+    const priority = document.getElementById('filterPriority').value;
+    document.querySelectorAll('#reviewTable tbody tr').forEach(r => {
+        const txt = r.textContent.toLowerCase();
+        const match = (!text || txt.includes(text))
+            && (!status || r.cells[8].textContent.trim() === status)
+            && (!priority || r.cells[7].textContent.trim() === priority);
+        r.style.display = match ? '' : 'none';
+    });
+}
+function toggleAll(cb) { document.querySelectorAll('.row-check').forEach(c => c.checked = cb.checked); }
+function openReview(no) {
+    document.getElementById('dtReqNo').textContent = no;
+    document.getElementById('reviewModalTitle').textContent = 'พิจารณา: ' + no;
+    new bootstrap.Modal(document.getElementById('modalReview')).show();
+}
+function openReturn(no) { new bootstrap.Modal(document.getElementById('modalReturn')).show(); }
+function openForward(no) { toast('ส่งต่อผู้อนุมัติ: ' + no + ' เรียบร้อย', 'success'); }
+function batchReturn() { openReturn(''); }
+function batchForward() { toast('ส่งต่อที่เลือกทั้งหมดเรียบร้อย', 'success'); }
+function previewDoc(no) { toast('เปิดเอกสาร: ' + no, 'info'); }
+function saveReturn() {
+    bootstrap.Modal.getInstance(document.getElementById('modalReturn'))?.hide();
+    bootstrap.Modal.getInstance(document.getElementById('modalReview'))?.hide();
+    toast('แจ้งแก้ไขเรียบร้อย', 'warning');
+}
+function saveForward() {
+    bootstrap.Modal.getInstance(document.getElementById('modalReview'))?.hide();
+    toast('ส่งต่อผู้อนุมัติเรียบร้อย', 'success');
+}
+function toast(msg, type) {
+    const el = document.createElement('div'); el.className = `alert alert-${type} position-fixed shadow`;
+    el.style.cssText = 'bottom:1.5rem;right:1.5rem;z-index:9999;min-width:260px;';
+    el.innerHTML = `<i class="ri ri-checkbox-circle-line me-2"></i>${msg}`;
+    document.body.appendChild(el); setTimeout(() => el.remove(), 3000);
+}
+</script>
+}

@@ -1,0 +1,221 @@
+@{
+    ViewData["Title"] = "ติดตามคำขอใบรับรอง";
+
+    var trackItems = new[] {
+        new { CertReqNo="CERT-REQ-2568-0028", CertType="PS+HC", Rmbs2No="RMBS2-2568-0425-002",
+              Product="กุ้งพีแอนด์ดี IQF", DestCountry="ญี่ปุ่น (JP)", ExportKg=400m,
+              SubmitDate="01/05/2568", Status="รอพิจารณา", OfficerRemark="", CanEdit=false, CanReturn=false },
+        new { CertReqNo="CERT-REQ-2568-0015", CertType="NMD", Rmbs2No="RMBS2-2568-0310-005",
+              Product="กุ้งต้ม IQF", DestCountry="สหรัฐอเมริกา (US)", ExportKg=800m,
+              SubmitDate="15/04/2568", Status="แจ้งแก้ไข", OfficerRemark="น้ำหนักส่งออกไม่ตรงกับ Packing List — กรุณาแก้ไขและส่งใหม่", CanEdit=true, CanReturn=false },
+        new { CertReqNo="CERT-REQ-2568-0009", CertType="PS", Rmbs2No="RMBS2-2568-0421-001",
+              Product="กุ้งต้ม IQF", DestCountry="ญี่ปุ่น (JP)", ExportKg=600m,
+              SubmitDate="20/04/2568", Status="อนุมัติ", OfficerRemark="", CanEdit=false, CanReturn=false },
+        new { CertReqNo="CERT-REQ-2568-0022", CertType="PS+HC", Rmbs2No="RMBS2-2568-0421-001",
+              Product="กุ้งต้ม IQF", DestCountry="สหภาพยุโรป (EU)", ExportKg=200m,
+              SubmitDate="28/04/2568", Status="ปล่อยผ่าน (ตรวจปล่อย)", OfficerRemark="", CanEdit=false, CanReturn=true },
+    };
+}
+
+@section VendorStyles {
+    <link rel="stylesheet" href="~/vendor/libs/select2/select2.css" />
+    <link rel="stylesheet" href="~/vendor/libs/flatpickr/flatpickr.css" />
+}
+@section VendorScripts {
+    <script src="~/vendor/libs/select2/select2.js"></script>
+    <script src="~/vendor/libs/flatpickr/flatpickr.js"></script>
+}
+
+@section PageStyles {
+<style>
+    .track-timeline { position:relative; padding-left:2rem; }
+    .track-timeline::before { content:''; position:absolute; left:.6rem; top:0; bottom:0; width:2px; background:#dee2e6; }
+    .tl-dot { position:absolute; left:0; width:1.3rem; height:1.3rem; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:.6rem; font-weight:700; }
+    .tl-done   { background:#28a745; color:#fff; }
+    .tl-active { background:#696cff; color:#fff; }
+    .tl-pending { background:#dee2e6; color:#999; }
+    .status-badge { padding:3px 9px; border-radius:10px; font-size:.72rem; font-weight:600; }
+    .sb-pending { background:#fff8e1; color:#f57f17; }
+    .sb-amend   { background:#fce4ec; color:#b71c1c; }
+    .sb-approved{ background:#e8f5e9; color:#2e7d32; }
+    .sb-pass    { background:#e3f2fd; color:#1565c0; }
+</style>
+}
+
+<h4 class="mb-1 fw-bold"><i class="ri ri-radar-line me-2 text-primary"></i>ติดตามคำขอใบรับรองและหลังตรวจปล่อย</h4>
+<p class="mb-1 text-muted small">ดูสถานะคำขอ, รับคำแนะนำจากเจ้าหน้าที่, ปรับน้ำหนักหลังตรวจปล่อย</p>
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider:'>'; font-size:.75rem;">
+        <li class="breadcrumb-item"><a asp-controller="PSDeclaration" asp-action="OperatorDashboard" class="text-primary fw-semibold">Dashboard</a></li>
+        <li class="breadcrumb-item active text-secondary">ติดตามใบรับรอง</li>
+    </ol>
+</nav>
+
+@if (trackItems.Any(t => t.Status == "แจ้งแก้ไข"))
+{
+    <div class="alert alert-danger py-2 mb-3 small">
+        <i class="ri ri-alert-fill me-2"></i>
+        มี <strong>@trackItems.Count(t => t.Status == "แจ้งแก้ไข") รายการ</strong> ที่ต้องแก้ไขตามคำแนะนำของเจ้าหน้าที่
+    </div>
+}
+
+<!-- ── Table ──────────────────────────────────────────────────────────────── -->
+<div class="card">
+    <div class="card-body p-0">
+        <div class="d-flex justify-content-between align-items-center px-3 pt-3 mb-2">
+            <h6 class="fw-bold mb-0">รายการคำขอใบรับรอง</h6>
+            <a asp-controller="PSDeclaration" asp-action="CertificateRequest" class="btn btn-sm btn-primary"><i class="ri ri-add-line me-1"></i>ยื่นคำขอใหม่</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-sm table-bordered align-middle mb-0">
+                <thead class="table-light">
+                    <tr><th>เลขที่คำขอ</th><th>ประเภท</th><th>RMBS2</th><th>ผลิตภัณฑ์</th><th>ปลายทาง</th><th class="text-end">น้ำหนัก (กก.)</th><th>วันที่ยื่น</th><th class="text-center">สถานะ</th><th class="text-center">จัดการ</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var t in trackItems)
+                    {
+                        var css = t.Status == "อนุมัติ" ? "sb-approved"
+                                : t.Status == "แจ้งแก้ไข" ? "sb-amend"
+                                : t.Status.Contains("ปล่อยผ่าน") ? "sb-pass" : "sb-pending";
+                        <tr class="@(t.Status == "แจ้งแก้ไข" ? "table-warning" : "")">
+                            <td class="fw-semibold"><a href="#" onclick="openDetail('@t.CertReqNo')" class="text-primary">@t.CertReqNo</a></td>
+                            <td><span class="badge bg-label-primary">@t.CertType</span></td>
+                            <td class="small"><a asp-controller="PSDeclaration" asp-action="Rmbs2List" class="text-muted">@t.Rmbs2No</a></td>
+                            <td>@t.Product</td>
+                            <td>@t.DestCountry</td>
+                            <td class="text-end">@t.ExportKg.ToString("N0")</td>
+                            <td>@t.SubmitDate</td>
+                            <td class="text-center"><span class="status-badge @css">@t.Status</span></td>
+                            <td class="text-center">
+                                <button class="btn btn-sm btn-icon btn-outline-primary" onclick="openDetail('@t.CertReqNo')" title="รายละเอียด"><i class="ri ri-eye-line"></i></button>
+                                @if (t.CanEdit) {
+                                    <button class="btn btn-sm btn-icon btn-outline-warning ms-1" title="แก้ไขและส่งใหม่"><i class="ri ri-edit-line"></i></button>
+                                }
+                                @if (t.CanReturn) {
+                                    <button class="btn btn-sm btn-icon btn-outline-info ms-1" data-bs-toggle="modal" data-bs-target="#modalReturnWeight" title="ปรับน้ำหนักหลังตรวจปล่อย"><i class="ri ri-scales-line"></i></button>
+                                }
+                            </td>
+                        </tr>
+                        @if (!string.IsNullOrEmpty(t.OfficerRemark))
+                        {
+                            <tr class="table-warning">
+                                <td colspan="9" class="py-1 ps-4 small">
+                                    <i class="ri ri-alert-fill text-warning me-1"></i>
+                                    <strong>คำแนะนำจากเจ้าหน้าที่:</strong> @t.OfficerRemark
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ── Modal: รายละเอียดคำขอ ─────────────────────────────────────────────── -->
+<div class="modal fade" id="modalDetail" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="detailTitle"><i class="ri ri-radar-line me-2"></i>รายละเอียดคำขอ</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Timeline -->
+                <div class="track-timeline">
+                    @{
+                        var steps = new[] {
+                            new { Label="ยื่นคำขอ", Done=true, Active=false },
+                            new { Label="เจ้าหน้าที่รับเรื่อง", Done=true, Active=false },
+                            new { Label="ตรวจสอบเอกสาร", Done=false, Active=true },
+                            new { Label="อนุมัติ/ออกใบรับรอง", Done=false, Active=false },
+                            new { Label="ตรวจปล่อย", Done=false, Active=false },
+                        };
+                    }
+                    @foreach (var s in steps)
+                    {
+                        <div class="d-flex gap-3 mb-3 position-relative">
+                            <div class="tl-dot @(s.Active ? "tl-active" : s.Done ? "tl-done" : "tl-pending")">
+                                @if (s.Done) { <i class="ri ri-check-line" style="font-size:.7rem;"></i> }
+                                else if (s.Active) { <i class="ri ri-time-line" style="font-size:.7rem;"></i> }
+                            </div>
+                            <div style="padding-left:.5rem;">
+                                <div class="fw-semibold small @(s.Active ? "text-primary" : s.Done ? "" : "text-muted")">@s.Label</div>
+                                @if (s.Done) { <div class="text-muted" style="font-size:.7rem;">เสร็จสิ้น</div> }
+                                @if (s.Active) { <div class="text-primary" style="font-size:.7rem;">กำลังดำเนินการ</div> }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal">ปิด</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Modal: ปรับน้ำหนักหลังตรวจปล่อย ────────────────────────────────── -->
+<div class="modal fade" id="modalReturnWeight" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="ri ri-scales-line me-2"></i>ปรับน้ำหนักหลังตรวจปล่อย</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-info py-2 small mb-3">
+                    <i class="ri ri-information-line me-1"></i>
+                    น้ำหนักจริงที่ตรวจปล่อยอาจแตกต่างจากที่ขอไว้ — บันทึกน้ำหนักจริงเพื่ออัพเดทระบบ
+                </div>
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="form-floating form-floating-outline">
+                            <input type="text" class="form-control bg-light" value="200 กก." readonly />
+                            <label>น้ำหนักที่ขอ (กก.)</label>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="form-floating form-floating-outline">
+                            <input type="number" id="actualWeight" class="form-control" placeholder="0" />
+                            <label>น้ำหนักจริง (กก.) <span class="text-danger">●</span></label>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-floating form-floating-outline">
+                            <textarea class="form-control" style="height:70px;" placeholder="เหตุผล (ถ้ามีความแตกต่าง)"></textarea>
+                            <label>เหตุผล</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button class="btn btn-primary" onclick="saveReturnWeight()"><i class="ri ri-save-line me-1"></i>บันทึกน้ำหนักจริง</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.jQuery && $.fn.select2) $('.select2').select2({ width: '100%' });
+    document.querySelectorAll('.flatpickr-date').forEach(el => flatpickr(el, { dateFormat: 'd/m/Y', allowInput: true }));
+});
+function openDetail(no) { bootstrap.Modal.getOrCreateInstance(document.getElementById('modalDetail')).show(); }
+function saveReturnWeight() {
+    showNotif('บันทึกน้ำหนักจริงหลังตรวจปล่อยเรียบร้อย', 'success');
+    bootstrap.Modal.getInstance(document.getElementById('modalReturnWeight')).hide();
+}
+function showNotif(msg, type) {
+    const el = document.createElement('div');
+    el.className = `alert alert-${type} position-fixed shadow`;
+    el.style.cssText = 'bottom:1.5rem;right:1.5rem;z-index:9999;min-width:280px;';
+    el.innerHTML = `<i class="ri ri-checkbox-circle-line me-2"></i>${msg}`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3000);
+}
+</script>
+}

@@ -3,12 +3,20 @@
 
     var items = new[]
     {
-        new { No=1, RequestNo="REQ-2026-00041", LicenseNo="IMP-2026-00021", OperationType="import", OperationText="นำเข้า",  ProductName="FROZEN SQUID",    Country="สหรัฐอเมริกา",       RequestDate="18/04/2569", DocCount=4, NSW=true,  Status="pending",  StatusText="ระงับตรวจสอบ (Pending)", StatusClass="bg-label-warning",   HasPI=false, HasNotif=true,  HasStowage=false },
-        new { No=2, RequestNo="REQ-2026-00040", LicenseNo="EXP-2026-00018", OperationType="export",  OperationText="ส่งออก", ProductName="TUNA FREEZE DRIED", Country="สหภาพยุโรป (EU)",   RequestDate="19/04/2569", DocCount=6, NSW=true,  Status="verified", StatusText="ตรวจสอบแล้ว",            StatusClass="bg-label-success",   HasPI=false, HasNotif=false, HasStowage=false },
-        new { No=3, RequestNo="REQ-2026-00039", LicenseNo="TRN-2026-00009", OperationType="transit",  OperationText="นำผ่าน", ProductName="FROZEN SHRIMP",  Country="ญี่ปุ่น",            RequestDate="20/04/2569", DocCount=3, NSW=true,  Status="pending",  StatusText="ระงับตรวจสอบ (Pending)", StatusClass="bg-label-warning",   HasPI=false, HasNotif=true,  HasStowage=true  },
-        new { No=4, RequestNo="REQ-2026-00038", LicenseNo="IMP-2026-00020", OperationType="import",  OperationText="นำเข้า",  ProductName="DRIED FISH",     Country="จีน",                RequestDate="21/04/2569", DocCount=5, NSW=false, Status="new",      StatusText="รอตรวจสอบ",              StatusClass="bg-label-secondary", HasPI=true,  HasNotif=false, HasStowage=false },
-        new { No=5, RequestNo="REQ-2026-00037", LicenseNo="EXP-2026-00017", OperationType="export",  OperationText="ส่งออก", ProductName="CANNED TUNA",    Country="เกาหลีใต้",          RequestDate="21/04/2569", DocCount=7, NSW=true,  Status="verified", StatusText="ตรวจสอบแล้ว",            StatusClass="bg-label-success",   HasPI=false, HasNotif=false, HasStowage=false },
-        new { No=6, RequestNo="REQ-2026-00036", LicenseNo="IMP-2026-00019", OperationType="import",  OperationText="นำเข้า",  ProductName="FROZEN OCTOPUS", Country="ออสเตรเลีย",         RequestDate="22/04/2569", DocCount=2, NSW=false, Status="new",      StatusText="รอตรวจสอบ",              StatusClass="bg-label-secondary", HasPI=true,  HasNotif=false, HasStowage=true  },
+        new { No=1, RequestNo="REQ-2026-00041", LicenseNo="IMP-2026-00021", OperationType="import",  OperationText="นำเข้า",  ProductName="FROZEN SQUID",     Country="สหรัฐอเมริกา",    RequestDate="18/04/2569", DocCount=4, NSW=true,  Status="pending",  StatusText="ระงับตรวจสอบ (Pending)", StatusClass="bg-label-warning",   HasPI=false, HasNotif=true,  HasStowage=true,  VesselType="thai_fishing",  VesselText="เรือประมงชักธงไทย",  HasFVECS=true,  CanAmendDocs=true  },
+        new { No=2, RequestNo="REQ-2026-00040", LicenseNo="EXP-2026-00018", OperationType="export",  OperationText="ส่งออก", ProductName="TUNA FREEZE DRIED", Country="สหภาพยุโรป (EU)", RequestDate="19/04/2569", DocCount=6, NSW=true,  Status="verified", StatusText="ตรวจสอบแล้ว",            StatusClass="bg-label-success",   HasPI=false, HasNotif=false, HasStowage=false, VesselType="",              VesselText="",                    HasFVECS=false, CanAmendDocs=false },
+        new { No=3, RequestNo="REQ-2026-00039", LicenseNo="TRN-2026-00009", OperationType="transit", OperationText="นำผ่าน", ProductName="FROZEN SHRIMP",     Country="ญี่ปุ่น",          RequestDate="20/04/2569", DocCount=3, NSW=true,  Status="pending",  StatusText="ระงับตรวจสอบ (Pending)", StatusClass="bg-label-warning",   HasPI=false, HasNotif=true,  HasStowage=true,  VesselType="thai_transfer", VesselText="เรือขนถ่ายไทย",      HasFVECS=true,  CanAmendDocs=false },
+        new { No=4, RequestNo="REQ-2026-00038", LicenseNo="IMP-2026-00020", OperationType="import",  OperationText="นำเข้า",  ProductName="DRIED FISH",        Country="จีน",              RequestDate="21/04/2569", DocCount=5, NSW=false, Status="new",      StatusText="รอตรวจสอบ",              StatusClass="bg-label-secondary", HasPI=true,  HasNotif=false, HasStowage=false, VesselType="",              VesselText="",                    HasFVECS=false, CanAmendDocs=true  },
+        new { No=5, RequestNo="REQ-2026-00037", LicenseNo="EXP-2026-00017", OperationType="export",  OperationText="ส่งออก", ProductName="CANNED TUNA",        Country="เกาหลีใต้",        RequestDate="21/04/2569", DocCount=7, NSW=true,  Status="verified", StatusText="ตรวจสอบแล้ว",            StatusClass="bg-label-success",   HasPI=false, HasNotif=false, HasStowage=false, VesselType="",              VesselText="",                    HasFVECS=false, CanAmendDocs=false },
+        new { No=6, RequestNo="REQ-2026-00036", LicenseNo="IMP-2026-00019", OperationType="import",  OperationText="นำเข้า",  ProductName="FROZEN OCTOPUS",    Country="ออสเตรเลีย",       RequestDate="22/04/2569", DocCount=2, NSW=false, Status="new",      StatusText="รอตรวจสอบ",              StatusClass="bg-label-secondary", HasPI=true,  HasNotif=false, HasStowage=true,  VesselType="thai_fishing",  VesselText="เรือประมงชักธงไทย",  HasFVECS=true,  CanAmendDocs=true  },
+    };
+
+    // ── Mock: ประวัติการระงับ/ปลดระงับ (Pending History) ─────────────────────────
+    var pendingHistory = new[]
+    {
+        new { RequestNo="REQ-2026-00041", LicenseNo="IMP-2026-00021", Action="ระงับตรวจสอบ (Pending)", Officer="นายสมชาย ใจดี",       Date="18/04/2569 10:30", Reason="เอกสาร Health Certificate ไม่ครบถ้วน รอตรวจสอบเพิ่มเติม",   DocAttach="HC-copy.pdf",          IsLift=false },
+        new { RequestNo="REQ-2026-00039", LicenseNo="TRN-2026-00009", Action="ระงับตรวจสอบ (Pending)", Officer="นางสาวสมหญิง รักดี",  Date="20/04/2569 09:15", Reason="ข้อมูล Stowage Plan ไม่สอดคล้องกับ NSW กรุณาตรวจสอบ",     DocAttach="stowage-check.pdf",   IsLift=false },
+        new { RequestNo="REQ-2026-00038", LicenseNo="IMP-2026-00020", Action="ปลดระงับ (Lift Pending)",  Officer="นายสมชาย ใจดี",      Date="21/04/2569 14:00", Reason="ตรวจสอบเอกสารเรียบร้อย ผ่านการพิจารณา ปลดระงับแล้ว",     DocAttach="result-verified.pdf", IsLift=true  },
     };
 }
 
@@ -115,7 +123,7 @@
                         <th>ชื่อสินค้า</th>
                         <th>ประเทศ</th>
                         <th class="text-center">เอกสาร NSW</th>
-                        <th class="text-center">PI / Notif / Stowage</th>
+                        <th class="text-center">เรือ / เอกสารพิเศษ</th>
                         <th>วันที่ยื่น</th>
                         <th class="text-center">สถานะ</th>
                         <th style="width:140px" class="text-center">จัดการ</th>
@@ -131,11 +139,11 @@
                         <td>@item.LicenseNo</td>
                         <td>
                             @if (item.OperationType == "import")
-                            { <span class="badge bg-label-primary">@item.OperationText</span> }
+                            { <span class="badge bg-label-primary">นำเข้า</span> }
                             else if (item.OperationType == "export")
-                            { <span class="badge bg-label-success">@item.OperationText</span> }
+                            { <span class="badge bg-label-success">ส่งออก</span> }
                             else
-                            { <span class="badge bg-label-info">@item.OperationText</span> }
+                            { <span class="badge bg-label-info">นำผ่าน</span> }
                         </td>
                         <td>@item.ProductName</td>
                         <td>@item.Country</td>
@@ -147,44 +155,84 @@
                         </td>
                         <td class="text-center">
                             <div class="d-flex gap-1 justify-content-center flex-wrap">
+                                @if (item.VesselType == "thai_fishing")
+                                { <span class="badge bg-label-primary" title="เรือประมงชักธงไทย"><i class="ri ri-ship-line me-1"></i>ธงไทย</span> }
+                                else if (item.VesselType == "thai_transfer")
+                                { <span class="badge bg-label-warning" title="เรือขนถ่ายไทย (มีสินค้าจากเรือประมงต่างประเทศ)"><i class="ri ri-ship-2-line me-1"></i>ขนถ่าย</span> }
+                                @if (item.HasStowage)
+                                { <span class="badge bg-label-secondary" title="Stowage Plan">Stowage</span> }
+                                @if (item.HasFVECS)
+                                { <span class="badge bg-label-info" title="PI จากระบบ FVECS">PI-FVECS</span> }
                                 @if (item.HasPI)
                                 { <span class="badge bg-label-warning" title="Packing Invoice">PI</span> }
                                 @if (item.HasNotif)
                                 { <span class="badge bg-label-primary" title="Notification">Notif</span> }
-                                @if (item.HasStowage)
-                                { <span class="badge bg-label-secondary" title="Stowage Plan">Stowage</span> }
-                                @if (!item.HasPI && !item.HasNotif && !item.HasStowage)
+                                @if (!item.HasPI && !item.HasNotif && !item.HasStowage && !item.HasFVECS && string.IsNullOrEmpty(item.VesselType))
                                 { <span class="text-muted small">-</span> }
                             </div>
                         </td>
                         <td>@item.RequestDate</td>
                         <td class="text-center"><span class="badge @item.StatusClass">@item.StatusText</span></td>
                         <td class="text-center">
-                            <div class="d-flex gap-1 justify-content-center">
-                                <a asp-controller="DocumentVerification" asp-action="Detail"
-                                   class="btn btn-icon btn-sm btn-outline-primary"
-                                   data-bs-toggle="tooltip" title="ดูรายละเอียด">
-                                    <i class="ri ri-eye-line"></i>
-                                </a>
-                                @if (item.Status == "new" || item.Status == "verified")
-                                {
-                                    <button type="button" class="btn btn-icon btn-sm btn-outline-warning btn-pending"
-                                            data-no="@item.RequestNo" data-bs-toggle="tooltip" title="ระงับตรวจสอบ (Pending)">
-                                        <i class="ri ri-pause-circle-line"></i>
-                                    </button>
-                                }
+                            <div class="d-flex gap-1 justify-content-center flex-wrap">
                                 @if (item.Status == "pending")
                                 {
+                                    <a asp-controller="DocumentVerification" asp-action="Detail"
+                                       class="btn btn-icon btn-sm btn-outline-secondary"
+                                       data-bs-toggle="tooltip" title="ดูรายละเอียด (อ่านอย่างเดียว)">
+                                        <i class="ri ri-eye-line"></i>
+                                    </a>
+                                    <span class="badge bg-warning text-dark align-self-center"
+                                          style="font-size:0.68rem;padding:0.3rem 0.5rem;"
+                                          title="ระหว่างระงับตรวจสอบ จะไม่สามารถดำเนินการใดๆ กับคำขอนี้ได้">
+                                        <i class="ri ri-lock-line me-1"></i>ระงับอยู่
+                                    </span>
                                     <button type="button" class="btn btn-icon btn-sm btn-outline-success btn-liftpending"
-                                            data-no="@item.RequestNo" data-bs-toggle="tooltip" title="ยกเลิก Pending">
+                                            data-no="@item.RequestNo" data-bs-toggle="tooltip" title="ปลดระงับ (Lift Pending)">
                                         <i class="ri ri-play-circle-line"></i>
                                     </button>
                                 }
-                                @if (item.NSW)
+                                else
                                 {
-                                    <button type="button" class="btn btn-icon btn-sm btn-outline-info btn-nsw"
-                                            data-no="@item.RequestNo" data-bs-toggle="tooltip" title="เอกสาร NSW">
-                                        <i class="ri ri-global-line"></i>
+                                    <a asp-controller="DocumentVerification" asp-action="Detail"
+                                       class="btn btn-icon btn-sm btn-outline-primary"
+                                       data-bs-toggle="tooltip" title="ดูรายละเอียด">
+                                        <i class="ri ri-eye-line"></i>
+                                    </a>
+                                    @if (item.HasStowage && (item.OperationType == "import" || item.OperationType == "transit"))
+                                    {
+                                        <button type="button" class="btn btn-icon btn-sm btn-outline-secondary btn-stowage"
+                                                data-no="@item.RequestNo" data-vessel="@item.VesselText"
+                                                data-bs-toggle="tooltip" title="ดูผังเรือ (Stowage Plan)">
+                                            <i class="ri ri-layout-grid-line"></i>
+                                        </button>
+                                    }
+                                    @if (item.HasFVECS && (item.OperationType == "import" || item.OperationType == "transit"))
+                                    {
+                                        <button type="button" class="btn btn-icon btn-sm btn-outline-info btn-fvecs"
+                                                data-no="@item.RequestNo" data-vessel="@item.VesselText"
+                                                data-bs-toggle="tooltip" title="เอกสาร PI จากระบบ FVECS">
+                                            <i class="ri ri-ship-line"></i>
+                                        </button>
+                                    }
+                                    @if (item.CanAmendDocs && item.OperationType == "import")
+                                    {
+                                        <button type="button" class="btn btn-icon btn-sm btn-outline-warning btn-amenddocs"
+                                                data-no="@item.RequestNo" data-licenseno="@item.LicenseNo"
+                                                data-bs-toggle="tooltip" title="ขอแก้ไข/เพิ่มเติมเอกสาร">
+                                            <i class="ri ri-edit-box-line"></i>
+                                        </button>
+                                    }
+                                    @if (item.NSW)
+                                    {
+                                        <button type="button" class="btn btn-icon btn-sm btn-outline-info btn-nsw"
+                                                data-no="@item.RequestNo" data-bs-toggle="tooltip" title="เอกสาร NSW">
+                                            <i class="ri ri-global-line"></i>
+                                        </button>
+                                    }
+                                    <button type="button" class="btn btn-icon btn-sm btn-outline-warning btn-pending"
+                                            data-no="@item.RequestNo" data-bs-toggle="tooltip" title="ระงับตรวจสอบ (Pending)">
+                                        <i class="ri ri-pause-circle-line"></i>
                                     </button>
                                 }
                             </div>
@@ -199,6 +247,61 @@
         </div>
     </div>
 
+    <!-- Pending History Card (Req 10-12) -->
+    <div class="card mt-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="ri ri-history-line me-2 text-warning"></i>ประวัติการระงับ/ปลดระงับตรวจสอบ (Pending History)</h5>
+            <span class="badge bg-label-warning">@pendingHistory.Length รายการ</span>
+        </div>
+        <div class="card-datatable table-responsive">
+            <table class="table table-bordered dv-table mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>เลขที่คำขอ</th>
+                        <th>เลขที่ใบอนุญาต</th>
+                        <th>การดำเนินการ</th>
+                        <th>เจ้าหน้าที่</th>
+                        <th>วันที่/เวลา</th>
+                        <th>เหตุผล / รายละเอียด</th>
+                        <th class="text-center">เอกสารประกอบ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{ int phRow = 0; }
+                    @foreach (var ph in pendingHistory)
+                    {
+                        phRow++;
+                        string phBadge = ph.IsLift ? "bg-label-success" : "bg-label-warning";
+                        string phIcon  = ph.IsLift ? "ri-play-circle-line" : "ri-pause-circle-line";
+                        <tr>
+                            <td>@phRow</td>
+                            <td class="fw-semibold text-primary">@ph.RequestNo</td>
+                            <td>@ph.LicenseNo</td>
+                            <td><span class="badge @phBadge"><i class="ri @phIcon me-1"></i>@ph.Action</span></td>
+                            <td>@ph.Officer</td>
+                            <td>@ph.Date</td>
+                            <td class="small">@ph.Reason</td>
+                            <td class="text-center">
+                                @if (!string.IsNullOrEmpty(ph.DocAttach))
+                                {
+                                    <button class="btn btn-icon btn-sm btn-outline-secondary" title="ดูเอกสารแนบ"
+                                            onclick="alert('ดูเอกสาร: @ph.DocAttach (Mock)')">
+                                        <i class="ri ri-attachment-line"></i>
+                                    </button>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">-</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
 </div>
 
 <!-- Modal: ระงับตรวจสอบ (Pending) -->
@@ -210,22 +313,26 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
+                <div class="alert alert-warning py-2 small mb-3">
+                    <i class="ri ri-lock-line me-1"></i>
+                    <strong>หมายเหตุ:</strong> เมื่อระงับการตรวจสอบแล้ว <strong>จะไม่สามารถดำเนินการใดๆ</strong> กับคำขออนุญาตนี้ได้ จนกว่าจะปลดระงับ
+                </div>
                 <div class="mb-3">
                     <label class="form-label fw-semibold">เลขที่คำขอ</label>
                     <input type="text" id="pendingTargetNo" class="form-control bg-light" readonly />
                 </div>
                 <div class="mb-3">
                     <label class="form-label fw-semibold">เหตุผลในการระงับ <span class="text-danger">*</span></label>
-                    <textarea class="form-control" rows="3" placeholder="ระบุเหตุผล..."></textarea>
+                    <textarea id="pendingReason" class="form-control" rows="3" placeholder="ระบุเหตุผล..."></textarea>
                 </div>
                 <div class="mb-3">
                     <label class="form-label fw-semibold">แนบเอกสารประกอบ</label>
-                    <input type="file" class="form-control" accept=".pdf,.jpg,.png" />
+                    <input type="file" id="pendingDoc" class="form-control" accept=".pdf,.jpg,.png" />
                 </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
-                <button type="button" class="btn btn-warning">
+                <button type="button" class="btn btn-warning" onclick="confirmPending()">
                     <i class="ri ri-pause-circle-line me-1"></i>ยืนยันระงับ
                 </button>
             </div>
@@ -233,12 +340,12 @@
     </div>
 </div>
 
-<!-- Modal: ยกเลิก Pending -->
+<!-- Modal: ปลดระงับ (Lift Pending) -->
 <div class="modal fade" id="modalLiftPending" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title text-success"><i class="ri ri-play-circle-line me-2"></i>ยกเลิกการระงับ (Lift Pending)</h5>
+                <h5 class="modal-title text-success"><i class="ri ri-play-circle-line me-2"></i>ปลดระงับตรวจสอบ (Lift Pending)</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
@@ -248,25 +355,25 @@
                 </div>
                 <div class="mb-3">
                     <label class="form-label fw-semibold">ผลการพิจารณา <span class="text-danger">*</span></label>
-                    <select class="form-select">
+                    <select id="liftResult" class="form-select">
                         <option value="">-- เลือกผลการพิจารณา --</option>
                         <option value="verified">ผ่านการตรวจสอบ</option>
                         <option value="rejected">ไม่ผ่าน — ต้องแก้ไขเพิ่มเติม</option>
                     </select>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label fw-semibold">รายละเอียด</label>
-                    <textarea class="form-control" rows="2" placeholder="(ถ้ามี)"></textarea>
+                    <label class="form-label fw-semibold">รายละเอียดผลการตรวจสอบ</label>
+                    <textarea id="liftDetail" class="form-control" rows="2" placeholder="(ถ้ามี)"></textarea>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label fw-semibold">แนบเอกสาร</label>
-                    <input type="file" class="form-control" accept=".pdf,.jpg,.png" />
+                    <label class="form-label fw-semibold">แนบเอกสารประกอบ</label>
+                    <input type="file" id="liftDoc" class="form-control" accept=".pdf,.jpg,.png" />
                 </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
-                <button type="button" class="btn btn-success">
-                    <i class="ri ri-play-circle-line me-1"></i>ยืนยันยกเลิก Pending
+                <button type="button" class="btn btn-success" onclick="confirmLiftPending()">
+                    <i class="ri ri-play-circle-line me-1"></i>ยืนยันปลดระงับ
                 </button>
             </div>
         </div>
@@ -356,6 +463,262 @@
     </div>
 </div>
 
+<!-- Modal: ผังเรือ (Stowage Plan) — Req Stowage -->
+<div class="modal fade" id="modalStowage" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-secondary">
+                    <i class="ri ri-layout-grid-line me-2"></i>ผังเรือ (Stowage Plan) — เลขที่: <span id="stowageTargetNo"></span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-info py-2 small mb-3">
+                    <i class="ri ri-information-line me-1"></i>
+                    ข้อมูลผังเรือ (Stowage Plan) ดึงมาจากระบบ THAI NSW / ระบบควบคุมการเข้าออกเรือประมง (FVECS) โดยอัตโนมัติ
+                    ใช้ตรวจสอบตำแหน่งสินค้าบนเรือสำหรับกรณีนำเข้า/นำผ่าน ทางเรือประมงชักธงไทยหรือเรือขนถ่ายไทย
+                </div>
+                <div class="row g-3 mb-3 p-2 bg-light rounded" style="font-size:0.83rem;">
+                    <div class="col-sm-3"><span class="text-muted">ชื่อเรือ:</span> <strong>THAI MARITIME 7</strong></div>
+                    <div class="col-sm-3"><span class="text-muted">IMO No.:</span> <strong>IMO-TH-20260001</strong></div>
+                    <div class="col-sm-3"><span class="text-muted">ธง:</span> <span class="badge bg-label-primary">ไทย</span></div>
+                    <div class="col-sm-3"><span class="text-muted">ประเภทเรือ:</span> <span id="stowageVesselType"></span></div>
+                    <div class="col-sm-3"><span class="text-muted">ท่าเรือต้นทาง:</span> มหาชัย (ไทย)</div>
+                    <div class="col-sm-3"><span class="text-muted">ท่าเรือปลายทาง:</span> แหลมฉบัง</div>
+                    <div class="col-sm-3"><span class="text-muted">วันที่เดินทาง:</span> 15/04/2569</div>
+                    <div class="col-sm-3"><span class="text-muted">วันที่มาถึง:</span> 18/04/2569</div>
+                </div>
+                <h6 class="fw-semibold small mb-2"><i class="ri ri-layout-grid-line me-1"></i>รายการสินค้าตามผังเรือ</h6>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-sm" style="font-size:0.82rem;">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th><th>ตำแหน่ง (Bay/Row/Tier)</th><th>ชนิดสินค้า</th>
+                                <th>รหัส HS</th><th class="text-end">น้ำหนัก (กก.)</th>
+                                <th>แหล่งที่มา</th><th>เรือประมงต้นทาง</th><th class="text-center">เอกสารอ้างอิง</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1</td><td>Bay 01 / Row A / Tier 1</td><td>FROZEN SQUID</td><td>0307.43.00</td>
+                                <td class="text-end">5,200</td><td>อินโดนีเซีย</td><td>INDO FISH 12</td>
+                                <td class="text-center"><span class="badge bg-label-success" style="font-size:0.72rem;">CC-2026-001</span></td>
+                            </tr>
+                            <tr>
+                                <td>2</td><td>Bay 01 / Row B / Tier 1</td><td>FROZEN SQUID</td><td>0307.43.00</td>
+                                <td class="text-end">3,800</td><td>เวียดนาม</td><td>VN TRAWLER 5</td>
+                                <td class="text-center"><span class="badge bg-label-success" style="font-size:0.72rem;">CC-2026-002</span></td>
+                            </tr>
+                            <tr>
+                                <td>3</td><td>Bay 02 / Row A / Tier 2</td><td>DRIED SQUID</td><td>0307.49.00</td>
+                                <td class="text-end">1,000</td><td>ไทย</td><td>-</td>
+                                <td class="text-center"><span class="badge bg-label-info" style="font-size:0.72rem;">NSW-2026-003</span></td>
+                            </tr>
+                        </tbody>
+                        <tfoot class="table-light">
+                            <tr><td colspan="4" class="fw-semibold">รวมน้ำหนักทั้งหมด</td><td class="text-end fw-bold">10,000</td><td colspan="3"></td></tr>
+                        </tfoot>
+                    </table>
+                </div>
+                <div class="mt-2 d-flex gap-2 flex-wrap">
+                    <span class="badge bg-label-info" style="font-size:0.72rem;"><i class="ri ri-global-line me-1"></i>ดึงข้อมูลจาก THAI NSW</span>
+                    <span class="badge bg-label-secondary" style="font-size:0.72rem;">อัปเดตล่าสุด: 18/04/2569 08:15</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ปิด</button>
+                <button type="button" class="btn btn-outline-primary btn-sm" onclick="alert('ดาวน์โหลด Stowage Plan PDF (Mock)')">
+                    <i class="ri ri-download-2-line me-1"></i>ดาวน์โหลด PDF
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: เอกสาร PI จากระบบ FVECS — Req (8) -->
+<div class="modal fade" id="modalFVECS" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-info">
+                    <i class="ri ri-ship-line me-2"></i>เอกสารประกอบการนำเข้า PI (ระบบ FVECS) — <span id="fvecsTargetNo"></span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-info py-2 small mb-3">
+                    <i class="ri ri-information-line me-1"></i>
+                    เอกสาร PI เชื่อมโยงจากระบบควบคุมการเข้าออกเรือประมง
+                    <strong>(Fishing Vessel Entry And Exit Control System — FVECS)</strong>
+                    โดยอัตโนมัติ สำหรับกรณีนำเข้า/นำผ่าน ทางเรือประมงชักธงไทยหรือเรือขนถ่ายไทย
+                </div>
+                <div class="row g-2 mb-3 p-2 bg-light rounded" style="font-size:0.83rem;">
+                    <div class="col-sm-4"><span class="text-muted">เลขที่เรือ (FVECS):</span> <strong>FVECS-TH-2026-00178</strong></div>
+                    <div class="col-sm-4"><span class="text-muted">ชื่อเรือ:</span> <strong>THAI MARITIME 7</strong></div>
+                    <div class="col-sm-4"><span class="text-muted">ประเภทเรือ:</span> <span id="fvecsVesselType"></span></div>
+                    <div class="col-sm-4"><span class="text-muted">วันที่เข้าท่า:</span> 18/04/2569</div>
+                    <div class="col-sm-4"><span class="text-muted">ท่าเรือ:</span> ท่าเรือแหลมฉบัง</div>
+                    <div class="col-sm-4"><span class="text-muted">สถานะใน FVECS:</span> <span class="badge bg-label-success">ผ่านการตรวจสอบ</span></div>
+                </div>
+                <h6 class="fw-semibold small mb-2"><i class="ri ri-file-list-3-line me-1"></i>รายการเอกสาร PI</h6>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-sm mb-0" style="font-size:0.82rem;">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th><th>เลขที่เอกสาร PI</th><th>ชนิดสัตว์น้ำ</th>
+                                <th class="text-end">น้ำหนัก (กก.)</th><th>ท่าเรือ/พื้นที่จับ</th>
+                                <th>วันที่ออกเอกสาร</th><th class="text-center">สถานะ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1</td><td><strong>PI-FVECS-2026-0041-01</strong></td><td>FROZEN SQUID</td>
+                                <td class="text-end">5,200</td><td>อ่าวไทยตอนล่าง</td>
+                                <td>15/04/2569</td><td class="text-center"><span class="badge bg-label-success">ตรวจสอบแล้ว</span></td>
+                            </tr>
+                            <tr>
+                                <td>2</td><td><strong>PI-FVECS-2026-0041-02</strong></td><td>FROZEN SQUID</td>
+                                <td class="text-end">3,800</td><td>น่านน้ำสากล (IOTC)</td>
+                                <td>16/04/2569</td><td class="text-center"><span class="badge bg-label-warning">รอตรวจสอบ</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-2">
+                    <span class="badge bg-label-info" style="font-size:0.72rem;"><i class="ri ri-links-line me-1"></i>เชื่อมโยงจาก FVECS</span>
+                    <span class="badge bg-label-secondary ms-1" style="font-size:0.72rem;">ซิงค์ล่าสุด: 18/04/2569 07:00</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ปิด</button>
+                <button type="button" class="btn btn-outline-info btn-sm" onclick="alert('ดาวน์โหลดเอกสาร PI-FVECS PDF (Mock)')">
+                    <i class="ri ri-download-2-line me-1"></i>ดาวน์โหลด
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: ขอแก้ไข/เพิ่มเติมเอกสาร + มาตรการประเทศคู่ค้า — Req (9) -->
+<div class="modal fade" id="modalAmendDocs" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-warning">
+                    <i class="ri ri-edit-box-line me-2"></i>ขอแก้ไข/เพิ่มเติมเอกสาร — ใบอนุญาต: <span id="amendLicenseNo"></span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning py-2 small mb-3">
+                    <i class="ri ri-alarm-warning-line me-1"></i>
+                    สามารถยื่นขอแก้ไขหรือเพิ่มเติมเอกสารประกอบการนำเข้าและปรับปรุงมาตรการประเทศคู่ค้าได้
+                    <strong>ตั้งแต่ขั้นตอนเมื่อออกใบอนุญาต ตลอดจนถึงก่อนการจัดทำ RMBS1</strong>
+                </div>
+                <!-- เอกสารปัจจุบัน -->
+                <h6 class="fw-semibold small mb-2"><i class="ri ri-file-list-3-line me-1"></i>เอกสารประกอบการนำเข้าปัจจุบัน</h6>
+                <div class="table-responsive mb-3">
+                    <table class="table table-sm table-bordered" style="font-size:0.82rem;">
+                        <thead class="table-light">
+                            <tr><th>#</th><th>ชื่อเอกสาร</th><th>แหล่งที่มา</th><th class="text-center">สถานะ</th><th class="text-center">จัดการ</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1</td><td>Health Certificate (HC)</td><td>แนบไฟล์เอง</td>
+                                <td class="text-center"><span class="badge bg-label-success">ครบถ้วน</span></td>
+                                <td class="text-center">
+                                    <button class="btn btn-icon btn-sm btn-outline-primary" title="ดูเอกสาร"><i class="ri ri-eye-line"></i></button>
+                                    <button class="btn btn-icon btn-sm btn-outline-warning" title="อัปเดตไฟล์" onclick="alert('อัปเดตเอกสาร HC (Mock)')"><i class="ri ri-upload-line"></i></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>2</td><td>Invoice &amp; Packing List</td><td>THAI NSW</td>
+                                <td class="text-center"><span class="badge bg-label-success">ครบถ้วน</span></td>
+                                <td class="text-center">
+                                    <button class="btn btn-icon btn-sm btn-outline-primary" title="ดูเอกสาร"><i class="ri ri-eye-line"></i></button>
+                                    <button class="btn btn-icon btn-sm btn-outline-warning" title="อัปเดตไฟล์" onclick="alert('อัปเดต Invoice (Mock)')"><i class="ri ri-upload-line"></i></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>3</td><td>Fishing Authorization</td><td>THAI NSW</td>
+                                <td class="text-center"><span class="badge bg-label-warning">รอรับจาก NSW</span></td>
+                                <td class="text-center"><span class="text-muted small">-</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <!-- เพิ่มเอกสารใหม่ -->
+                <h6 class="fw-semibold small mb-2"><i class="ri ri-add-circle-line me-1"></i>เพิ่มเติมเอกสารใหม่</h6>
+                <div class="row g-2 mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">ประเภทเอกสาร</label>
+                        <select class="form-select form-select-sm">
+                            <option value="">-- เลือกประเภท --</option>
+                            <option>Health Certificate</option>
+                            <option>Certificate of Origin</option>
+                            <option>Catch Certificate</option>
+                            <option>Phytosanitary Certificate</option>
+                            <option>เอกสารอื่น ๆ</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">ชื่อเอกสาร</label>
+                        <input type="text" class="form-control form-control-sm" placeholder="ระบุชื่อเอกสาร" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">แนบไฟล์</label>
+                        <input type="file" class="form-control form-control-sm" accept=".pdf,.jpg,.png" />
+                    </div>
+                    <div class="col-12">
+                        <button class="btn btn-outline-success btn-sm" onclick="alert('เพิ่มเอกสารแล้ว (Mock)')">
+                            <i class="ri ri-add-line me-1"></i>เพิ่มเอกสาร
+                        </button>
+                    </div>
+                </div>
+                <hr />
+                <!-- ปรับปรุงมาตรการ -->
+                <h6 class="fw-semibold small mb-2"><i class="ri ri-shield-check-line me-1"></i>ปรับปรุงมาตรการของประเทศคู่ค้า</h6>
+                <div class="table-responsive mb-3">
+                    <table class="table table-sm table-bordered" style="font-size:0.82rem;">
+                        <thead class="table-light">
+                            <tr><th>มาตรการ</th><th>ประเทศ</th><th>สินค้า</th><th>เงื่อนไข</th><th class="text-center">ผลตรวจ</th><th class="text-center">ปรับปรุง</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Antibiotic Residue</td><td>สหรัฐอเมริกา</td><td>FROZEN SQUID</td>
+                                <td>Chloramphenicol ≤ ND</td>
+                                <td class="text-center"><span class="badge bg-label-success">ผ่าน</span></td>
+                                <td class="text-center">
+                                    <button class="btn btn-icon btn-sm btn-outline-warning" title="ปรับปรุงผลตรวจ" onclick="alert('ปรับปรุงมาตรการ (Mock)')"><i class="ri ri-edit-line"></i></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Heavy Metal</td><td>สหรัฐอเมริกา</td><td>FROZEN SQUID</td>
+                                <td>Pb ≤ 0.3 mg/kg</td>
+                                <td class="text-center"><span class="badge bg-label-warning">รอผล</span></td>
+                                <td class="text-center">
+                                    <button class="btn btn-icon btn-sm btn-outline-warning" title="ปรับปรุงผลตรวจ" onclick="alert('ปรับปรุงมาตรการ (Mock)')"><i class="ri ri-edit-line"></i></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">หมายเหตุการขอแก้ไข/เพิ่มเติม</label>
+                    <textarea class="form-control form-control-sm" rows="2" placeholder="ระบุเหตุผลหรือรายละเอียดการขอแก้ไข..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ปิด</button>
+                <button type="button" class="btn btn-warning" onclick="alert('บันทึกการแก้ไข/เพิ่มเติมเอกสารสำเร็จ (Mock)')">
+                    <i class="ri ri-save-line me-1"></i>บันทึกการแก้ไข
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 @section VendorStyles {
 <link rel="stylesheet" href="~/vendor/libs/flatpickr/flatpickr.css" />
 }
@@ -381,26 +744,59 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    // ── Pending ────────────────────────────────────────────────────────────────
     document.querySelectorAll('.btn-pending').forEach(function (btn) {
         btn.addEventListener('click', function () {
             document.getElementById('pendingTargetNo').value = this.dataset.no;
+            document.getElementById('pendingReason').value = '';
             new bootstrap.Modal(document.getElementById('modalPending')).show();
         });
     });
 
+    // ── Lift Pending ───────────────────────────────────────────────────────────
     document.querySelectorAll('.btn-liftpending').forEach(function (btn) {
         btn.addEventListener('click', function () {
             document.getElementById('liftTargetNo').value = this.dataset.no;
+            document.getElementById('liftResult').value = '';
+            document.getElementById('liftDetail').value = '';
             new bootstrap.Modal(document.getElementById('modalLiftPending')).show();
         });
     });
 
+    // ── NSW ────────────────────────────────────────────────────────────────────
     document.querySelectorAll('.btn-nsw').forEach(function (btn) {
         btn.addEventListener('click', function () {
             new bootstrap.Modal(document.getElementById('modalNSW')).show();
         });
     });
 
+    // ── Stowage Plan (Req Stowage / Req 8 related) ────────────────────────────
+    document.querySelectorAll('.btn-stowage').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            document.getElementById('stowageTargetNo').textContent = this.dataset.no;
+            document.getElementById('stowageVesselType').textContent = this.dataset.vessel || 'เรือประมงชักธงไทย';
+            new bootstrap.Modal(document.getElementById('modalStowage')).show();
+        });
+    });
+
+    // ── FVECS PI (Req 8) ───────────────────────────────────────────────────────
+    document.querySelectorAll('.btn-fvecs').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            document.getElementById('fvecsTargetNo').textContent = this.dataset.no;
+            document.getElementById('fvecsVesselType').textContent = this.dataset.vessel || 'เรือประมงชักธงไทย';
+            new bootstrap.Modal(document.getElementById('modalFVECS')).show();
+        });
+    });
+
+    // ── Amend Docs (Req 9) ─────────────────────────────────────────────────────
+    document.querySelectorAll('.btn-amenddocs').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            document.getElementById('amendLicenseNo').textContent = this.dataset.licenseno;
+            new bootstrap.Modal(document.getElementById('modalAmendDocs')).show();
+        });
+    });
+
+    // ── Filter ─────────────────────────────────────────────────────────────────
     function applyFilter() {
         var reqno   = (document.getElementById('filterRequestNo').value || '').toLowerCase().trim();
         var licno   = (document.getElementById('filterLicenseNo').value || '').toLowerCase().trim();
@@ -432,5 +828,22 @@ document.addEventListener('DOMContentLoaded', function () {
         applyFilter();
     });
 });
+
+// ── Confirm Pending (Req 10, 12) ──────────────────────────────────────────────
+function confirmPending() {
+    var reason = document.getElementById('pendingReason').value.trim();
+    if (!reason) { alert('กรุณาระบุเหตุผลในการระงับ'); return; }
+    alert('บันทึกการระงับตรวจสอบ (Pending) สำเร็จ\nเลขที่: ' + document.getElementById('pendingTargetNo').value + '\nบันทึกในประวัติดำเนินการแล้ว (Mock)');
+    bootstrap.Modal.getInstance(document.getElementById('modalPending')).hide();
+}
+
+// ── Confirm Lift Pending (Req 11, 12) ─────────────────────────────────────────
+function confirmLiftPending() {
+    var result = document.getElementById('liftResult').value;
+    if (!result) { alert('กรุณาเลือกผลการพิจารณา'); return; }
+    var resultText = result === 'verified' ? 'ผ่านการตรวจสอบ' : 'ไม่ผ่าน — ต้องแก้ไขเพิ่มเติม';
+    alert('ปลดระงับ (Lift Pending) สำเร็จ\nผลการพิจารณา: ' + resultText + '\nบันทึกในประวัติดำเนินการแล้ว (Mock)');
+    bootstrap.Modal.getInstance(document.getElementById('modalLiftPending')).hide();
+}
 </script>
 }

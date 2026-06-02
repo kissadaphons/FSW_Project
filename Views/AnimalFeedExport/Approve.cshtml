@@ -1,0 +1,597 @@
+@{
+    ViewData["Title"] = "อนุมัติคำขอแจ้งการส่งออกอาหารสัตว์ (สอ.1)";
+
+    // Mock — request header
+    var req = new
+    {
+        ReqNo         = "SO1-2026-00009",
+        ExporterName  = "ห้างหุ้นส่วน ทะเลไทยฟีด",
+        TaxId         = "0103556012345",
+        Address       = "12/3 ถ.เพชรบุรี แขวงมักกะสัน เขตราชเทวี กรุงเทพฯ 10400",
+        Checkpoint    = "ท่าเรือกรุงเทพ",
+        ProductNameTH = "อาหารปลาแห้ง",
+        ProductNameEN = "Dried Fish Feed",
+        HsCode        = "2309.90.90",
+        Quantity      = "2,000 กก.",
+        Packaging     = "กล่อง / 100 กล่อง",
+        DestCountry   = "สาธารณรัฐเช็ก",
+        Consignee     = "CZECH AQUA FEED S.R.O.",
+        Transport     = "ทางอากาศ",
+        ExportDate    = "28/04/2569",
+        ReqDate       = "20/04/2569",
+        So11No        = "SO11-2026-00009",
+        So11Date      = "20/04/2569",
+    };
+
+    // Mock: Supporting docs
+    var supportDocs = new[]
+    {
+        new { DocType = "สำเนาใบสั่งซื้อ (Invoice)", DocNo = "INV-CZ-20260420", IssueDate = "19/04/2569", FileType = "PDF" },
+        new { DocType = "เอกสารอื่นๆ",               DocNo = "PKG-LIST-002",    IssueDate = "19/04/2569", FileType = "PDF" },
+    };
+
+    // Mock: Inspection result
+    var insp = new
+    {
+        NotifNo      = "INS-SO-2026-00039",
+        InspDate     = "22/04/2569",
+        Inspector    = "นายชำนาญ หาญชำเรือง",
+        InspLocation = "ท่าเรือกรุงเทพ โรงพัก B",
+        InspType     = "ตรวจสอบเอกสารและสินค้า",
+        Result       = "ผ่านการตรวจ",
+        ResultClass  = "bg-label-success",
+        ReleaseNo    = "REL-SO-2026-00039",
+        ReleaseDate  = "23/04/2569",
+    };
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <h4 class="mb-1">อนุมัติคำขอแจ้งการส่งออกอาหารสัตว์ (สอ.1)</h4>
+    <p class="mb-1 text-muted">@req.ReqNo</p>
+
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider: '>'; font-size:0.75rem;">
+            <li class="breadcrumb-item">
+                <a asp-controller="AnimalFeedExport" asp-action="Index" class="text-primary fw-semibold">
+                    คำขอแจ้งการส่งออกอาหารสัตว์ (สอ.1)
+                </a>
+            </li>
+            <li class="breadcrumb-item">
+                <a asp-controller="AnimalFeedExport" asp-action="Detail" class="text-primary fw-semibold">
+                    รายละเอียด @req.ReqNo
+                </a>
+            </li>
+            <li class="breadcrumb-item active text-secondary">อนุมัติ / ออก สอ.6</li>
+        </ol>
+    </nav>
+
+    <!-- Status Banner -->
+    <div class="alert alert-info d-flex align-items-center gap-2 mb-4 py-3" role="alert">
+        <i class="ri ri-information-line fs-5"></i>
+        <div>
+            <div class="fw-bold">รอออกหนังสือรับรอง สอ.6</div>
+            <div class="small">@req.ReqNo | ตรวจปล่อยแล้วเมื่อ @insp.ReleaseDate | ผู้ส่งออก: @req.ExporterName</div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- LEFT: ข้อมูลคำขอ (ซ้าย) -->
+        <div class="col-lg-7">
+
+            <!-- ข้อมูลผู้ส่งออก -->
+            <div class="card mb-4">
+                <div class="card-header py-3">
+                    <h6 class="mb-0 fw-semibold">
+                        <i class="ri ri-building-2-line me-2 text-primary"></i>ข้อมูลผู้ส่งออก
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-7">
+                            <label class="form-label text-muted small">ชื่อผู้ส่งออก / บริษัท</label>
+                            <div class="fw-semibold">@req.ExporterName</div>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label text-muted small">เลขประจำตัวผู้เสียภาษี</label>
+                            <div>@req.TaxId</div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label text-muted small">ที่อยู่</label>
+                            <div>@req.Address</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted small">ด่านตรวจสินค้า</label>
+                            <div>@req.Checkpoint</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- รายละเอียดสินค้า -->
+            <div class="card mb-4">
+                <div class="card-header py-3">
+                    <h6 class="mb-0 fw-semibold">
+                        <i class="ri ri-fish-line me-2 text-primary"></i>รายละเอียดสินค้าอาหารสัตว์
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-5">
+                            <label class="form-label text-muted small">ชื่อสินค้า (ภาษาไทย)</label>
+                            <div class="fw-semibold">@req.ProductNameTH</div>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label text-muted small">ชื่อสินค้า (ภาษาอังกฤษ)</label>
+                            <div>@req.ProductNameEN</div>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label text-muted small">HS Code</label>
+                            <div>@req.HsCode</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">ปริมาณ</label>
+                            <div class="fw-semibold">@req.Quantity</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">บรรจุภัณฑ์</label>
+                            <div>@req.Packaging</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">วิธีการขนส่ง</label>
+                            <div>@req.Transport</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">ประเทศปลายทาง</label>
+                            <div class="fw-semibold">@req.DestCountry</div>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label text-muted small">Consignee</label>
+                            <div>@req.Consignee</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">กำหนดส่งออก</label>
+                            <div>@req.ExportDate</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- เอกสารประกอบ -->
+            <div class="card mb-4">
+                <div class="card-header py-3">
+                    <h6 class="mb-0 fw-semibold">
+                        <i class="ri ri-folder-open-line me-2 text-primary"></i>เอกสารประกอบคำขอ
+                    </h6>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-sm mb-0" style="font-size:0.82rem;">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ประเภทเอกสาร</th>
+                                    <th>เลขที่เอกสาร</th>
+                                    <th>วันที่ออก</th>
+                                    <th class="text-center">ไฟล์</th>
+                                    <th class="text-center" style="width:60px;">ดู</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var doc in supportDocs)
+                                {
+                                    <tr>
+                                        <td><i class="ri ri-file-pdf-line text-danger me-1"></i>@doc.DocType</td>
+                                        <td class="fw-semibold">@doc.DocNo</td>
+                                        <td>@doc.IssueDate</td>
+                                        <td class="text-center"><span class="badge bg-label-secondary">@doc.FileType</span></td>
+                                        <td class="text-center">
+                                            <a href="#" class="btn btn-icon btn-sm btn-outline-secondary" title="ดูไฟล์">
+                                                <i class="ri ri-eye-line"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ผลการตรวจ -->
+            <div class="card mb-4">
+                <div class="card-header py-3">
+                    <h6 class="mb-0 fw-semibold">
+                        <i class="ri ri-search-line me-2 text-primary"></i>ผลการตรวจสอบ
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">เลขที่ใบแจ้งตรวจ</label>
+                            <div class="fw-semibold">@insp.NotifNo</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">วันที่ตรวจ</label>
+                            <div>@insp.InspDate</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">เจ้าหน้าที่ตรวจสอบ</label>
+                            <div>@insp.Inspector</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">สถานที่ตรวจ</label>
+                            <div>@insp.InspLocation</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">ประเภทการตรวจ</label>
+                            <div>@insp.InspType</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">ผลการตรวจ</label>
+                            <div><span class="badge @insp.ResultClass">@insp.Result</span></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">เลขที่ใบตรวจปล่อย</label>
+                            <div class="fw-semibold text-success">@insp.ReleaseNo</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">วันที่ตรวจปล่อย</label>
+                            <div>@insp.ReleaseDate</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <!-- /LEFT -->
+
+        <!-- RIGHT: ฟอร์มออก สอ.6 -->
+        <div class="col-lg-5">
+            <div class="card sticky-top" style="top: 80px;">
+                <div class="card-header py-3 bg-label-success">
+                    <h6 class="mb-0 fw-semibold text-success">
+                        <i class="ri ri-award-line me-2"></i>ออกหนังสือรับรอง สอ.6
+                    </h6>
+                </div>
+                <div class="card-body">
+
+                    <form id="so6Form">
+
+                        <!-- เลขที่ สอ.6 -->
+                        <div class="mb-3">
+                            <label class="form-label">เลขที่หนังสือรับรอง (สอ.6) <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="so6No" value="SO6-2026-00009" required />
+                                <button type="button" class="btn btn-outline-secondary" title="สร้างเลขอัตโนมัติ">
+                                    <i class="ri ri-refresh-line"></i>
+                                </button>
+                            </div>
+                            <div class="form-text">ระบบสร้างให้อัตโนมัติ หรือแก้ไขได้</div>
+                        </div>
+
+                        <!-- วันที่ออก -->
+                        <div class="mb-3">
+                            <label class="form-label">วันที่ออกหนังสือรับรอง <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" id="so6IssueDate"
+                                value="2026-04-27" required />
+                        </div>
+
+                        <!-- วันหมดอายุ -->
+                        <div class="mb-3">
+                            <label class="form-label">วันหมดอายุ <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" id="so6ExpireDate"
+                                value="2026-05-27" required />
+                        </div>
+
+                        <!-- ผู้ลงนาม -->
+                        <div class="mb-3">
+                            <label class="form-label">ผู้ลงนามออกหนังสือรับรอง <span class="text-danger">*</span></label>
+                            <select class="form-select" id="so6Signatory" required>
+                                <option value="">-- เลือกผู้ลงนาม --</option>
+                                <option value="1" selected>นายสมชาย วิชาการ (อธิบดีกรมประมง)</option>
+                                <option value="2">นางสาวสมศรี ดีใจ (รองอธิบดี)</option>
+                                <option value="3">นายชำนาญ หาญชำเรือง (ผู้อำนวยการกอง)</option>
+                            </select>
+                        </div>
+
+                        <!-- ตรวจสอบข้อมูลสินค้า -->
+                        <div class="mb-3">
+                            <label class="form-label">ชื่อสินค้า (ที่จะปรากฏในใบรับรอง)</label>
+                            <input type="text" class="form-control" id="so6ProductName"
+                                value="Dried Fish Feed" />
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-7">
+                                <label class="form-label">ปริมาณ</label>
+                                <input type="text" class="form-control" id="so6Quantity" value="2,000 กก." />
+                            </div>
+                            <div class="col-5">
+                                <label class="form-label">ประเทศปลายทาง</label>
+                                <input type="text" class="form-control" id="so6Dest" value="สาธารณรัฐเช็ก" />
+                            </div>
+                        </div>
+
+                        <!-- หมายเหตุ -->
+                        <div class="mb-3">
+                            <label class="form-label">หมายเหตุ</label>
+                            <textarea class="form-control" id="so6Remark" rows="2"
+                                placeholder="หมายเหตุเพิ่มเติม (ถ้ามี)"></textarea>
+                        </div>
+
+                        <hr class="my-3" />
+
+                        <!-- ตัวเลือกการดำเนินการ -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">การดำเนินการ <span class="text-danger">*</span></label>
+                            <div class="d-flex flex-column gap-2 mt-1">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="approveAction"
+                                        id="actionApprove" value="approve" checked />
+                                    <label class="form-check-label text-success fw-semibold" for="actionApprove">
+                                        <i class="ri ri-checkbox-circle-line me-1"></i>อนุมัติ และออก สอ.6
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="approveAction"
+                                        id="actionReject" value="reject" />
+                                    <label class="form-check-label text-danger fw-semibold" for="actionReject">
+                                        <i class="ri ri-close-circle-line me-1"></i>ไม่อนุมัติ / ส่งคืน
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- เหตุผลไม่อนุมัติ (แสดงเมื่อเลือก reject) -->
+                        <div class="mb-3 d-none" id="rejectReasonBlock">
+                            <label class="form-label text-danger fw-semibold">
+                                เหตุผลที่ไม่อนุมัติ <span class="text-danger">*</span>
+                            </label>
+                            <textarea class="form-control border-danger" id="rejectReason" rows="3"
+                                placeholder="ระบุเหตุผลที่ไม่อนุมัติ..."></textarea>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex gap-2 mt-3">
+                            <a asp-controller="AnimalFeedExport" asp-action="Detail"
+                                class="btn btn-outline-secondary flex-fill">
+                                <i class="ri ri-arrow-left-line me-1"></i>ยกเลิก
+                            </a>
+                            <button type="button" class="btn btn-outline-primary flex-fill" id="btnPreviewSo6">
+                                <i class="ri ri-eye-line me-1"></i>ตัวอย่าง สอ.6
+                            </button>
+                            <button type="submit" class="btn btn-success flex-fill" id="btnSubmitApprove">
+                                <i class="ri ri-check-line me-1"></i>ยืนยัน
+                            </button>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+        </div>
+        <!-- /RIGHT -->
+
+    </div>
+</div>
+
+<!-- Modal: ตัวอย่าง สอ.6 -->
+<div class="modal fade" id="previewSo6Modal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="ri ri-award-line me-2 text-success"></i>ตัวอย่าง หนังสือรับรอง สอ.6
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="border rounded p-4 bg-light" id="so6PreviewContent">
+                    <div class="text-center mb-4">
+                        <div class="fw-bold fs-5">กรมประมง</div>
+                        <div class="fw-bold fs-6">หนังสือรับรองการตรวจสอบอาหารสัตว์ส่งออกไปนอกราชอาณาจักร</div>
+                        <div class="text-muted">Certificate of Inspection for Animal Feed Export</div>
+                        <hr />
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="text-muted small">เลขที่หนังสือรับรอง</label>
+                            <div class="fw-bold text-success fs-6" id="pvSo6No">SO6-2026-00009</div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="text-muted small">วันที่ออก</label>
+                            <div class="fw-semibold" id="pvSo6Date">27/04/2569</div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="text-muted small">ใช้ได้ถึง</label>
+                            <div class="fw-semibold" id="pvSo6Expire">27/05/2569</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small">ผู้ส่งออก</label>
+                            <div class="fw-semibold">@req.ExporterName</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small">Consignee</label>
+                            <div>@req.Consignee</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small">ชื่อสินค้า</label>
+                            <div id="pvProductName">@req.ProductNameEN</div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="text-muted small">ปริมาณ</label>
+                            <div class="fw-semibold" id="pvQty">@req.Quantity</div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="text-muted small">ประเทศปลายทาง</label>
+                            <div id="pvDest">@req.DestCountry</div>
+                        </div>
+                        <div class="col-12">
+                            <label class="text-muted small">HS Code</label>
+                            <div>@req.HsCode</div>
+                        </div>
+                        <div class="col-12 mt-4 text-end">
+                            <div class="text-muted small">ลงนามโดย</div>
+                            <div class="fw-semibold mt-4" id="pvSignatory">นายสมชาย วิชาการ</div>
+                            <div class="text-muted small">อธิบดีกรมประมง</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ปิด</button>
+                <button type="button" class="btn btn-outline-primary" onclick="window.print()">
+                    <i class="ri ri-printer-line me-1"></i>พิมพ์
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: ยืนยันอนุมัติ -->
+<div class="modal fade" id="confirmApproveModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-label-success">
+                <h5 class="modal-title text-success">
+                    <i class="ri ri-checkbox-circle-line me-2"></i>ยืนยันการอนุมัติ
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>คุณต้องการ <strong class="text-success">อนุมัติ</strong> และออกหนังสือรับรอง <strong>สอ.6</strong> สำหรับคำขอ</p>
+                <p class="fw-bold">@req.ReqNo — @req.ExporterName</p>
+                <p class="mb-0 text-muted small">เลขที่ สอ.6 ที่จะออก: <span id="confirmSo6No" class="fw-semibold text-success">SO6-2026-00009</span></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-success" id="btnFinalApprove">
+                    <i class="ri ri-check-double-line me-1"></i>ยืนยัน อนุมัติ และออก สอ.6
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: ยืนยันไม่อนุมัติ -->
+<div class="modal fade" id="confirmRejectModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-label-danger">
+                <h5 class="modal-title text-danger">
+                    <i class="ri ri-close-circle-line me-2"></i>ยืนยันการไม่อนุมัติ
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>คุณต้องการ <strong class="text-danger">ไม่อนุมัติ</strong> และส่งคืนคำขอ</p>
+                <p class="fw-bold">@req.ReqNo — @req.ExporterName</p>
+                <div class="alert alert-warning py-2 small mb-0" id="confirmRejectReasonBlock">
+                    <i class="ri ri-alert-line me-1"></i>เหตุผล: <span id="confirmRejectReason"></span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-danger" id="btnFinalReject">
+                    <i class="ri ri-close-line me-1"></i>ยืนยัน ไม่อนุมัติ
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageStyles {
+<style>
+    .sticky-top { z-index: 100; }
+</style>
+}
+
+@section PageScripts {
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    // Show/hide เหตุผลไม่อนุมัติ
+    document.querySelectorAll('input[name="approveAction"]').forEach(function (radio) {
+        radio.addEventListener('change', function () {
+            const rejectBlock = document.getElementById('rejectReasonBlock');
+            const submitBtn   = document.getElementById('btnSubmitApprove');
+            if (this.value === 'reject') {
+                rejectBlock.classList.remove('d-none');
+                submitBtn.className = 'btn btn-danger flex-fill';
+                submitBtn.innerHTML = '<i class="ri ri-close-line me-1"></i>ยืนยัน';
+            } else {
+                rejectBlock.classList.add('d-none');
+                submitBtn.className = 'btn btn-success flex-fill';
+                submitBtn.innerHTML = '<i class="ri ri-check-line me-1"></i>ยืนยัน';
+            }
+        });
+    });
+
+    // ปุ่มตัวอย่าง สอ.6
+    document.getElementById('btnPreviewSo6').addEventListener('click', function () {
+        // sync ข้อมูลจากฟอร์มไปยัง preview
+        document.getElementById('pvSo6No').textContent      = document.getElementById('so6No').value;
+        document.getElementById('pvProductName').textContent = document.getElementById('so6ProductName').value;
+        document.getElementById('pvQty').textContent         = document.getElementById('so6Quantity').value;
+        document.getElementById('pvDest').textContent        = document.getElementById('so6Dest').value;
+
+        // format date
+        const issueVal = document.getElementById('so6IssueDate').value;
+        const expVal   = document.getElementById('so6ExpireDate').value;
+        document.getElementById('pvSo6Date').textContent   = issueVal ? formatThaiDate(issueVal) : '-';
+        document.getElementById('pvSo6Expire').textContent = expVal   ? formatThaiDate(expVal)   : '-';
+
+        // signatory label
+        const sel = document.getElementById('so6Signatory');
+        document.getElementById('pvSignatory').textContent = sel.options[sel.selectedIndex]?.text?.split('(')[0]?.trim() || '-';
+
+        new bootstrap.Modal(document.getElementById('previewSo6Modal')).show();
+    });
+
+    // Submit form
+    document.getElementById('so6Form').addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const action = document.querySelector('input[name="approveAction"]:checked').value;
+
+        if (action === 'reject') {
+            const reason = document.getElementById('rejectReason').value.trim();
+            if (!reason) {
+                document.getElementById('rejectReason').focus();
+                alert('กรุณาระบุเหตุผลที่ไม่อนุมัติ');
+                return;
+            }
+            document.getElementById('confirmRejectReason').textContent = reason;
+            new bootstrap.Modal(document.getElementById('confirmRejectModal')).show();
+        } else {
+            document.getElementById('confirmSo6No').textContent = document.getElementById('so6No').value;
+            new bootstrap.Modal(document.getElementById('confirmApproveModal')).show();
+        }
+    });
+
+    // Final approve
+    document.getElementById('btnFinalApprove').addEventListener('click', function () {
+        bootstrap.Modal.getInstance(document.getElementById('confirmApproveModal')).hide();
+        // TODO: POST to server
+        alert('อนุมัติและออก สอ.6 เรียบร้อยแล้ว');
+        window.location.href = '@Url.Action("Index", "AnimalFeedExport")';
+    });
+
+    // Final reject
+    document.getElementById('btnFinalReject').addEventListener('click', function () {
+        bootstrap.Modal.getInstance(document.getElementById('confirmRejectModal')).hide();
+        // TODO: POST to server
+        alert('ส่งคืนคำขอเรียบร้อยแล้ว');
+        window.location.href = '@Url.Action("Index", "AnimalFeedExport")';
+    });
+
+    function formatThaiDate(isoDate) {
+        if (!isoDate) return '-';
+        const [y, m, d] = isoDate.split('-');
+        const months = ['','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+        return `${parseInt(d)} ${months[parseInt(m)]} ${parseInt(y) + 543}`;
+    }
+});
+</script>
+}

@@ -1,0 +1,426 @@
+@{
+    ViewData["Title"] = " การซื้อขายสัตว์น้ำนำเข้า";
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <!-- Page header -->
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-4">
+        <div>
+            <div>
+                <span class="badge bg-label-primary mb-1" style="font-size:0.75rem;">ส่วนของเจ้าหน้าที่ด่าน / ศูนย์เขต / ส่วนกลาง</span>
+                <h4 class="mb-1 fw-bold">
+                    <i class="ri ri-route-line me-2 text-primary"></i> การซื้อขายสัตว์น้ำนำเข้า
+                </h4>
+                <p class="text-muted mb-0" style="font-size:0.87rem;">
+                    <strong>(1)</strong> ค้นหา และแสดงข้อมูลการซื้อ ขาย และการนำสัตว์น้ำไปสร้างเป็น
+                    หนังสือรับรองแหล่งที่มาของสัตว์น้ำ กรณีนำเข้า มาแสดงในหนังสือกำกับการจำหน่ายสัตว์น้ำนำเข้า (IMD)
+                    ทั้งกระบวนการได้
+                </p>
+            </div>
+        </div>
+        <a asp-controller="AquaticTradeImd" asp-action="Index" class="btn btn-outline-secondary btn-sm">
+            <i class="ri ri-arrow-left-line me-1"></i>กลับหน้า IMD / IMPD
+        </a>
+    </div>
+
+    <div class="card shadow-none border">
+
+        <!-- Search panel -->
+        <div class="card-body border-bottom bg-light pb-3">
+            <h6 class="fw-semibold mb-3 small text-uppercase text-muted" style="letter-spacing:1px;">
+                <i class="ri ri-search-2-line me-1"></i>เงื่อนไขการค้นหา
+            </h6>
+            <div class="row g-2 align-items-end">
+                <div class="col-sm-4">
+                    <label class="form-label mb-1 small fw-semibold">เลขที่ IMD / IMPD / ใบอนุญาตนำเข้า</label>
+                    <input type="text" id="processSearch" class="form-control"
+                           placeholder="เช่น IMD-2568-00125 หรือ IMP-2568/0251..." />
+                </div>
+                <div class="col-sm-2">
+                    <label class="form-label mb-1 small fw-semibold">ชนิดสัตว์น้ำ</label>
+                    <input type="text" id="processSpecies" class="form-control" placeholder="ชนิด..." />
+                </div>
+                <div class="col-sm-2">
+                    <label class="form-label mb-1 small fw-semibold">วันที่ออก IMD (จาก)</label>
+                    <input type="date" id="processDateFrom" class="form-control" />
+                </div>
+                <div class="col-sm-2">
+                    <label class="form-label mb-1 small fw-semibold">ถึง</label>
+                    <input type="date" id="processDateTo" class="form-control" />
+                </div>
+                <div class="col-sm-2">
+                    <label class="form-label mb-1 small fw-semibold">สถานะเอกสาร</label>
+                    <select id="processStatus" class="form-select">
+                        <option value="">ทั้งหมด</option>
+                        <option>ใช้งานอยู่</option>
+                        <option>ขายออกแล้วบางส่วน</option>
+                        <option>ขายออกทั้งหมดแล้ว</option>
+                        <option>ยกเลิก</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row g-2 mt-1 align-items-end">
+                <div class="col-sm-3">
+                    <label class="form-label mb-1 small fw-semibold">ชื่อผู้นำเข้า / บริษัท</label>
+                    <input type="text" id="processImporter" class="form-control" placeholder="ชื่อผู้นำเข้า..." />
+                </div>
+                <div class="col-sm-2">
+                    <label class="form-label mb-1 small fw-semibold">ด่านนำเข้า</label>
+                    <select id="processPort" class="form-select">
+                        <option value="">ทั้งหมด</option>
+                        <option>ด่านท่าเรือแหลมฉบัง</option>
+                        <option>ด่านท่าเรือกรุงเทพ</option>
+                        <option>ด่านสุวรรณภูมิ</option>
+                        <option>ด่านสงขลา</option>
+                        <option>ด่านระนอง</option>
+                    </select>
+                </div>
+                <div class="col-sm-7 d-flex gap-2 justify-content-end">
+                    <button class="btn btn-primary" onclick="runProcessSearch()">
+                        <i class="ri ri-search-line me-1"></i>ค้นหา
+                    </button>
+                    <button class="btn btn-outline-secondary" onclick="clearProcessSearch()">
+                        <i class="ri ri-refresh-line me-1"></i>ล้างเงื่อนไข
+                    </button>
+                    <button class="btn btn-outline-success" onclick="exportProcessReport()">
+                        <i class="ri ri-download-2-line me-1"></i>ส่งออก Excel/PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results (hidden before search) -->
+        <div id="processResults" class="d-none">
+
+            <!-- Summary bar -->
+            <div class="px-4 pt-3 pb-2 d-flex align-items-center gap-3 flex-wrap border-bottom" style="font-size:0.83rem;">
+                <span class="fw-semibold text-primary">
+                    <i class="ri ri-filter-line me-1"></i>
+                    ผลลัพธ์: IMD เลขที่ <span id="resultImdNo" class="text-dark fw-bold">IMD-2568-00125</span>
+                </span>
+                <span class="badge bg-label-success">ชนิด: กุ้งขาวแวนนาไม</span>
+                <span class="badge bg-label-primary">น้ำหนักนำเข้า: 12,000 กก.</span>
+                <span class="badge bg-label-warning">คงเหลือ: 4,500 กก.</span>
+                <span class="badge bg-label-danger">ใช้งานแล้ว: 7,500 กก. (62.5%)</span>
+                <button class="btn btn-sm btn-outline-secondary ms-auto" onclick="printProcessReport()">
+                    <i class="ri ri-printer-line me-1"></i>พิมพ์รายงาน
+                </button>
+            </div>
+
+            <div class="p-4">
+
+                <!-- Process timeline -->
+                <h6 class="fw-bold mb-3 small text-uppercase text-muted" style="letter-spacing:1px;">
+                    <i class="ri ri-route-line me-1"></i>กระบวนการทั้งหมด (Supply Chain สัตว์น้ำนำเข้า)
+                </h6>
+
+                <!-- Step 1: IMD -->
+                <div class="d-flex align-items-start gap-3 mb-4">
+                    <div class="flex-shrink-0 d-flex flex-column align-items-center">
+                        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold"
+                             style="width:40px;height:40px;font-size:0.85rem;">1</div>
+                        <div class="bg-primary" style="width:2px;height:50px;"></div>
+                    </div>
+                    <div class="card flex-fill border-primary shadow-none">
+                        <div class="card-header bg-primary bg-opacity-10 py-2 px-3 d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="badge bg-primary me-2">ขั้นที่ 1</span>
+                                <strong class="small">หนังสือกำกับสัตว์น้ำนำเข้า (IMD)</strong>
+                            </div>
+                            <div class="d-flex gap-1">
+                                <button class="btn btn-icon btn-sm btn-outline-primary" title="พรีวิว IMD" onclick="previewDoc('IMD-2568-00125','IMD')">
+                                    <i class="ri ri-eye-line"></i>
+                                </button>
+                                <button class="btn btn-icon btn-sm btn-outline-secondary" title="พิมพ์" onclick="printDoc('IMD-2568-00125')">
+                                    <i class="ri ri-printer-line"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body py-2 px-3">
+                            <div class="row g-2" style="font-size:0.83rem;">
+                                <div class="col-sm-3"><span class="text-muted">เลขที่ IMD:</span> <strong>IMD-2568-00125</strong></div>
+                                <div class="col-sm-3"><span class="text-muted">ใบอนุญาตอ้างอิง:</span> IMP-2568/0251</div>
+                                <div class="col-sm-3"><span class="text-muted">วันที่ออก:</span> 10/04/2568</div>
+                                <div class="col-sm-3"><span class="text-muted">ด่านนำเข้า:</span> ท่าเรือแหลมฉบัง</div>
+                                <div class="col-sm-3"><span class="text-muted">ผู้นำเข้า:</span> บริษัท ซีฟู้ด เทรดดิ้ง จำกัด</div>
+                                <div class="col-sm-3"><span class="text-muted">ประเทศต้นทาง:</span> อินเดีย</div>
+                                <div class="col-sm-3"><span class="text-muted">ชนิดสัตว์น้ำ:</span> กุ้งขาวแวนนาไม</div>
+                                <div class="col-sm-3"><span class="text-muted">น้ำหนักนำเข้า:</span> <strong>12,000 กก.</strong></div>
+                                <div class="col-sm-3"><span class="text-muted">น้ำหนักขายออก:</span> 5,000 กก.</div>
+                                <div class="col-sm-3"><span class="text-muted">อ้างเป็นแหล่งที่มา:</span> 2,500 กก.</div>
+                                <div class="col-sm-3"><span class="text-muted">คงเหลือ:</span> <strong class="text-success">4,500 กก.</strong></div>
+                                <div class="col-sm-3"><span class="text-muted">สถานะ:</span> <span class="badge bg-label-warning">ขายออกแล้วบางส่วน</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: รายการซื้อขาย -->
+                <div class="d-flex align-items-start gap-3 mb-4">
+                    <div class="flex-shrink-0 d-flex flex-column align-items-center">
+                        <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center fw-bold"
+                             style="width:40px;height:40px;font-size:0.85rem;">2</div>
+                        <div class="bg-success" style="width:2px;height:50px;"></div>
+                    </div>
+                    <div class="card flex-fill border-success shadow-none">
+                        <div class="card-header bg-success bg-opacity-10 py-2 px-3 d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="badge bg-success me-2">ขั้นที่ 2</span>
+                                <strong class="small">รายการซื้อขายสัตว์น้ำที่เกิดจาก IMD นี้</strong>
+                                <span class="badge bg-label-success ms-1">ยืนยันแล้ว 1 รายการ</span>
+                                <span class="badge bg-label-warning ms-1">รอยืนยัน 1 รายการ</span>
+                            </div>
+                        </div>
+                        <div class="card-body py-2 px-3">
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover table-bordered mb-0" style="font-size:0.8rem;">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>เลขที่รายการ</th>
+                                            <th>ผู้ซื้อ</th>
+                                            <th>ประเภทผู้ซื้อ</th>
+                                            <th class="text-end">น้ำหนัก (กก.)</th>
+                                            <th class="text-center">วันที่</th>
+                                            <th class="text-center">สถานะ</th>
+                                            <th class="text-center">สร้าง IMPD</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>TX-2568-00312</strong></td>
+                                            <td>ห้างหุ้นส่วน ทะเลทอง</td>
+                                            <td><span class="badge bg-label-success">ในระบบ</span></td>
+                                            <td class="text-end">3,000</td>
+                                            <td class="text-center">12/04/2568</td>
+                                            <td class="text-center"><span class="badge bg-label-success">ยืนยันแล้ว</span></td>
+                                            <td class="text-center">
+                                                <a href="#" class="text-primary small fw-semibold">IMPD-2568-00087</a>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>TX-2568-00310</strong></td>
+                                            <td>ร้านค้าปลา นอกระบบ XYZ</td>
+                                            <td><span class="badge bg-label-secondary">นอกระบบ</span></td>
+                                            <td class="text-end">2,000</td>
+                                            <td class="text-center">11/04/2568</td>
+                                            <td class="text-center"><span class="badge bg-label-warning">รอยืนยัน</span></td>
+                                            <td class="text-center"><span class="text-muted small">ยังไม่สร้าง</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: IMPD -->
+                <div class="d-flex align-items-start gap-3 mb-4">
+                    <div class="flex-shrink-0 d-flex flex-column align-items-center">
+                        <div class="rounded-circle bg-info text-white d-flex align-items-center justify-content-center fw-bold"
+                             style="width:40px;height:40px;font-size:0.85rem;">3</div>
+                        <div class="bg-info" style="width:2px;height:50px;"></div>
+                    </div>
+                    <div class="card flex-fill border-info shadow-none">
+                        <div class="card-header bg-info bg-opacity-10 py-2 px-3 d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="badge bg-info me-2">ขั้นที่ 3</span>
+                                <strong class="small">หนังสือกำกับการจำหน่ายสัตว์น้ำนำเข้า (IMPD) ที่สร้างจาก IMD นี้</strong>
+                                <span class="badge bg-label-info ms-1">1 เอกสาร</span>
+                            </div>
+                            <button class="btn btn-icon btn-sm btn-outline-info" title="พรีวิว IMPD" onclick="previewDoc('IMPD-2568-00087','IMPD')">
+                                <i class="ri ri-eye-line"></i>
+                            </button>
+                        </div>
+                        <div class="card-body py-2 px-3">
+                            <div class="row g-2" style="font-size:0.83rem;">
+                                <div class="col-sm-3"><span class="text-muted">เลขที่ IMPD:</span> <strong>IMPD-2568-00087</strong></div>
+                                <div class="col-sm-3"><span class="text-muted">อ้างอิงจาก:</span> IMD-2568-00125</div>
+                                <div class="col-sm-3"><span class="text-muted">ผู้ซื้อ:</span> ห้างหุ้นส่วน ทะเลทอง</div>
+                                <div class="col-sm-3"><span class="text-muted">น้ำหนัก:</span> <strong>3,000 กก.</strong></div>
+                                <div class="col-sm-3"><span class="text-muted">คงเหลือใน IMPD:</span> <strong class="text-warning">1,200 กก.</strong></div>
+                                <div class="col-sm-3"><span class="text-muted">วันที่ออก:</span> 12/04/2568</div>
+                                <div class="col-sm-3"><span class="text-muted">สถานะผู้ซื้อ:</span> <span class="badge bg-label-info">ไม่ใช่โรงงาน</span></div>
+                                <div class="col-sm-3"><span class="text-muted">สถานะ:</span> <span class="badge bg-label-warning">ขายออกแล้วบางส่วน</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 4: ใบรับรองแหล่งที่มา -->
+                <div class="d-flex align-items-start gap-3 mb-4">
+                    <div class="flex-shrink-0">
+                        <div class="rounded-circle bg-warning text-white d-flex align-items-center justify-content-center fw-bold"
+                             style="width:40px;height:40px;font-size:0.85rem;">4</div>
+                    </div>
+                    <div class="card flex-fill border-warning shadow-none">
+                        <div class="card-header bg-warning bg-opacity-10 py-2 px-3 d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="badge bg-warning text-dark me-2">ขั้นที่ 4</span>
+                                <strong class="small">ใบรับรองแหล่งที่มาสัตว์น้ำ (กรณีนำเข้า) ที่อ้าง IMD/IMPD นี้เป็นแหล่งที่มา</strong>
+                                <span class="badge bg-label-warning ms-1">2 เอกสาร</span>
+                            </div>
+                        </div>
+                        <div class="card-body py-2 px-3">
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover table-bordered mb-0" style="font-size:0.8rem;">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>เลขที่ใบรับรอง</th>
+                                            <th>อ้างอิง IMD/IMPD</th>
+                                            <th>ผู้ขอ/ผู้ใช้</th>
+                                            <th>ชนิดสัตว์น้ำ</th>
+                                            <th class="text-end">น้ำหนัก (กก.)</th>
+                                            <th class="text-center">วันที่ออก</th>
+                                            <th class="text-center">วัตถุประสงค์การใช้</th>
+                                            <th class="text-center">สถานะ</th>
+                                            <th class="text-center">จัดการ</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>CERT-2568-00041</strong></td>
+                                            <td>IMD-2568-00125</td>
+                                            <td>บริษัท ซีฟู้ด เทรดดิ้ง จำกัด</td>
+                                            <td>กุ้งขาวแวนนาไม</td>
+                                            <td class="text-end">2,000</td>
+                                            <td class="text-center">13/04/2568</td>
+                                            <td class="text-center">ประกอบอาหาร (FFA)</td>
+                                            <td class="text-center"><span class="badge bg-label-success">ยืนยันแล้ว</span></td>
+                                            <td class="text-center">
+                                                <button class="btn btn-icon btn-sm btn-outline-warning" title="พรีวิว" onclick="previewDoc('CERT-2568-00041','CERT')">
+                                                    <i class="ri ri-award-line"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>CERT-2568-00038</strong></td>
+                                            <td>IMPD-2568-00087</td>
+                                            <td>ห้างหุ้นส่วน ทะเลทอง</td>
+                                            <td>กุ้งขาวแวนนาไม</td>
+                                            <td class="text-end">500</td>
+                                            <td class="text-center">15/04/2568</td>
+                                            <td class="text-center">บริโภค (ค้าปลีก)</td>
+                                            <td class="text-center"><span class="badge bg-label-warning">รอยืนยัน</span></td>
+                                            <td class="text-center">
+                                                <button class="btn btn-icon btn-sm btn-outline-warning" title="พรีวิว" onclick="previewDoc('CERT-2568-00038','CERT')">
+                                                    <i class="ri ri-award-line"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="mt-2">
+                                <small class="text-muted">
+                                    <i class="ri ri-information-line me-1"></i>
+                                    ใบรับรองแหล่งที่มาสัตว์น้ำ ใช้อ้าง IMD/IMPD เป็นเอกสารแหล่งที่มาเพื่อประกอบการแจ้งส่งออกหรือจำหน่ายสัตว์น้ำต่อไป
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Balance summary -->
+                <h6 class="fw-bold mb-2 small text-uppercase text-muted mt-1" style="letter-spacing:1px;">
+                    <i class="ri ri-scales-3-line me-1"></i>สรุปสมดุลน้ำหนักสัตว์น้ำ
+                </h6>
+                <div class="table-responsive mb-3">
+                    <table class="table table-sm table-bordered" style="font-size:0.82rem;">
+                        <thead class="table-light">
+                            <tr>
+                                <th>รายการ</th>
+                                <th class="text-end">น้ำหนัก (กก.)</th>
+                                <th class="text-center">สัดส่วน (%)</th>
+                                <th>หมายเหตุ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="table-primary">
+                                <td><i class="ri ri-file-list-3-line me-1"></i>น้ำหนักนำเข้าทั้งหมด (IMD)</td>
+                                <td class="text-end fw-bold">12,000</td>
+                                <td class="text-center">100%</td>
+                                <td>IMD-2568-00125</td>
+                            </tr>
+                            <tr>
+                                <td><i class="ri ri-shopping-cart-line me-1 text-success"></i>ขายออกผ่านระบบ (TX ยืนยัน)</td>
+                                <td class="text-end">3,000</td>
+                                <td class="text-center">25%</td>
+                                <td>TX-2568-00312 → IMPD-2568-00087</td>
+                            </tr>
+                            <tr>
+                                <td><i class="ri ri-time-line me-1 text-warning"></i>รอยืนยันการขาย (ยังไม่สร้าง IMPD)</td>
+                                <td class="text-end">2,000</td>
+                                <td class="text-center">16.7%</td>
+                                <td>TX-2568-00310</td>
+                            </tr>
+                            <tr>
+                                <td><i class="ri ri-award-line me-1 text-warning"></i>อ้างเป็นแหล่งที่มาในใบรับรอง</td>
+                                <td class="text-end">2,500</td>
+                                <td class="text-center">20.8%</td>
+                                <td>CERT-2568-00041, CERT-2568-00038</td>
+                            </tr>
+                            <tr class="table-success fw-bold">
+                                <td><i class="ri ri-check-double-line me-1"></i>คงเหลือใน IMD (ยังไม่ถูกใช้งาน)</td>
+                                <td class="text-end">4,500</td>
+                                <td class="text-center">37.5%</td>
+                                <td>สุทธิยากร</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="alert alert-info py-2 mb-0">
+                    <i class="ri ri-shield-check-line me-1"></i>
+                    <strong>การตรวจสอบสมดุล:</strong>
+                    น้ำหนักที่ถูกใช้งานทั้งหมด (3,000 + 2,000 + 2,500 = 7,500 กก.) ต้องไม่เกินน้ำหนักใน IMD (12,000 กก.) &nbsp;—&nbsp;
+                    <strong class="text-success">ผ่านการตรวจสอบ</strong>
+                </div>
+
+            </div>
+        </div><!-- end #processResults -->
+
+        <!-- Empty state (before search) -->
+        <div id="processEmpty" class="text-center py-5 text-muted">
+            <i class="ri ri-route-line" style="font-size:3.5rem;"></i>
+            <p class="mt-3 mb-1 fs-6 fw-semibold">ระบุเลขที่ IMD / IMPD / ใบอนุญาตนำเข้า แล้วกด <strong>ค้นหา</strong></p>
+            <p class="small">เพื่อดูกระบวนการซื้อ ขาย และการนำสัตว์น้ำไปสร้างหนังสือรับรองแหล่งที่มาทั้งหมด</p>
+        </div>
+
+    </div><!-- end card -->
+</div>
+
+@section PageScripts {
+<script>
+    function runProcessSearch() {
+        const q = document.getElementById('processSearch').value.trim();
+        if (!q) { alert('กรุณาระบุเลขที่ IMD / IMPD / ใบอนุญาตนำเข้า'); return; }
+        document.getElementById('processEmpty').classList.add('d-none');
+        document.getElementById('processResults').classList.remove('d-none');
+        document.getElementById('resultImdNo').textContent =
+            q.toUpperCase().startsWith('IMD') ? q.toUpperCase() : 'IMD-2568-00125 (ตัวอย่าง)';
+    }
+    function clearProcessSearch() {
+        ['processSearch', 'processSpecies', 'processDateFrom', 'processDateTo', 'processImporter'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
+        });
+        document.getElementById('processStatus').value = '';
+        document.getElementById('processPort').value = '';
+        document.getElementById('processResults').classList.add('d-none');
+        document.getElementById('processEmpty').classList.remove('d-none');
+    }
+    function previewDoc(docNo, type) {
+        alert('พรีวิว ' + type + ' เลขที่ ' + docNo + ' (Mock)');
+    }
+    function printDoc(docNo) {
+        alert('พิมพ์เอกสาร ' + docNo + ' (Mock)');
+    }
+    function exportProcessReport() {
+        alert('ส่งออกรายงาน Excel/PDF (Mock)');
+    }
+    function printProcessReport() {
+        alert('พิมพ์รายงานกระบวนการ (Mock)');
+    }
+</script>
+}

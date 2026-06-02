@@ -1,0 +1,169 @@
+@{
+    ViewData["Title"] = "เสนอลงนาม / ลงนามใบรับรอง";
+
+    var signQueue = new[] {
+        new { CertNo="CERT-2568-05201", Company="บมจ.ไทยฟิชเชอรี่", CertType="PS",
+              Dest="ญี่ปุ่น", QtyKg=18000m, Signer="นายวิชัย ลงนาม", PrepareDate="28/04/2568", Status="รอลงนาม" },
+        new { CertNo="CERT-2568-05189", Company="หจก.สยามซีฟู้ด", CertType="PS",
+              Dest="สหรัฐ", QtyKg=12000m, Signer="นายวิชัย ลงนาม", PrepareDate="27/04/2568", Status="ลงนามแล้ว" },
+        new { CertNo="CERT-2568-05178", Company="บจ.อาหารทะเลสยาม", CertType="NMD",
+              Dest="EU", QtyKg=9000m, Signer="นางสาวพรทิพย์ อนุมัติ", PrepareDate="26/04/2568", Status="รอลงนาม" },
+    };
+}
+
+@section VendorStyles { <link rel="stylesheet" href="~/vendor/libs/select2/select2.css" /> }
+@section VendorScripts { <script src="~/vendor/libs/select2/select2.js"></script> }
+
+@section PageStyles {
+<style>
+.sign-pad { border: 2px dashed #6c757d; border-radius: 8px; cursor: crosshair; background: #fafafa; }
+</style>
+}
+
+<h4 class="mb-1 fw-bold"><i class="ri ri-pen-nib-line me-2 text-danger"></i>เสนอลงนาม / ลงนามใบรับรอง</h4>
+<p class="mb-1 text-muted small">เสนอลงนามหลายใบ, เปลี่ยนผู้ลงนาม, ลงนามอิเล็กทรอนิกส์</p>
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider:'>'; font-size:.75rem;">
+        <li class="breadcrumb-item"><a asp-controller="PSDeclaration" asp-action="OfficerDashboard" class="text-primary fw-semibold">Dashboard</a></li>
+        <li class="breadcrumb-item"><a asp-controller="PSDeclaration" asp-action="OfficerCertPrepare" class="text-primary">จัดทำใบรับรอง</a></li>
+        <li class="breadcrumb-item active text-secondary">ลงนาม</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex gap-2">
+        <button class="btn btn-sm btn-outline-warning" onclick="batchChangeSigner()"><i class="ri ri-user-settings-line me-1"></i>เปลี่ยนผู้ลงนาม</button>
+        <button class="btn btn-sm btn-danger" onclick="batchSign()"><i class="ri ri-pen-nib-line me-1"></i>ลงนามที่เลือก</button>
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-sm table-bordered align-middle" id="signTable">
+        <thead class="table-light">
+            <tr><th><input type="checkbox" id="chkAll" onchange="toggleAll(this)" /></th><th>เลขที่ใบรับรอง</th><th>บริษัท</th><th>ประเภท</th><th>ปลายทาง</th><th class="text-end">น้ำหนัก (กก.)</th><th>ผู้ลงนาม</th><th>วันที่จัดทำ</th><th class="text-center">สถานะ</th><th class="text-center">ดำเนินการ</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var s in signQueue) {
+                <tr>
+                    <td><input type="checkbox" class="row-check" value="@s.CertNo" @(s.Status == "ลงนามแล้ว" ? "disabled" : "") /></td>
+                    <td class="fw-semibold small">@s.CertNo</td>
+                    <td class="small">@s.Company</td>
+                    <td class="text-center"><span class="badge bg-label-@(s.CertType == "PS" ? "primary" : "info")">@s.CertType</span></td>
+                    <td class="small">@s.Dest</td>
+                    <td class="text-end">@s.QtyKg.ToString("N0")</td>
+                    <td class="small">@s.Signer</td>
+                    <td class="small">@s.PrepareDate</td>
+                    <td class="text-center"><span class="badge @(s.Status == "ลงนามแล้ว" ? "bg-label-success" : "bg-label-warning")">@s.Status</span></td>
+                    <td class="text-center d-flex gap-1 justify-content-center">
+                        <button class="btn btn-sm btn-icon btn-outline-secondary" onclick="openChangeSigner('@s.CertNo')" title="เปลี่ยนผู้ลงนาม"><i class="ri ri-user-settings-line"></i></button>
+                        @if (s.Status == "รอลงนาม") {
+                            <button class="btn btn-sm btn-icon btn-danger" onclick="openSign('@s.CertNo')" title="ลงนาม"><i class="ri ri-pen-nib-line"></i></button>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<!-- Sign Modal -->
+<div class="modal fade" id="modalSign" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header py-3"><h6 class="modal-title fw-bold"><i class="ri ri-pen-nib-line me-1 text-danger"></i>ลงนามใบรับรอง: <span id="signCertNo">—</span></h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <div class="alert alert-info py-2 small mb-3"><i class="ri ri-information-line me-1"></i>การลงนามอิเล็กทรอนิกส์จะถูกบันทึกพร้อมวันที่-เวลาและ IP Address</div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">ผู้ลงนาม</label>
+                        <input class="form-control form-control-sm" value="นายวิชัย ลงนาม" readonly />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">ลงนามแทน (ถ้ามี)</label>
+                        <select class="form-select form-select-sm select2"><option>— ลงนามด้วยตนเอง —</option><option>นางสาวพรทิพย์ อนุมัติ (ผู้แทน)</option></select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">ลายเซ็นอิเล็กทรอนิกส์</label>
+                        <div class="sign-pad d-flex align-items-center justify-content-center" style="height:120px;" id="signArea">
+                            <div class="text-center text-muted" id="signPlaceholder">
+                                <i class="ri ri-pen-nib-line fs-3 opacity-25"></i>
+                                <div class="small">คลิกเพื่อลงนาม</div>
+                            </div>
+                            <div id="signDone" class="d-none text-center text-success">
+                                <i class="ri ri-checkbox-circle-fill" style="font-size:2rem;"></i>
+                                <div class="small fw-semibold mt-1">ลงนามแล้ว — <span id="signTime"></span></div>
+                            </div>
+                        </div>
+                        <button class="btn btn-sm btn-outline-danger mt-2" onclick="mockSign()"><i class="ri ri-fingerprint-line me-1"></i>จำลองการลงนาม (Mock E-Sign)</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer py-2">
+                <button class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button class="btn btn-sm btn-danger" id="btnConfirmSign" disabled onclick="confirmSign()"><i class="ri ri-check-double-line me-1"></i>ยืนยันลงนาม</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Change Signer Modal -->
+<div class="modal fade" id="modalChangeSigner" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header py-3"><h6 class="modal-title fw-bold">เปลี่ยนผู้ลงนาม</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <label class="form-label small fw-semibold">ผู้ลงนามใหม่</label>
+                <select class="form-select select2"><option>นายวิชัย ลงนาม</option><option>นางสาวพรทิพย์ อนุมัติ</option><option>นายสมชาย ตรวจสอบ</option></select>
+                <div class="mt-2">
+                    <label class="form-label small fw-semibold">เหตุผล</label>
+                    <textarea class="form-control form-control-sm" rows="2"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer py-2">
+                <button class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button class="btn btn-sm btn-primary" onclick="saveChangeSigner()">บันทึก</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.jQuery && $.fn.select2) $('.select2').select2({ width: '100%' });
+});
+let signed = false;
+function toggleAll(cb) { document.querySelectorAll('.row-check:not(:disabled)').forEach(c => c.checked = cb.checked); }
+function openSign(no) {
+    document.getElementById('signCertNo').textContent = no;
+    document.getElementById('signPlaceholder').classList.remove('d-none');
+    document.getElementById('signDone').classList.add('d-none');
+    document.getElementById('btnConfirmSign').disabled = true;
+    signed = false;
+    new bootstrap.Modal(document.getElementById('modalSign')).show();
+}
+function mockSign() {
+    signed = true;
+    document.getElementById('signPlaceholder').classList.add('d-none');
+    document.getElementById('signDone').classList.remove('d-none');
+    document.getElementById('signTime').textContent = new Date().toLocaleTimeString('th-TH');
+    document.getElementById('btnConfirmSign').disabled = false;
+}
+function confirmSign() {
+    if (!signed) return;
+    bootstrap.Modal.getInstance(document.getElementById('modalSign'))?.hide();
+    toast('ลงนามใบรับรองเรียบร้อย', 'success');
+}
+function batchSign() { toast('ลงนามรายการที่เลือกทั้งหมดเรียบร้อย', 'success'); }
+function openChangeSigner(no) { new bootstrap.Modal(document.getElementById('modalChangeSigner')).show(); }
+function batchChangeSigner() { new bootstrap.Modal(document.getElementById('modalChangeSigner')).show(); }
+function saveChangeSigner() { bootstrap.Modal.getInstance(document.getElementById('modalChangeSigner'))?.hide(); toast('เปลี่ยนผู้ลงนามเรียบร้อย', 'info'); }
+function toast(msg, type) {
+    const el = document.createElement('div'); el.className = `alert alert-${type} position-fixed shadow`;
+    el.style.cssText = 'bottom:1.5rem;right:1.5rem;z-index:9999;min-width:260px;';
+    el.innerHTML = `<i class="ri ri-checkbox-circle-line me-2"></i>${msg}`;
+    document.body.appendChild(el); setTimeout(() => el.remove(), 3000);
+}
+</script>
+}

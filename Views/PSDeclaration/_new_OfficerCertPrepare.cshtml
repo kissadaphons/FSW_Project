@@ -1,0 +1,186 @@
+@{
+    ViewData["Title"] = "จัดทำใบรับรอง PS/NMD (เจ้าหน้าที่)";
+
+    var regRequests = new[] {
+        new { RegNo="REG-2568-20145", ReqNo="CERT-REQ-2568-0201", Company="บมจ.ไทยฟิชเชอรี่",
+              CertType="PS", Dest="ญี่ปุ่น", QtyKg=18000m, RegDate="28/04/2568", Status="รอจัดทำ" },
+        new { RegNo="REG-2568-20139", ReqNo="CERT-REQ-2568-0195", Company="หจก.สยามซีฟู้ด",
+              CertType="PS", Dest="สหรัฐ", QtyKg=12000m, RegDate="27/04/2568", Status="จัดทำแล้ว" },
+    };
+}
+
+@section VendorStyles { <link rel="stylesheet" href="~/vendor/libs/select2/select2.css" /><link rel="stylesheet" href="~/vendor/libs/flatpickr/flatpickr.css" /> }
+@section VendorScripts { <script src="~/vendor/libs/select2/select2.js"></script><script src="~/vendor/libs/flatpickr/flatpickr.js"></script> }
+
+<h4 class="mb-1 fw-bold"><i class="ri ri-file-edit-line me-2 text-secondary"></i>จัดทำใบรับรอง PS/NMD (เจ้าหน้าที่)</h4>
+<p class="mb-1 text-muted small">จัดทำข้อมูลใบรับรอง, ออกเลขใบรับรอง, ตรวจ HC ซ้ำ, พิมพ์ต้นฉบับ</p>
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider:'>'; font-size:.75rem;">
+        <li class="breadcrumb-item"><a asp-controller="PSDeclaration" asp-action="OfficerDashboard" class="text-primary fw-semibold">Dashboard</a></li>
+        <li class="breadcrumb-item"><a asp-controller="PSDeclaration" asp-action="OfficerCertRegister" class="text-primary">ลงทะเบียนรับ</a></li>
+        <li class="breadcrumb-item active text-secondary">จัดทำใบรับรอง</li>
+    </ol>
+</nav>
+
+<!-- Queue table -->
+<div class="table-responsive mb-4">
+    <table class="table table-sm table-bordered align-middle">
+        <thead class="table-light"><tr><th>เลขรับ</th><th>เลขที่คำขอ</th><th>บริษัท</th><th>ประเภท</th><th>ปลายทาง</th><th class="text-end">น้ำหนัก (กก.)</th><th>วันรับ</th><th class="text-center">สถานะ</th><th class="text-center">ดำเนินการ</th></tr></thead>
+        <tbody>
+            @foreach (var r in regRequests) {
+                <tr>
+                    <td class="fw-semibold small">@r.RegNo</td>
+                    <td class="small">@r.ReqNo</td>
+                    <td class="small">@r.Company</td>
+                    <td class="text-center"><span class="badge bg-label-@(r.CertType == "PS" ? "primary" : "info")">@r.CertType</span></td>
+                    <td class="small">@r.Dest</td>
+                    <td class="text-end">@r.QtyKg.ToString("N0")</td>
+                    <td class="small">@r.RegDate</td>
+                    <td class="text-center"><span class="badge @(r.Status == "จัดทำแล้ว" ? "bg-label-success" : "bg-label-warning")">@r.Status</span></td>
+                    <td class="text-center">
+                        <button class="btn btn-sm btn-icon btn-primary" onclick="openPrepare('@r.RegNo','@r.CertType','@r.Dest','@r.QtyKg')"><i class="ri ri-file-edit-line"></i></button>
+                        @if (r.Status == "จัดทำแล้ว") {
+                            <button class="btn btn-sm btn-icon btn-outline-secondary ms-1" onclick="printCert('@r.RegNo')" title="พิมพ์"><i class="ri ri-printer-line"></i></button>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<!-- Prepare modal -->
+<div class="modal fade" id="modalPrepare" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header py-3"><h6 class="modal-title fw-bold" id="prepareTitle">จัดทำใบรับรอง</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <ul class="nav nav-tabs mb-3" role="tablist">
+                    <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#ptBasic">ข้อมูลพื้นฐาน</button></li>
+                    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#ptExport">ข้อมูลส่งออก</button></li>
+                    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#ptHC">Health Certificate</button></li>
+                    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#ptPreview">Preview</button></li>
+                </ul>
+                <div class="tab-content">
+                    <div id="ptBasic" class="tab-pane fade show active">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">เลขที่ใบรับรอง (ออกโดยระบบ)</label>
+                                <input class="form-control form-control-sm" id="certNo" value="CERT-2568-05201" readonly />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">วันที่ออกใบรับรอง</label>
+                                <input class="form-control form-control-sm flatpickr-date" value="28/04/2568" />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">ประเภทใบรับรอง</label>
+                                <input class="form-control form-control-sm" id="certType" readonly />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">ชื่อผู้ส่งออก (TH)</label>
+                                <input class="form-control form-control-sm" value="บมจ.ไทยฟิชเชอรี่" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">ชื่อผู้ส่งออก (EN)</label>
+                                <input class="form-control form-control-sm" value="Thai Fishery Co., Ltd." />
+                            </div>
+                        </div>
+                    </div>
+                    <div id="ptExport" class="tab-pane fade">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">น้ำหนักส่งออก (กก.)</label>
+                                <input type="number" class="form-control form-control-sm" id="exportQty" />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">ปลายทาง</label>
+                                <input class="form-control form-control-sm" id="destCountry" />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">ท่าเรือปลายทาง</label>
+                                <select class="form-select form-select-sm select2"><option>Osaka</option><option>Nagoya</option><option>Tokyo</option></select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">วันที่โหลดสินค้า</label>
+                                <input class="form-control form-control-sm flatpickr-date" />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">วันที่ส่งออก</label>
+                                <input class="form-control form-control-sm flatpickr-date" />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">เรือ/เที่ยวบิน</label>
+                                <input class="form-control form-control-sm" />
+                            </div>
+                        </div>
+                    </div>
+                    <div id="ptHC" class="tab-pane fade">
+                        <div class="alert alert-info py-2 small mb-3"><i class="ri ri-information-line me-1"></i>ตรวจสอบ HC ซ้ำ — ห้ามออก HC เดียวกันสำหรับหลายใบรับรอง</div>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">เลขที่ HC</label>
+                                <input class="form-control form-control-sm" value="HC-2568-04521" />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">วันออก HC</label>
+                                <input class="form-control form-control-sm flatpickr-date" value="28/04/2568" />
+                            </div>
+                            <div class="col-md-4 d-flex align-items-end">
+                                <button class="btn btn-sm btn-outline-info w-100" onclick="checkHc()"><i class="ri ri-search-line me-1"></i>ตรวจ HC ซ้ำ</button>
+                            </div>
+                            <div class="col-12" id="hcCheckResult"></div>
+                        </div>
+                    </div>
+                    <div id="ptPreview" class="tab-pane fade">
+                        <div class="d-flex align-items-center justify-content-center bg-secondary bg-opacity-10 rounded" style="min-height:400px;">
+                            <div class="text-center text-muted">
+                                <i class="ri ri-file-paper-line" style="font-size:3rem; opacity:.3;"></i>
+                                <div class="mt-2">ตัวอย่างใบรับรอง — Mock Preview</div>
+                                <div class="small mt-1">เลขที่: CERT-2568-05201</div>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2 mt-3 justify-content-center">
+                            <button class="btn btn-sm btn-outline-primary" onclick="printCert('')"><i class="ri ri-printer-line me-1"></i>พิมพ์ต้นฉบับ</button>
+                            <button class="btn btn-sm btn-outline-secondary" onclick="printCopy()"><i class="ri ri-file-copy-line me-1"></i>พิมพ์สำเนา</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer py-2">
+                <button class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">ปิด</button>
+                <button class="btn btn-sm btn-primary" onclick="savePrepare()"><i class="ri ri-save-line me-1"></i>บันทึกใบรับรอง</button>
+                <button class="btn btn-sm btn-success" onclick="forwardSign()"><i class="ri ri-pen-nib-line me-1"></i>ส่งเสนอลงนาม</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.jQuery && $.fn.select2) $('.select2').select2({ width: '100%' });
+    document.querySelectorAll('.flatpickr-date').forEach(el => flatpickr(el, { dateFormat: 'd/m/Y', allowInput: true }));
+});
+function openPrepare(regNo, type, dest, qty) {
+    document.getElementById('prepareTitle').textContent = 'จัดทำใบรับรอง: ' + regNo;
+    document.getElementById('certType').value = type;
+    document.getElementById('exportQty').value = qty;
+    document.getElementById('destCountry').value = dest;
+    new bootstrap.Modal(document.getElementById('modalPrepare')).show();
+}
+function checkHc() {
+    document.getElementById('hcCheckResult').innerHTML = '<div class="alert alert-success py-1 small mt-2"><i class="ri ri-checkbox-circle-line me-1"></i>HC-2568-04521 — ยังไม่เคยใช้ สามารถใช้ได้</div>';
+}
+function savePrepare() { bootstrap.Modal.getInstance(document.getElementById('modalPrepare'))?.hide(); toast('บันทึกใบรับรองเรียบร้อย', 'success'); }
+function forwardSign() { bootstrap.Modal.getInstance(document.getElementById('modalPrepare'))?.hide(); toast('ส่งเสนอลงนามเรียบร้อย', 'success'); }
+function printCert(no) { toast('พิมพ์ต้นฉบับใบรับรอง' + (no ? ': ' + no : ''), 'secondary'); }
+function printCopy() { toast('พิมพ์สำเนาใบรับรอง', 'secondary'); }
+function toast(msg, type) {
+    const el = document.createElement('div'); el.className = `alert alert-${type || 'secondary'} position-fixed shadow`;
+    el.style.cssText = 'bottom:1.5rem;right:1.5rem;z-index:9999;min-width:260px;';
+    el.innerHTML = `<i class="ri ri-checkbox-circle-line me-2"></i>${msg}`;
+    document.body.appendChild(el); setTimeout(() => el.remove(), 3000);
+}
+</script>
+}

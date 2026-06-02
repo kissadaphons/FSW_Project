@@ -1,0 +1,246 @@
+@{
+    ViewData["Title"] = "คำขอเปลี่ยนแปลงผลการพิจารณา RMBS1 (PS)";
+
+    var docNo = "RMBS1-PS-CHG-2568-00088";
+    var refDocNo = "RMBS1-PS-2568-00288";
+    var status = "ร่าง";
+    var statusClass = "bg-label-secondary";
+
+    var changeReasons = new[] {
+        "เปลี่ยนความประสงค์ขอใบรับรองการแปรรูปสัตว์น้ำ",
+        "เปลี่ยนประเทศปลายทาง / ความประสงค์ส่งออก",
+        "เปลี่ยนมาตรการสุขอนามัยที่ต้องการ",
+        "ข้อมูลเอกสารแสดงแหล่งที่มาเปลี่ยนแปลง",
+        "อื่นๆ (ระบุ)",
+    };
+}
+
+@section VendorStyles {
+    <link rel="stylesheet" href="~/vendor/libs/select2/select2.css" />
+    <link rel="stylesheet" href="~/vendor/libs/flatpickr/flatpickr.css" />
+}
+
+@section VendorScripts {
+    <script src="~/vendor/libs/select2/select2.js"></script>
+    <script src="~/vendor/libs/flatpickr/flatpickr.js"></script>
+}
+
+<h4 class="mb-1 fw-bold">
+    <i class="ri ri-edit-box-line me-2 text-warning"></i>คำขอเปลี่ยนแปลงผลการพิจารณา RMBS1 (PS)
+</h4>
+<p class="mb-1 text-muted small">ยื่นคำขอเปลี่ยนแปลงผล/ความประสงค์ของเอกสาร RMBS1 PS ที่ผ่านการอนุมัติแล้ว</p>
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider:'>'; font-size:.75rem;">
+        <li class="breadcrumb-item"><a asp-controller="PSDeclaration" asp-action="OperatorDashboard" class="text-primary fw-semibold">Dashboard</a></li>
+        <li class="breadcrumb-item"><a asp-controller="PSDeclaration" asp-action="Rmbs1PsRequest" class="text-primary">คำขอ RMBS1 PS</a></li>
+        <li class="breadcrumb-item active text-secondary">คำขอเปลี่ยนแปลง</li>
+    </ol>
+</nav>
+
+<!-- Status Bar -->
+<div class="card mb-3 border-0 bg-light">
+    <div class="card-body py-2 d-flex flex-wrap align-items-center gap-3">
+        <div><span class="text-muted small">เลขที่คำขอเปลี่ยนแปลง</span><br><strong>@docNo</strong></div>
+        <div class="vr"></div>
+        <div><span class="text-muted small">อ้างอิง RMBS1 PS</span><br>
+            <a asp-controller="PSDeclaration" asp-action="Rmbs1PsRequest" class="fw-semibold text-primary small">@refDocNo</a>
+        </div>
+        <div class="vr"></div>
+        <div><span class="text-muted small">สถานะ</span><br><span class="badge @statusClass">@status</span></div>
+        <div class="ms-auto d-flex gap-2 flex-wrap">
+            <button class="btn btn-sm btn-outline-secondary" onclick="saveDraft()"><i class="ri ri-save-line me-1"></i>บันทึกร่าง</button>
+            <button class="btn btn-sm btn-warning" onclick="confirmSubmit()"><i class="ri ri-send-plane-line me-1"></i>ส่งคำขอเปลี่ยนแปลง</button>
+            <button class="btn btn-sm btn-outline-danger" onclick="confirmDelete()"><i class="ri ri-delete-bin-line me-1"></i>ลบ</button>
+        </div>
+    </div>
+</div>
+
+<div class="nav-align-top nav-tabs-shadow mb-4">
+    <ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabChange"><i class="ri ri-file-edit-line me-1"></i>รายละเอียดการเปลี่ยนแปลง</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabDocs"><i class="ri ri-folder-open-line me-1"></i>หลักฐานประกอบ</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabHistory"><i class="ri ri-history-line me-1"></i>ประวัติ</button></li>
+    </ul>
+
+    <div class="tab-content">
+
+        <!-- TAB 1: รายละเอียดการเปลี่ยนแปลง -->
+        <div id="tabChange" class="tab-pane fade show active" role="tabpanel">
+            <div class="p-4">
+
+                <!-- ข้อมูลเดิม (Read-only) -->
+                <div class="card border-0 bg-light p-3 mb-4">
+                    <div class="fw-semibold small mb-2 text-muted">ข้อมูลปัจจุบัน (ก่อนเปลี่ยนแปลง)</div>
+                    <div class="row g-2 small">
+                        <div class="col-md-3"><span class="text-muted">เลขที่ RMBS1 PS:</span><br><strong>@refDocNo</strong></div>
+                        <div class="col-md-3"><span class="text-muted">ชนิดสัตว์น้ำ:</span><br>กุ้งกุลาดำ</div>
+                        <div class="col-md-3"><span class="text-muted">ความประสงค์ใบรับรอง:</span><br>PS Certificate</div>
+                        <div class="col-md-3"><span class="text-muted">ประเทศปลายทาง:</span><br>EU, ญี่ปุ่น</div>
+                    </div>
+                </div>
+
+                <!-- เหตุผลการเปลี่ยนแปลง -->
+                <div class="row g-3 mb-3">
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">เหตุผลการเปลี่ยนแปลง <span class="text-danger">●</span></label>
+                        <div class="row g-2 mt-1">
+                            @foreach (var r in changeReasons)
+                            {
+                                <div class="col-md-6">
+                                    <div class="form-check d-flex align-items-center gap-2 border rounded p-2">
+                                        <input class="form-check-input mt-0" type="checkbox" />
+                                        <label class="form-check-label" style="font-size:.85rem;">@r</label>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- รายละเอียดที่ต้องการเปลี่ยน -->
+                <div class="accordion accordion-custom-button mb-4">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#accChangeDetail">
+                                <i class="icon-base ri ri-swap-line me-2"></i>รายละเอียดที่ต้องการเปลี่ยนแปลง
+                            </button>
+                        </h2>
+                        <div id="accChangeDetail" class="accordion-collapse collapse show">
+                            <div class="accordion-body">
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <label class="form-label fw-semibold small">ความประสงค์ขอใบรับรอง (ใหม่)</label>
+                                        <div class="row g-2">
+                                            @{
+                                                var certOpts = new[] { "PS Certificate", "NMD Certificate", "Re-export Certificate", "Health Certificate (HC)" };
+                                            }
+                                            @foreach (var c in certOpts) {
+                                            <div class="col-md-6">
+                                                <div class="form-check d-flex align-items-center gap-2 border rounded p-2">
+                                                    <input class="form-check-input mt-0" type="checkbox" @(c == "PS Certificate" ? "checked" : "") />
+                                                    <label class="form-check-label" style="font-size:.85rem;">@c</label>
+                                                </div>
+                                            </div>
+                                            }
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-floating form-floating-outline">
+                                            <select class="select2 form-select" multiple>
+                                                <option selected>EU</option><option selected>ญี่ปุ่น</option>
+                                                <option>สหรัฐอเมริกา</option><option>จีน</option><option>เกาหลีใต้</option>
+                                            </select>
+                                            <label>ประเทศปลายทาง (ใหม่)</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="form-floating form-floating-outline">
+                                            <textarea class="form-control" style="height:100px;" placeholder="ระบุรายละเอียดการเปลี่ยนแปลงอย่างชัดเจน..."></textarea>
+                                            <label>รายละเอียดการเปลี่ยนแปลง (เพิ่มเติม) <span class="text-danger">●</span></label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-warning d-flex gap-2 py-2" style="font-size:.82rem;">
+                    <i class="ri ri-alert-line text-warning mt-1"></i>
+                    <div>การเปลี่ยนแปลงที่ได้รับอนุมัติจากเจ้าหน้าที่แล้ว ระบบจะอัปเดตข้อมูลตลอดสายของเอกสาร RMBS1 PS โดยอัตโนมัติ</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: หลักฐานประกอบ -->
+        <div id="tabDocs" class="tab-pane fade" role="tabpanel">
+            <div class="p-4">
+                <div class="d-flex justify-content-between mb-3">
+                    <h6 class="fw-bold mb-0">หลักฐานประกอบการเปลี่ยนแปลง</h6>
+                    <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modalUpload">
+                        <i class="ri ri-upload-line me-1"></i>แนบหลักฐาน
+                    </button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered align-middle">
+                        <thead class="table-light"><tr><th>#</th><th>ชื่อไฟล์</th><th>ประเภท</th><th>วันที่แนบ</th><th class="text-center">จัดการ</th></tr></thead>
+                        <tbody>
+                            <tr><td colspan="5" class="text-center text-muted py-3">ยังไม่มีหลักฐานประกอบ — คลิก "แนบหลักฐาน" เพื่อเพิ่ม</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: ประวัติ -->
+        <div id="tabHistory" class="tab-pane fade" role="tabpanel">
+            <div class="p-4">
+                <h6 class="fw-bold mb-3">ประวัติการดำเนินการ</h6>
+                <ul class="timeline timeline-dashed mb-0">
+                    <li class="timeline-item timeline-item-transparent">
+                        <span class="timeline-point timeline-point-warning"></span>
+                        <div class="timeline-event">
+                            <div class="timeline-header mb-1">
+                                <h6 class="timeline-title mb-0">สร้างคำขอเปลี่ยนแปลง (ร่าง)</h6>
+                                <small class="text-muted">27/04/2568 11:05 น.</small>
+                            </div>
+                            <p class="mb-0 small text-muted">ผู้ดำเนินการ: สมชาย ใจดี — อ้างอิง RMBS1 PS: @refDocNo</p>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Modals -->
+<div class="modal fade" id="modalUpload" tabindex="-1">
+    <div class="modal-dialog"><div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title">แนบหลักฐาน</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+            <div class="mb-3"><label class="form-label">ประเภทหลักฐาน</label><select class="form-select"><option>เอกสารสนับสนุน</option><option>อื่นๆ</option></select></div>
+            <div><label class="form-label">ไฟล์</label><input type="file" class="form-control" /></div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button><button class="btn btn-primary">แนบไฟล์</button></div>
+    </div></div>
+</div>
+
+<div class="modal fade" id="modalSubmit" tabindex="-1">
+    <div class="modal-dialog modal-sm"><div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title">ยืนยันส่งคำขอเปลี่ยนแปลง</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body text-center py-4">
+            <i class="ri ri-edit-box-line text-warning" style="font-size:2.5rem;"></i>
+            <p class="mt-2 mb-0">ส่งคำขอเปลี่ยนแปลง <strong>@docNo</strong> ให้เจ้าหน้าที่พิจารณา?</p>
+        </div>
+        <div class="modal-footer justify-content-center">
+            <button class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+            <button class="btn btn-warning" onclick="doSubmit()"><i class="ri ri-send-plane-line me-1"></i>ส่งคำขอ</button>
+        </div>
+    </div></div>
+</div>
+
+@section PageScripts {
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.jQuery && $.fn.select2) $('.select2').select2({ width: '100%' });
+    document.querySelectorAll('.flatpickr-date').forEach(el => flatpickr(el, { dateFormat: 'd/m/Y', allowInput: true }));
+});
+function saveDraft() { showNotif('บันทึกร่างเรียบร้อย', 'success'); }
+function confirmSubmit() { new bootstrap.Modal(document.getElementById('modalSubmit')).show(); }
+function doSubmit() {
+    bootstrap.Modal.getInstance(document.getElementById('modalSubmit')).hide();
+    showNotif('ส่งคำขอเปลี่ยนแปลงเรียบร้อย — รอเจ้าหน้าที่พิจารณา', 'success');
+}
+function confirmDelete() { showNotif('ลบคำขอเรียบร้อย', 'danger'); }
+function showNotif(msg, type) {
+    const el = document.createElement('div');
+    el.className = `alert alert-${type} position-fixed shadow`;
+    el.style.cssText = 'bottom:1.5rem;right:1.5rem;z-index:9999;min-width:260px;';
+    el.innerHTML = `<i class="ri ri-checkbox-circle-line me-2"></i>${msg}`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3000);
+}
+</script>
+}

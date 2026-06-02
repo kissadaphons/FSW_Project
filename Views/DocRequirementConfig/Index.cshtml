@@ -2,46 +2,99 @@
     ViewData["Title"] = "ฐานข้อมูลโครงสร้างเอกสารประกอบการอนุญาต";
 }
 
-@section PageStyles {
-    <style>
-        .doc-req-table { font-size: 0.82rem; }
-        .doc-req-table th, .doc-req-table td { padding: 0.5rem 0.6rem; vertical-align: middle; }
-    </style>
+@section VendorStyles {
+<link rel="stylesheet" href="~/vendor/libs/flatpickr/flatpickr.css" />
+}
+
+@section VendorScripts {
+<script src="~/vendor/libs/flatpickr/flatpickr.js"></script>
 }
 
 <div class="container-xxl flex-grow-1 container-p-y">
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-start mb-1 flex-wrap gap-2">
         <div>
-            <h4 class="fw-bold mb-1">ฐานข้อมูลโครงสร้างเอกสารประกอบการอนุญาต</h4>
-            <small class="text-muted">กำหนด เพิ่ม แก้ไข ระงับ ยกเลิก รายการเอกสารประกอบการอนุญาตในแต่ละรูปแบบหรือประเทศคู่ค้า</small>
+            <h4 class="fw-bold mb-0">ฐานข้อมูลโครงสร้างเอกสารประกอบการอนุญาต</h4>
+            <p class="text-muted small mb-0">กำหนดรายการเอกสารตามรูปแบบพิธีการและประเทศคู่ค้า — บังคับ/ไม่บังคับแนบ และช่วงวันที่มีผลบังคับใช้</p>
         </div>
-        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addDocReqModal">
-            <i class="ri-add-line me-1"></i> เพิ่มรายการเอกสาร
+        <button type="button" class="btn btn-primary" id="btnAddNew" data-bs-toggle="modal" data-bs-target="#modalDocReq">
+            <i class="ri-add-line me-1"></i>เพิ่มรายการเอกสาร
         </button>
     </div>
 
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4 mt-1">
+        <div class="col-6 col-md-3">
+            <div class="card text-center h-100">
+                <div class="card-body py-3">
+                    <div class="text-muted small mb-1">รายการทั้งหมด</div>
+                    <div class="fw-bold fs-3" id="cntAll">0</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card text-center h-100 border-success">
+                <div class="card-body py-3">
+                    <div class="text-muted small mb-1">ใช้งานอยู่</div>
+                    <div class="fw-bold fs-3 text-success" id="cntActive">0</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card text-center h-100 border-warning">
+                <div class="card-body py-3">
+                    <div class="text-muted small mb-1">ระงับชั่วคราว</div>
+                    <div class="fw-bold fs-3 text-warning" id="cntSusp">0</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card text-center h-100 border-danger">
+                <div class="card-body py-3">
+                    <div class="text-muted small mb-1">ยกเลิก</div>
+                    <div class="fw-bold fs-3 text-danger" id="cntCancel">0</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Filter -->
-    <div class="card mb-4">
+    <div class="card mb-3">
         <div class="card-body py-3">
-            <div class="row g-3 align-items-end">
-                <div class="col-md-3">
-                    <label class="form-label mb-1">รูปแบบการผ่านพิธีการ</label>
+            <div class="row g-2 align-items-end">
+                <div class="col-md-2">
+                    <label class="form-label mb-1 small">รูปแบบพิธีการ</label>
                     <select class="form-select form-select-sm" id="filterMode">
                         <option value="">-- ทั้งหมด --</option>
                         <option>นำเข้า</option>
                         <option>นำผ่าน</option>
                         <option>ส่งออก</option>
+                        <option>ทุกรูปแบบ</option>
                     </select>
                 </div>
-                <div class="col-md-3">
-                    <label class="form-label mb-1">ประเทศคู่ค้า</label>
+                <div class="col-md-2">
+                    <label class="form-label mb-1 small">ประเทศคู่ค้า</label>
                     <select class="form-select form-select-sm" id="filterCountry">
-                        <option value="">-- ทั้งหมด --</option>
+                        <option value="">— ทั้งหมด —</option>
+                        <option>ทุกประเทศ</option>
+                        <option>ญี่ปุ่น</option>
+                        <option>สหภาพยุโรป (EU)</option>
+                        <option>สหรัฐอเมริกา</option>
+                        <option>นอร์เวย์</option>
+                        <option>ออสเตรเลีย</option>
+                        <option>เมียนมา</option>
                     </select>
                 </div>
-                <div class="col-md-3">
-                    <label class="form-label mb-1">สถานะ</label>
+                <div class="col-md-2">
+                    <label class="form-label mb-1 small">บังคับแนบ</label>
+                    <select class="form-select form-select-sm" id="filterMandatory">
+                        <option value="">-- ทั้งหมด --</option>
+                        <option value="1">บังคับ</option>
+                        <option value="0">ไม่บังคับ</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label mb-1 small">สถานะ</label>
                     <select class="form-select form-select-sm" id="filterStatus">
                         <option value="">-- ทั้งหมด --</option>
                         <option value="active">ใช้งาน</option>
@@ -50,97 +103,125 @@
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <button type="button" class="btn btn-sm btn-outline-secondary w-100" onclick="clearFilters()">
-                        <i class="ri-refresh-line me-1"></i>ล้างตัวกรอง
+                    <label class="form-label mb-1 small">ชื่อเอกสาร</label>
+                    <input type="text" class="form-control form-control-sm" id="filterName" placeholder="ค้นหาชื่อ" />
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="button" id="btnSearch" class="btn btn-primary" onclick="applyFilter()">
+                        <i class="ri ri-search-line"> </i>
+                    </button>
+                    <button type="button" id="btnClear" class="btn btn-sm btn-outline-secondary flex-fill" onclick="clearFilters()">
+                        <i class="ri   ri-refresh-line"> </i>
                     </button>
                 </div>
             </div>
         </div>
     </div>
 
+    <!-- Table -->
     <div class="card">
-        <div class="card-datatable table-responsive pt-0">
-            <table class="table table-bordered doc-req-table" id="docReqTable">
-                <thead class="table-light">
-                    <tr>
-                        <th style="width:50px;" class="text-center">#</th>
-                        <th>ชื่อเอกสาร</th>
-                        <th>รูปแบบการผ่านพิธีการ</th>
-                        <th>ประเทศคู่ค้า</th>
-                        <th style="width:100px;" class="text-center">บังคับแนบ</th>
-                        <th style="width:120px;" class="text-center">วันที่เริ่มบังคับใช้</th>
-                        <th style="width:120px;" class="text-center">วันที่สิ้นสุด</th>
-                        <th style="width:90px;" class="text-center">สถานะ</th>
-                        <th style="width:120px;" class="text-center">จัดการ</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td class="text-center text-muted" colspan="9">ไม่พบข้อมูล</td>
-                    </tr>
-                </tbody>
-            </table>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-sm mb-0" id="docReqTable" style="font-size:0.82rem;">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="text-center" style="width:42px;">#</th>
+                            <th>ชื่อเอกสาร</th>
+                            <th style="width:110px;" class="text-center">รูปแบบพิธีการ</th>
+                            <th style="width:150px;">ประเทศคู่ค้า</th>
+                            <th style="width:90px;" class="text-center">บังคับแนบ</th>
+                            <th style="width:115px;" class="text-center">วันที่เริ่มบังคับใช้</th>
+                            <th style="width:115px;" class="text-center">วันที่สิ้นสุด</th>
+                            <th style="width:90px;" class="text-center">สถานะ</th>
+                            <th style="width:120px;" class="text-center">จัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="docReqTbody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card-footer py-2 d-flex justify-content-between align-items-center">
+            <small class="text-muted">แสดง <span id="rowCount">0</span> รายการ</small>
         </div>
     </div>
+
 </div>
 
-<!-- Add/Edit Modal -->
-<div class="modal fade" id="addDocReqModal" tabindex="-1" aria-hidden="true">
+<!-- ========== Modal: เพิ่ม / แก้ไข ========== -->
+<div class="modal fade" id="modalDocReq" tabindex="-1">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">เพิ่ม/แก้ไขรายการเอกสารประกอบการอนุญาต</h5>
+                <h5 class="modal-title" id="modalDocReqTitle">
+                    <i class="ri-add-circle-line me-1 text-primary"></i>เพิ่มรายการเอกสารประกอบการอนุญาต
+                </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <form id="docReqForm">
-                    <input type="hidden" id="docReqId" />
+                <form id="docReqForm" novalidate>
+                    <input type="hidden" id="fldId" />
                     <div class="row g-3">
                         <div class="col-12">
-                            <label class="form-label">ชื่อเอกสาร <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" id="docName" placeholder="ระบุชื่อเอกสาร" required />
+                            <label class="form-label fw-semibold">ชื่อเอกสาร <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="fldName" placeholder="เช่น EU Catch Certificate, Health Certificate" required />
+                            <div class="invalid-feedback">กรุณาระบุชื่อเอกสาร</div>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">รูปแบบการผ่านพิธีการ <span class="text-danger">*</span></label>
-                            <select class="form-select" id="processMode" required>
+                            <label class="form-label fw-semibold">รูปแบบพิธีการ <span class="text-danger">*</span></label>
+                            <select class="form-select" id="fldMode" required>
                                 <option value="">-- เลือกรูปแบบ --</option>
-                                <option>นำเข้า</option>
-                                <option>นำผ่าน</option>
-                                <option>ส่งออก</option>
+                                <option value="นำเข้า">นำเข้า</option>
+                                <option value="นำผ่าน">นำผ่าน</option>
+                                <option value="ส่งออก">ส่งออก</option>
+                                <option value="ทุกรูปแบบ">ทุกรูปแบบ</option>
                             </select>
+                            <div class="invalid-feedback">กรุณาเลือกรูปแบบพิธีการ</div>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">ประเทศคู่ค้า</label>
-                            <select class="form-select" id="tradingCountry">
-                                <option value="">-- ทุกประเทศ --</option>
+                            <label class="form-label fw-semibold">ประเทศคู่ค้า</label>
+                            <select class="form-select" id="fldCountry">
+                                <option value="">ทุกประเทศ (ไม่ระบุเฉพาะเจาะจง)</option>
+                                <option>ญี่ปุ่น</option>
+                                <option>สหภาพยุโรป (EU)</option>
+                                <option>สหรัฐอเมริกา</option>
+                                <option>นอร์เวย์</option>
+                                <option>ออสเตรเลีย</option>
+                                <option>เมียนมา</option>
+                                <option>อื่นๆ</option>
                             </select>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label">บังคับแนบ</label>
-                            <select class="form-select" id="isMandatory">
-                                <option value="true">บังคับ</option>
-                                <option value="false">ไม่บังคับ</option>
+                            <label class="form-label fw-semibold">บังคับแนบ <span class="text-danger">*</span></label>
+                            <select class="form-select" id="fldMandatory">
+                                <option value="1">บังคับ</option>
+                                <option value="0">ไม่บังคับ</option>
                             </select>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label">วันที่เริ่มบังคับใช้ <span class="text-danger">*</span></label>
-                            <input type="date" class="form-control" id="effectiveStart" required />
+                            <label class="form-label fw-semibold">วันที่เริ่มบังคับใช้ <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control flatpickr-date" id="fldEffStart" placeholder="วันที่" required />
+                            <div class="invalid-feedback">กรุณาระบุวันที่เริ่ม</div>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label">วันที่สิ้นสุด</label>
-                            <input type="date" class="form-control" id="effectiveEnd" />
+                            <label class="form-label fw-semibold">วันที่สิ้นสุด</label>
+                            <input type="text" class="form-control flatpickr-date" id="fldEffEnd" placeholder="ไม่กำหนด = ไม่มีวันหมด" />
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label">สถานะ</label>
-                            <select class="form-select" id="docStatus">
+                            <label class="form-label fw-semibold">สถานะ</label>
+                            <select class="form-select" id="fldStatus">
                                 <option value="active">ใช้งาน</option>
                                 <option value="suspended">ระงับ</option>
                                 <option value="cancelled">ยกเลิก</option>
                             </select>
                         </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">ลำดับการแสดง</label>
+                            <input type="number" class="form-control" id="fldSortOrder" min="1" placeholder="1" />
+                        </div>
                         <div class="col-12">
-                            <label class="form-label">หมายเหตุ</label>
-                            <textarea class="form-control" id="docRemark" rows="2"></textarea>
+                            <label class="form-label fw-semibold">หมายเหตุ / เงื่อนไขเพิ่มเติม</label>
+                            <textarea class="form-control" id="fldRemark" rows="2" placeholder="ระบุเงื่อนไขหรืออ้างอิงประกาศที่เกี่ยวข้อง"></textarea>
                         </div>
                     </div>
                 </form>
@@ -155,14 +236,326 @@
     </div>
 </div>
 
+<!-- ========== Modal: ระงับ / ยกเลิก / ปลดระงับ ========== -->
+<div class="modal fade" id="modalChangeStatus" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" id="modalChangeStatusHeader">
+                <h5 class="modal-title" id="modalChangeStatusTitle"></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="small mb-2">รายการ: <strong id="modalChangeStatusName"></strong></p>
+                <label class="form-label fw-semibold">เหตุผล <span class="text-danger">*</span></label>
+                <textarea class="form-control" id="fldStatusReason" rows="3" placeholder="ระบุเหตุผลการระงับ / ยกเลิก / ปลดระงับ"></textarea>
+                <div class="text-danger small mt-1" id="statusReasonError" style="display:none;">กรุณาระบุเหตุผล</div>
+                <input type="hidden" id="fldStatusTarget" />
+                <input type="hidden" id="fldStatusRowId" />
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn" id="btnConfirmStatus" onclick="confirmChangeStatus()">ยืนยัน</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========== Modal: ประวัติการดำเนินการ ========== -->
+<div class="modal fade" id="modalHistory" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="ri-history-line me-1"></i>ประวัติการดำเนินการ — <span id="historyDocName"></span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-0">
+                <table class="table table-sm table-bordered mb-0" style="font-size:0.82rem;">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width:140px;">วันเวลา</th>
+                            <th style="width:120px;">การดำเนินการ</th>
+                            <th style="width:160px;">ผู้ดำเนินการ</th>
+                            <th>หมายเหตุ / เหตุผล</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTbody"></tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ปิด</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 @section PageScripts {
-    <script>
-        function clearFilters() {
-            ['filterMode','filterCountry','filterStatus'].forEach(id => document.getElementById(id).value = '');
+<script>
+// ===== Mock Data =====
+let docData = [
+    {id:1,  name:'EU Catch Certificate',             mode:'นำเข้า',    country:'สหภาพยุโรป (EU)', mandatory:1, effStart:'01/01/2568', effEnd:'',          status:'active',    remark:'อ้างอิงระเบียบ IUU Regulation EC 1005/2008', sort:1,
+        history:[{dt:'01/01/2568 09:00', act:'เพิ่มรายการ', by:'อาทิตย์ วงศ์ไพบูลย์', note:''}]},
+    {id:2,  name:'Health Certificate (Export)',      mode:'ส่งออก',    country:'สหรัฐอเมริกา',    mandatory:1, effStart:'01/03/2568', effEnd:'',          status:'active',    remark:'FDA Import Alert ตรวจสอบสินค้าปลา', sort:2,
+        history:[{dt:'01/03/2568 10:00', act:'เพิ่มรายการ', by:'อาทิตย์ วงศ์ไพบูลย์', note:''}]},
+    {id:3,  name:'Bill of Lading / Airway Bill',     mode:'ทุกรูปแบบ', country:'',                mandatory:1, effStart:'01/01/2566', effEnd:'',          status:'active',    remark:'เอกสารขนส่งบังคับทุกรูปแบบ', sort:3,
+        history:[{dt:'01/01/2566 08:30', act:'เพิ่มรายการ', by:'อาทิตย์ วงศ์ไพบูลย์', note:''}]},
+    {id:4,  name:'Invoice',                          mode:'ทุกรูปแบบ', country:'',                mandatory:1, effStart:'01/01/2566', effEnd:'',          status:'active',    remark:'ใบกำกับสินค้าทุกรูปแบบ', sort:4,
+        history:[{dt:'01/01/2566 08:30', act:'เพิ่มรายการ', by:'อาทิตย์ วงศ์ไพบูลย์', note:''}]},
+    {id:5,  name:'Packing List',                     mode:'ทุกรูปแบบ', country:'',                mandatory:0, effStart:'01/01/2566', effEnd:'',          status:'active',    remark:'รายการสินค้าในกล่อง', sort:5,
+        history:[{dt:'01/01/2566 08:30', act:'เพิ่มรายการ', by:'อาทิตย์ วงศ์ไพบูลย์', note:''}]},
+    {id:6,  name:'ATIGA e-Form D',                   mode:'นำเข้า',    country:'เมียนมา',          mandatory:0, effStart:'01/06/2568', effEnd:'',          status:'active',    remark:'ลดอัตราภาษีนำเข้าภายใต้ ASEAN', sort:6,
+        history:[{dt:'01/06/2568 11:00', act:'เพิ่มรายการ', by:'อาทิตย์ วงศ์ไพบูลย์', note:''}]},
+    {id:7,  name:'Health Certificate (Import)',      mode:'นำเข้า',    country:'ญี่ปุ่น',         mandatory:1, effStart:'01/01/2567', effEnd:'',          status:'active',    remark:'สุขอนามัยสัตว์น้ำจากญี่ปุ่น', sort:7,
+        history:[{dt:'01/01/2567 09:00', act:'เพิ่มรายการ', by:'อาทิตย์ วงศ์ไพบูลย์', note:''}]},
+    {id:8,  name:'Catch Certificate (Norway)',       mode:'นำเข้า',    country:'นอร์เวย์',         mandatory:1, effStart:'15/04/2568', effEnd:'',          status:'active',    remark:'เอกสารรับรองแหล่งที่มาสัตว์น้ำ นอร์เวย์', sort:8,
+        history:[{dt:'15/04/2568 13:00', act:'เพิ่มรายการ', by:'อาทิตย์ วงศ์ไพบูลย์', note:''}]},
+    {id:9,  name:'หนังสือกำกับประมง (นำเข้า)',      mode:'นำเข้า',    country:'',                mandatory:0, effStart:'01/01/2566', effEnd:'',          status:'active',    remark:'สำหรับเรือประมงต่างประเทศ', sort:9,
+        history:[{dt:'01/01/2566 08:30', act:'เพิ่มรายการ', by:'อาทิตย์ วงศ์ไพบูลย์', note:''}]},
+    {id:10, name:'หนังสือกำกับประมง (ส่งออก)',      mode:'ส่งออก',    country:'',                mandatory:1, effStart:'01/01/2566', effEnd:'',          status:'active',    remark:'เอกสารสำหรับเรือส่งออก', sort:10,
+        history:[{dt:'01/01/2566 08:30', act:'เพิ่มรายการ', by:'อาทิตย์ วงศ์ไพบูลย์', note:''}]},
+    {id:11, name:'Export Permit (Re-export)',        mode:'ส่งออก',    country:'สหภาพยุโรป (EU)', mandatory:1, effStart:'01/07/2568', effEnd:'',          status:'active',    remark:'สำหรับสินค้าส่งออกซ้ำไป EU', sort:11,
+        history:[{dt:'01/07/2568 09:00', act:'เพิ่มรายการ', by:'อาทิตย์ วงศ์ไพบูลย์', note:''}]},
+    {id:12, name:'Transit Declaration Form',         mode:'นำผ่าน',    country:'',                mandatory:1, effStart:'01/01/2567', effEnd:'',          status:'active',    remark:'แบบฟอร์มแจ้งนำผ่านมาตรฐาน', sort:12,
+        history:[{dt:'01/01/2567 09:00', act:'เพิ่มรายการ', by:'อาทิตย์ วงศ์ไพบูลย์', note:''}]},
+    {id:13, name:'Origin Certificate (Form A)',      mode:'นำเข้า',    country:'',                mandatory:0, effStart:'01/01/2566', effEnd:'31/12/2568', status:'active',    remark:'ใช้สิทธิพิเศษ GSP ลดภาษี', sort:13,
+        history:[{dt:'01/01/2566 08:30', act:'เพิ่มรายการ', by:'อาทิตย์ วงศ์ไพบูลย์', note:''}]},
+    {id:14, name:'Fumigation Certificate',           mode:'นำเข้า',    country:'',                mandatory:0, effStart:'01/01/2567', effEnd:'',          status:'suspended', remark:'ระงับชั่วคราวเนื่องจากการปรับปรุงฮาลาล', sort:14,
+        history:[
+            {dt:'01/01/2567 09:00', act:'เพิ่มรายการ', by:'อาทิตย์ วงศ์ไพบูลย์', note:''},
+            {dt:'15/04/2569 10:30', act:'ระงับ', by:'วิตรา สุขใจใส', note:'ระงับชั่วคราวเนื่องจากการปรับปรุงฮาลาล'}
+        ]},
+    {id:15, name:'เอกสารความยินยอมลงนามชื่อตัวแทน', mode:'ทุกรูปแบบ', country:'',                mandatory:0, effStart:'01/01/2566', effEnd:'',          status:'active',    remark:'เผ้าของผู้รับมอบอำนาจ', sort:15,
+        history:[{dt:'01/01/2566 08:30', act:'เพิ่มรายการ', by:'อาทิตย์ วงศ์ไพบูลย์', note:''}]},
+    {id:16, name:'CITES Permit',                     mode:'นำเข้า',    country:'',                mandatory:1, effStart:'01/01/2567', effEnd:'',          status:'active',    remark:'สัตว์น้ำคุ้มครอง CITES', sort:16,
+        history:[{dt:'01/01/2567 09:00', act:'เพิ่มรายการ', by:'อาทิตย์ วงศ์ไพบูลย์', note:''}]},
+    {id:17, name:'Import Quarantine Report',         mode:'นำเข้า',    country:'',                mandatory:0, effStart:'01/06/2567', effEnd:'',          status:'suspended', remark:'ระงับชั่วคราวสำหรับระยะเวลาปรับปรุงสูตร', sort:17,
+        history:[
+            {dt:'01/06/2567 10:00', act:'เพิ่มรายการ', by:'อาทิตย์ วงศ์ไพบูลย์', note:''},
+            {dt:'01/01/2569 09:00', act:'ระงับ', by:'วิตรา สุขใจใส', note:'ระงับชั่วคราว'}
+        ]},
+    {id:18, name:'Aquatic Animal Export Certificate', mode:'ส่งออก',   country:'ออสเตรเลีย',       mandatory:1, effStart:'01/10/2566', effEnd:'30/09/2569', status:'cancelled', remark:'ยกเลิกเนื่องจากปรับโครงสร้างข้อตกลง FTA', sort:18,
+        history:[
+            {dt:'01/10/2566 09:00', act:'เพิ่มรายการ', by:'อาทิตย์ วงศ์ไพบูลย์', note:''},
+            {dt:'28/04/2569 15:00', act:'ยกเลิก', by:'วิตรา สุขใจใส', note:'ยกเลิกเนื่องจากปรับโครงสร้างข้อตกลง FTA'}
+        ]}
+];
+
+const statusBadge = {
+    active:    '<span class="badge bg-label-success">ใช้งาน</span>',
+    suspended: '<span class="badge bg-label-warning">ระงับ</span>',
+    cancelled: '<span class="badge bg-label-danger">ยกเลิก</span>'
+};
+const modeBadge = {
+    'นำเข้า':     '<span class="badge bg-label-primary">นำเข้า</span>',
+    'นำผ่าน':     '<span class="badge bg-label-warning">นำผ่าน</span>',
+    'ส่งออก':     '<span class="badge bg-label-success">ส่งออก</span>',
+    'ทุกรูปแบบ':  '<span class="badge bg-label-secondary">ทุกรูปแบบ</span>'
+};
+
+let filteredData = [...docData];
+
+function updateSummary() {
+    document.getElementById('cntAll').textContent    = docData.length;
+    document.getElementById('cntActive').textContent = docData.filter(r => r.status === 'active').length;
+    document.getElementById('cntSusp').textContent   = docData.filter(r => r.status === 'suspended').length;
+    document.getElementById('cntCancel').textContent = docData.filter(r => r.status === 'cancelled').length;
+}
+
+function renderTable(data) {
+    const tbody = document.getElementById('docReqTbody');
+    if (!data.length) {
+        tbody.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-3">ไม่พบข้อมูล</td></tr>';
+        document.getElementById('rowCount').textContent = 0;
+        return;
+    }
+    tbody.innerHTML = data.map((r, i) => {
+        const endTxt    = r.effEnd ? r.effEnd : '<span class="text-muted">—</span>';
+        const mandatory = r.mandatory
+            ? '<span class="badge bg-danger">บังคับ</span>'
+            : '<span class="badge bg-label-secondary">ไม่บังคับ</span>';
+        const mBadge    = modeBadge[r.mode] || `<span class="badge bg-label-secondary">${r.mode}</span>`;
+        const cntryTxt  = r.country ? r.country : '<span class="text-muted small">ทุกประเทศ</span>';
+        let actions = '';
+        if (r.status === 'cancelled') {
+            actions = `<div class="d-flex gap-1 justify-content-center">
+                <button class="btn btn-xs btn-outline-secondary" onclick="openHistory(${r.id})" title="ประวัติ"><i class="ri-history-line"></i> ประวัติ</button>
+            </div>`;
+        } else {
+            const suspendBtn = r.status === 'active'
+                ? `<button class="btn btn-xs btn-outline-warning" onclick="openChangeStatus(${r.id},'suspended')" title="ระงับ"><i class="ri ri-pause-circle-line"></i> </button>`
+                : `<button class="btn btn-xs btn-outline-success" onclick="openChangeStatus(${r.id},'active')" title="ปลดระงับ"><i class="ri ri-play-circle-line"></i></button>`;
+            actions = `<div class="d-flex gap-1 justify-content-center">
+                <button class="btn btn-sm btn-outline-secondary" onclick="openEdit(${r.id})" title="แก้ไข"><i class="ri ri-edit-line"></i> </button>
+                <button class="btn btn-sm btn-outline-secondary" onclick="openHistory(${r.id})" title="ประวัติ"><i class="ri ri-history-line"></i></button>
+                ${suspendBtn}
+                <button class="btn btn-sm btn-outline-danger" onclick="openChangeStatus(${r.id},'cancelled')" title="ยกเลิก"><i class="ri ri-close-circle-line"></i></button>
+            </div>`;
         }
-        function saveDocReq() {
-            // TODO: AJAX save
-            bootstrap.Modal.getInstance(document.getElementById('addDocReqModal')).hide();
-        }
-    </script>
+        const rowCls = r.status === 'cancelled' ? 'table-secondary' : r.status === 'suspended' ? 'table-warning' : '';
+        return `<tr class="${rowCls}">
+            <td class="text-center">${i + 1}</td>
+            <td>
+                <div class="fw-semibold">${r.name}</div>
+                ${r.remark ? `<div class="text-muted" style="font-size:0.72rem;">${r.remark}</div>` : ''}
+            </td>
+            <td class="text-center">${mBadge}</td>
+            <td>${cntryTxt}</td>
+            <td class="text-center">${mandatory}</td>
+            <td class="text-center">${r.effStart}</td>
+            <td class="text-center">${endTxt}</td>
+            <td class="text-center">${statusBadge[r.status] || r.status}</td>
+            <td>${actions}</td>
+        </tr>`;
+    }).join('');
+    document.getElementById('rowCount').textContent = data.length;
+}
+
+function applyFilter() {
+    const mode  = document.getElementById('filterMode').value;
+    const cntry = document.getElementById('filterCountry').value;
+    const mand  = document.getElementById('filterMandatory').value;
+    const stat  = document.getElementById('filterStatus').value;
+    const nm    = document.getElementById('filterName').value.trim().toLowerCase();
+    filteredData = docData.filter(r => {
+        if (mode  && r.mode !== mode) return false;
+        if (cntry && cntry !== 'ทุกประเทศ' && r.country !== cntry) return false;
+        if (mand  && String(r.mandatory) !== mand) return false;
+        if (stat  && r.status !== stat) return false;
+        if (nm    && !r.name.toLowerCase().includes(nm)) return false;
+        return true;
+    });
+    renderTable(filteredData);
+}
+
+function clearFilters() {
+    ['filterMode','filterCountry','filterMandatory','filterStatus'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('filterName').value = '';
+    filteredData = [...docData];
+    renderTable(filteredData);
+}
+
+function openEdit(id) {
+    const r = docData.find(x => x.id === id);
+    if (!r) return;
+    document.getElementById('fldId').value        = r.id;
+    document.getElementById('fldName').value      = r.name;
+    document.getElementById('fldMode').value      = r.mode;
+    document.getElementById('fldCountry').value   = r.country || '';
+    document.getElementById('fldMandatory').value = String(r.mandatory);
+    document.getElementById('fldEffStart').value  = r.effStart;
+    document.getElementById('fldEffEnd').value    = r.effEnd;
+    document.getElementById('fldStatus').value    = r.status;
+    document.getElementById('fldSortOrder').value = r.sort;
+    document.getElementById('fldRemark').value    = r.remark;
+    document.getElementById('modalDocReqTitle').innerHTML =
+        '<i class="ri-edit-line me-1 text-warning"></i>แก้ไขรายการเอกสาร';
+    document.getElementById('docReqForm').classList.remove('was-validated');
+    new bootstrap.Modal(document.getElementById('modalDocReq')).show();
+}
+
+function saveDocReq() {
+    const form = document.getElementById('docReqForm');
+    if (!form.checkValidity()) { form.classList.add('was-validated'); return; }
+    const id  = parseInt(document.getElementById('fldId').value) || 0;
+    const obj = {
+        id:        id || (Math.max(...docData.map(x => x.id)) + 1),
+        name:      document.getElementById('fldName').value.trim(),
+        mode:      document.getElementById('fldMode').value,
+        country:   document.getElementById('fldCountry').value,
+        mandatory: parseInt(document.getElementById('fldMandatory').value),
+        effStart:  document.getElementById('fldEffStart').value,
+        effEnd:    document.getElementById('fldEffEnd').value,
+        status:    document.getElementById('fldStatus').value,
+        sort:      parseInt(document.getElementById('fldSortOrder').value) || 99,
+        remark:    document.getElementById('fldRemark').value.trim(),
+        history:   []
+    };
+    const ts = nowStr();
+    if (id) {
+        const idx = docData.findIndex(x => x.id === id);
+        obj.history = [...docData[idx].history, {dt: ts, act: 'แก้ไข', by: 'ผู้ดูแลระบบ', note: ''}];
+        docData[idx] = obj;
+    } else {
+        obj.history = [{dt: ts, act: 'เพิ่มรายการ', by: 'ผู้ดูแลระบบ', note: ''}];
+        docData.push(obj);
+    }
+    bootstrap.Modal.getInstance(document.getElementById('modalDocReq')).hide();
+    filteredData = [...docData];
+    renderTable(filteredData);
+    updateSummary();
+    form.classList.remove('was-validated');
+}
+
+function openChangeStatus(id, target) {
+    const r = docData.find(x => x.id === id);
+    document.getElementById('fldStatusRowId').value    = id;
+    document.getElementById('fldStatusTarget').value   = target;
+    document.getElementById('fldStatusReason').value   = '';
+    document.getElementById('statusReasonError').style.display = 'none';
+    document.getElementById('modalChangeStatusName').textContent = r.name;
+    const labelMap  = {active: 'ปลดระงับ', suspended: 'ระงับ', cancelled: 'ยกเลิก'};
+    const colorMap  = {active: 'success',  suspended: 'warning', cancelled: 'danger'};
+    const iconMap   = {active: 'ri-play-circle-line', suspended: 'ri-pause-circle-line', cancelled: 'ri-close-circle-line'};
+    document.getElementById('modalChangeStatusTitle').innerHTML =
+        `<i class="${iconMap[target]} me-1"></i>ยืนยันการ${labelMap[target]}รายการ`;
+    const btn = document.getElementById('btnConfirmStatus');
+    btn.className   = `btn btn-${colorMap[target]}`;
+    btn.textContent = `ยืนยัน${labelMap[target]}`;
+    new bootstrap.Modal(document.getElementById('modalChangeStatus')).show();
+}
+
+function confirmChangeStatus() {
+    const reason = document.getElementById('fldStatusReason').value.trim();
+    if (!reason) {
+        document.getElementById('statusReasonError').style.display = '';
+        return;
+    }
+    document.getElementById('statusReasonError').style.display = 'none';
+    const id     = parseInt(document.getElementById('fldStatusRowId').value);
+    const target = document.getElementById('fldStatusTarget').value;
+    const idx    = docData.findIndex(x => x.id === id);
+    const actMap = {active: 'ปลดระงับ', suspended: 'ระงับ', cancelled: 'ยกเลิก'};
+    docData[idx].status = target;
+    docData[idx].history.push({dt: nowStr(), act: actMap[target], by: 'ผู้ดูแลระบบ', note: reason});
+    bootstrap.Modal.getInstance(document.getElementById('modalChangeStatus')).hide();
+    filteredData = [...docData];
+    renderTable(filteredData);
+    updateSummary();
+}
+
+function openHistory(id) {
+    const r = docData.find(x => x.id === id);
+    document.getElementById('historyDocName').textContent = r.name;
+    document.getElementById('historyTbody').innerHTML = r.history.map(h =>
+        `<tr>
+            <td>${h.dt}</td>
+            <td><span class="badge bg-label-${h.act==='เพิ่มรายการ'?'primary':h.act==='แก้ไข'?'info':h.act==='ระงับ'?'warning':h.act==='ยกเลิก'?'danger':'success'}">${h.act}</span></td>
+            <td>${h.by}</td>
+            <td>${h.note || '—'}</td>
+        </tr>`
+    ).join('');
+    new bootstrap.Modal(document.getElementById('modalHistory')).show();
+}
+
+function nowStr() {
+    const d = new Date();
+    const p = n => String(n).padStart(2, '0');
+    return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()+543} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+// Reset form when opening Add new
+document.getElementById('btnAddNew').addEventListener('click', function () {
+    document.getElementById('fldId').value = '';
+    document.getElementById('docReqForm').reset();
+    document.getElementById('docReqForm').classList.remove('was-validated');
+    document.getElementById('modalDocReqTitle').innerHTML =
+        '<i class="ri-add-circle-line me-1 text-primary"></i>เพิ่มรายการเอกสารประกอบการอนุญาต';
+});
+
+// Init flatpickr
+flatpickr('.flatpickr-date', { dateFormat: 'd/m/Y' });
+
+// Initial render
+renderTable(docData);
+updateSummary();
+</script>
 }

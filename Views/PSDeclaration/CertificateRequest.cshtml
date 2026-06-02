@@ -1,0 +1,537 @@
+@{
+    ViewData["Title"] = "ขอใบรับรอง PS/NMD";
+
+    var rmbs2Options = new[] {
+        new { No="RMBS2-2568-0421-001", Product="กุ้งต้ม IQF", Stock=800m },
+        new { No="RMBS2-2568-0425-002", Product="กุ้งพีแอนด์ดี IQF", Stock=840m },
+    };
+
+    var certHistory = new[] {
+        new { CertNo="CERT-2568-04521", CertType="NMD", DestCountry="ญี่ปุ่น (JP)",
+              Rmbs2No="RMBS2-2568-0421-001", ExportKg=600m, IssueDate="02/05/2568",
+              ExpireDate="02/05/2569", Status="มีผล", HcNo="HC-2568-04-0021" },
+        new { CertNo="CERT-2568-03201", CertType="PS", DestCountry="สหรัฐอเมริกา (US)",
+              Rmbs2No="RMBS2-2568-0310-005", ExportKg=1500m, IssueDate="15/03/2568",
+              ExpireDate="15/03/2569", Status="มีผล", HcNo="HC-2568-03-0008" },
+    };
+}
+
+@section VendorStyles {
+    <link rel="stylesheet" href="~/vendor/libs/select2/select2.css" />
+    <link rel="stylesheet" href="~/vendor/libs/flatpickr/flatpickr.css" />
+}
+
+@section VendorScripts {
+    <script src="~/vendor/libs/select2/select2.js"></script>
+    <script src="~/vendor/libs/flatpickr/flatpickr.js"></script>
+}
+
+@section PageStyles {
+<style>
+    .cert-type-card { border:2px solid #e0e0e0; border-radius:8px; padding:.75rem 1rem; cursor:pointer; transition:all .2s; }
+    .cert-type-card:hover  { border-color:#696cff; background:#f6f6ff; }
+    .cert-type-card.active { border-color:#696cff; background:#eeeeff; }
+    .cert-status { padding:3px 9px; border-radius:10px; font-size:.72rem; font-weight:600; }
+    .cs-valid   { background:#e8f5e9; color:#2e7d32; }
+    .cs-pending { background:#fff8e1; color:#f57f17; }
+    .cs-expired { background:#ffebee; color:#b71c1c; }
+    .upload-zone { border:2px dashed #696cff; border-radius:8px; cursor:pointer; transition:background .2s; }
+    .upload-zone:hover { background:#f0f0ff; }
+    .sig-box { border:2px dashed #28a745; border-radius:8px; min-height:80px; display:flex; align-items:center; justify-content:center; cursor:pointer; background:#f8fff8; }
+</style>
+}
+
+<h4 class="mb-1 fw-bold">
+    <i class="ri ri-file-text-line me-2 text-primary"></i>คำขอใบรับรอง PS/NMD
+</h4>
+<p class="mb-1 text-muted small">ยื่นขอใบรับรองการแปรรูปสัตว์น้ำ (PS) / ใบรับรองไม่ใช้วัตถุดิบประมง IUU (NMD) พร้อม Health Certificate (HC)</p>
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider:'>'; font-size:.75rem;">
+        <li class="breadcrumb-item"><a asp-controller="PSDeclaration" asp-action="OperatorDashboard" class="text-primary fw-semibold">Dashboard</a></li>
+        <li class="breadcrumb-item active text-secondary">คำขอใบรับรอง</li>
+    </ol>
+</nav>
+
+<!-- ── Tabs ───────────────────────────────────────────────────────────────── -->
+<div class="nav-align-top nav-tabs-shadow">
+    <ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabRequest"><i class="ri ri-add-circle-line me-1"></i>ยื่นคำขอใหม่</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabHistory"><i class="ri ri-history-line me-1"></i>ประวัติใบรับรอง<span class="badge bg-label-primary ms-1" style="font-size:.68rem;">@certHistory.Length</span></button></li>
+    </ul>
+
+    <div class="tab-content">
+
+        <!-- ════ FORM ════ -->
+        <div id="tabRequest" class="tab-pane fade show active" role="tabpanel">
+            <div class="p-4">
+                <!-- Step Indicator -->
+                <div class="d-flex align-items-center gap-0 mb-4" style="font-size:.78rem;">
+                    <div class="d-flex flex-column align-items-center" style="min-width:60px;">
+                        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" style="width:28px;height:28px;font-weight:700;">1</div>
+                        <div class="mt-1 text-center text-muted" style="font-size:.68rem;">ข้อมูลตั้งต้น</div>
+                    </div>
+                    <div class="flex-fill" style="height:2px;background:#dee2e6;margin:0 4px;margin-bottom:16px;"></div>
+                    <div class="d-flex flex-column align-items-center" style="min-width:60px;">
+                        <div class="rounded-circle bg-label-secondary d-flex align-items-center justify-content-center" style="width:28px;height:28px;font-weight:700;color:#555;">2</div>
+                        <div class="mt-1 text-center text-muted" style="font-size:.68rem;">รายละเอียด</div>
+                    </div>
+                    <div class="flex-fill" style="height:2px;background:#dee2e6;margin:0 4px;margin-bottom:16px;"></div>
+                    <div class="d-flex flex-column align-items-center" style="min-width:60px;">
+                        <div class="rounded-circle bg-label-secondary d-flex align-items-center justify-content-center" style="width:28px;height:28px;font-weight:700;color:#555;">3</div>
+                        <div class="mt-1 text-center text-muted" style="font-size:.68rem;">ปลายทาง/HC</div>
+                    </div>
+                    <div class="flex-fill" style="height:2px;background:#dee2e6;margin:0 4px;margin-bottom:16px;"></div>
+                    <div class="d-flex flex-column align-items-center" style="min-width:60px;">
+                        <div class="rounded-circle bg-label-secondary d-flex align-items-center justify-content-center" style="width:28px;height:28px;font-weight:700;color:#555;">4</div>
+                        <div class="mt-1 text-center text-muted" style="font-size:.68rem;">เอกสาร</div>
+                    </div>
+                    <div class="flex-fill" style="height:2px;background:#dee2e6;margin:0 4px;margin-bottom:16px;"></div>
+                    <div class="d-flex flex-column align-items-center" style="min-width:60px;">
+                        <div class="rounded-circle bg-label-secondary d-flex align-items-center justify-content-center" style="width:28px;height:28px;font-weight:700;color:#555;">5</div>
+                        <div class="mt-1 text-center text-muted" style="font-size:.68rem;">ยืนยัน/ลงนาม</div>
+                    </div>
+                </div>
+
+                <!-- SUB-TABS for form sections -->
+                <ul class="nav nav-pills mb-3" id="certFormTabs" role="tablist">
+                    <li class="nav-item"><button class="nav-link active btn-sm" data-bs-toggle="tab" data-bs-target="#fTab1">1. ข้อมูลตั้งต้น</button></li>
+                    <li class="nav-item"><button class="nav-link btn-sm" data-bs-toggle="tab" data-bs-target="#fTab2">2. รายละเอียดคำขอ</button></li>
+                    <li class="nav-item"><button class="nav-link btn-sm" data-bs-toggle="tab" data-bs-target="#fTab3">3. ปลายทาง / HC</button></li>
+                    <li class="nav-item"><button class="nav-link btn-sm" data-bs-toggle="tab" data-bs-target="#fTab4">4. เอกสารประกอบ</button></li>
+                    <li class="nav-item"><button class="nav-link btn-sm" data-bs-toggle="tab" data-bs-target="#fTab5">5. ยืนยัน/ลงนาม</button></li>
+                </ul>
+
+                <div class="tab-content border rounded p-4">
+
+                    <!-- ──── STEP 1: ข้อมูลตั้งต้น ──── -->
+                    <div id="fTab1" class="tab-pane fade show active" role="tabpanel">
+                        <h6 class="fw-bold mb-3">เลือกรุ่น RMBS2 และประเภทใบรับรอง</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">รุ่นส่งออก RMBS2 <span class="text-danger">●</span></label>
+                                <select id="selRmbs2" class="select2 form-select" onchange="onRmbs2Change()">
+                                    <option value="">-- เลือก RMBS2 --</option>
+                                    @foreach (var r in rmbs2Options)
+                                    {
+                                        <option value="@r.No" data-product="@r.Product" data-stock="@r.Stock">@r.No — @r.Product (@r.Stock.ToString("N0") กก.)</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-floating form-floating-outline">
+                                    <input type="text" id="dispProduct" class="form-control bg-light" readonly />
+                                    <label>ผลิตภัณฑ์</label>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-floating form-floating-outline">
+                                    <input type="text" id="dispStock" class="form-control bg-light" readonly />
+                                    <label>Stock คงเหลือ (กก.)</label>
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">ประเภทใบรับรองที่ขอ <span class="text-danger">●</span></label>
+                                <div class="row g-2">
+                                    <div class="col-md-4">
+                                        <div class="cert-type-card" id="cardPS" onclick="selectCertType('PS')">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <i class="ri ri-file-shield-2-line text-primary fs-4"></i>
+                                                <div>
+                                                    <div class="fw-bold">ใบรับรอง PS</div>
+                                                    <div class="text-muted small">Processing Statement — สัตว์น้ำจากการเพาะเลี้ยง/จับจากแหล่งที่ชอบด้วยกฎหมาย</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="cert-type-card" id="cardNMD" onclick="selectCertType('NMD')">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <i class="ri ri-file-unknow-line text-success fs-4"></i>
+                                                <div>
+                                                    <div class="fw-bold">ใบรับรอง NMD</div>
+                                                    <div class="text-muted small">Not Marine Derived — ผลิตภัณฑ์ที่ไม่ได้มาจากการประมงทะเล</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="cert-type-card" id="cardHC" onclick="selectCertType('HC')">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <i class="ri ri-heart-pulse-line text-danger fs-4"></i>
+                                                <div>
+                                                    <div class="fw-bold">Health Certificate (HC)</div>
+                                                    <div class="text-muted small">ใบรับรองสุขอนามัย — ต้องคู่กับ PS หรือ NMD</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <input type="hidden" id="selectedCertType" value="" />
+                                <div id="certTypeAlert" class="alert alert-info py-2 small mt-2 d-none"></div>
+                            </div>
+                            <div class="col-12 d-flex justify-content-end">
+                                <button class="btn btn-primary" onclick="goTab('fTab2')">ถัดไป <i class="ri ri-arrow-right-line ms-1"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ──── STEP 2: รายละเอียด ──── -->
+                    <div id="fTab2" class="tab-pane fade" role="tabpanel">
+                        <h6 class="fw-bold mb-3">รายละเอียดคำขอใบรับรอง</h6>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="form-floating form-floating-outline">
+                                    <input type="text" id="certReqDate" class="form-control flatpickr-date" />
+                                    <label>วันที่ยื่นคำขอ <span class="text-danger">●</span></label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-floating form-floating-outline">
+                                    <input type="text" id="exportDate" class="form-control flatpickr-date" />
+                                    <label>วันที่ต้องการส่งออก <span class="text-danger">●</span></label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-floating form-floating-outline">
+                                    <input type="number" id="exportQty" class="form-control" placeholder="0" oninput="checkExportQty()" />
+                                    <label>น้ำหนักส่งออก (กก.) <span class="text-danger">●</span></label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div id="exportQtyAlert" class="alert d-none py-2 small"></div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-floating form-floating-outline">
+                                    <select class="select2 form-select">
+                                        <option>ตู้คอนเทนเนอร์ 20 ฟุต</option><option>ตู้คอนเทนเนอร์ 40 ฟุต</option>
+                                        <option>พาเลทในเครื่องบิน</option><option>อื่นๆ</option>
+                                    </select>
+                                    <label>รูปแบบการขนส่ง</label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-floating form-floating-outline">
+                                    <input type="text" class="form-control" placeholder="หมายเลขตู้/เที่ยวบิน" />
+                                    <label>หมายเลขตู้ / เที่ยวบิน</label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-floating form-floating-outline">
+                                    <select class="select2 form-select">
+                                        <option>ท่าเรือแหลมฉบัง</option><option>ท่าเรือกรุงเทพ</option>
+                                        <option>สนามบินสุวรรณภูมิ</option><option>อื่นๆ</option>
+                                    </select>
+                                    <label>ด่านส่งออก</label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-floating form-floating-outline">
+                                    <input type="text" class="form-control" placeholder="ชื่อผู้นำเข้าปลายทาง" />
+                                    <label>ผู้นำเข้าปลายทาง (Consignee)</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between mt-3">
+                            <button class="btn btn-outline-secondary" onclick="goTab('fTab1')"><i class="ri ri-arrow-left-line me-1"></i>ย้อนกลับ</button>
+                            <button class="btn btn-primary" onclick="goTab('fTab3')">ถัดไป <i class="ri ri-arrow-right-line ms-1"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- ──── STEP 3: ปลายทาง / HC ──── -->
+                    <div id="fTab3" class="tab-pane fade" role="tabpanel">
+                        <h6 class="fw-bold mb-3">ประเทศปลายทาง และข้อมูล Health Certificate</h6>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="form-floating form-floating-outline">
+                                    <select id="destCountry" class="select2 form-select" onchange="onDestChange()">
+                                        <option value="">-- เลือกประเทศปลายทาง --</option>
+                                        <option value="JP" data-hcreq="true">ญี่ปุ่น (JP)</option>
+                                        <option value="US" data-hcreq="true">สหรัฐอเมริกา (US)</option>
+                                        <option value="EU" data-hcreq="true">สหภาพยุโรป (EU)</option>
+                                        <option value="CN" data-hcreq="false">จีน (CN)</option>
+                                        <option value="KR" data-hcreq="false">เกาหลีใต้ (KR)</option>
+                                        <option value="OT" data-hcreq="false">อื่นๆ</option>
+                                    </select>
+                                    <label>ประเทศปลายทาง <span class="text-danger">●</span></label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-floating form-floating-outline">
+                                    <select class="select2 form-select">
+                                        <option>ไม่ระบุ</option>
+                                        <option>ท่าเรือ Yokohama (JP)</option><option>ท่าเรือ Los Angeles (US)</option>
+                                        <option>ท่าเรือ Rotterdam (EU)</option>
+                                    </select>
+                                    <label>ท่าปลายทาง (Port of Destination)</label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div id="hcRequiredAlert" class="alert alert-info py-2 small d-none">
+                                    <i class="ri ri-information-line me-1"></i>
+                                    ประเทศที่เลือกต้องการ Health Certificate (HC) — กรอกข้อมูลด้านล่าง
+                                </div>
+                            </div>
+                            <div id="hcSection" class="col-12" style="display:none;">
+                                <div class="card border-0 bg-light p-3">
+                                    <div class="fw-semibold mb-2"><i class="ri ri-heart-pulse-line me-1 text-danger"></i>ข้อมูล Health Certificate (HC)</div>
+                                    <div class="row g-2">
+                                        <div class="col-md-4">
+                                            <div class="form-floating form-floating-outline">
+                                                <input type="text" class="form-control" placeholder="ชื่อเรือ/เที่ยวบิน" />
+                                                <label>ชื่อเรือ / เที่ยวบิน</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-floating form-floating-outline">
+                                                <input type="text" class="form-control flatpickr-date" />
+                                                <label>วันที่เดินทาง</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-floating form-floating-outline">
+                                                <input type="text" class="form-control" placeholder="อุณหภูมิจัดเก็บ (°C)" />
+                                                <label>อุณหภูมิจัดเก็บ (°C)</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-floating form-floating-outline">
+                                                <input type="text" class="form-control" placeholder="ชื่อโรงงานที่ได้รับการรับรอง" />
+                                                <label>โรงงานที่ได้รับรองมาตรฐาน (GMP/HACCP)</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-floating form-floating-outline">
+                                                <input type="text" class="form-control" placeholder="เลขทะเบียนโรงงาน" />
+                                                <label>เลขทะเบียนโรงงาน</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between mt-3">
+                            <button class="btn btn-outline-secondary" onclick="goTab('fTab2')"><i class="ri ri-arrow-left-line me-1"></i>ย้อนกลับ</button>
+                            <button class="btn btn-primary" onclick="goTab('fTab4')">ถัดไป <i class="ri ri-arrow-right-line ms-1"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- ──── STEP 4: เอกสาร ──── -->
+                    <div id="fTab4" class="tab-pane fade" role="tabpanel">
+                        <h6 class="fw-bold mb-3">เอกสารประกอบคำขอ</h6>
+                        <div class="table-responsive mb-3">
+                            <table class="table table-sm table-bordered">
+                                <thead class="table-light"><tr><th>เอกสาร</th><th class="text-center">จำเป็น</th><th>ไฟล์ที่อัพโหลด</th><th class="text-center">จัดการ</th></tr></thead>
+                                <tbody>
+                                    @foreach (var doc in new[] {
+                                        new { Name="สำเนาเอกสาร RMBS2", Required=true },
+                                        new { Name="ใบกำกับสินค้า (Invoice)", Required=true },
+                                        new { Name="บัญชีรายการสินค้า (Packing List)", Required=true },
+                                        new { Name="Bill of Lading / Air Waybill", Required=false },
+                                        new { Name="ผลวิเคราะห์ห้องแล็บ (ถ้ามี)", Required=false },
+                                    })
+                                    {
+                                        <tr>
+                                            <td>@doc.Name</td>
+                                            <td class="text-center">@(doc.Required ? "<span class='badge bg-danger'>จำเป็น</span>" : "<span class='badge bg-label-secondary'>ไม่บังคับ</span>")</td>
+                                            <td><span class="text-muted small">ยังไม่ได้อัพโหลด</span></td>
+                                            <td class="text-center"><button class="btn btn-sm btn-outline-primary"><i class="ri ri-upload-line me-1"></i>อัพโหลด</button></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="upload-zone text-center py-3" onclick="document.getElementById('certFiles').click()">
+                            <i class="ri ri-upload-cloud-2-line" style="font-size:2rem; color:#696cff;"></i>
+                            <div class="mt-1 small fw-semibold">คลิกเพื่ออัพโหลดเอกสารทั้งหมด (รองรับ PDF, JPG, PNG)</div>
+                            <input type="file" id="certFiles" class="d-none" multiple accept=".pdf,.jpg,.png" />
+                        </div>
+                        <div class="d-flex justify-content-between mt-3">
+                            <button class="btn btn-outline-secondary" onclick="goTab('fTab3')"><i class="ri ri-arrow-left-line me-1"></i>ย้อนกลับ</button>
+                            <button class="btn btn-primary" onclick="goTab('fTab5')">ถัดไป <i class="ri ri-arrow-right-line ms-1"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- ──── STEP 5: ยืนยัน/ลงนาม ──── -->
+                    <div id="fTab5" class="tab-pane fade" role="tabpanel">
+                        <h6 class="fw-bold mb-3">ยืนยันข้อมูลและลงนามอิเล็กทรอนิกส์</h6>
+                        <div class="alert alert-light border mb-3">
+                            <div class="row g-2 small">
+                                <div class="col-md-3"><span class="text-muted">RMBS2:</span> <strong id="sumRmbs2">—</strong></div>
+                                <div class="col-md-3"><span class="text-muted">ประเภทใบรับรอง:</span> <strong id="sumCertType">—</strong></div>
+                                <div class="col-md-3"><span class="text-muted">น้ำหนักส่งออก:</span> <strong id="sumQty">—</strong></div>
+                                <div class="col-md-3"><span class="text-muted">ปลายทาง:</span> <strong id="sumDest">—</strong></div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">ลงนามอิเล็กทรอนิกส์ (e-Signature)</label>
+                            <div class="sig-box" onclick="mockSign()">
+                                <div class="text-center text-muted" id="sigContent">
+                                    <i class="ri ri-pen-nib-line" style="font-size:1.5rem;"></i>
+                                    <div class="small mt-1">คลิกเพื่อลงนามอิเล็กทรอนิกส์ (Mock)</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="chkDeclare" />
+                            <label class="form-check-label small" for="chkDeclare">
+                                ข้าพเจ้าขอรับรองว่าข้อมูลที่กรอกมีความถูกต้องครบถ้วน และยินยอมให้กรมประมงตรวจสอบเอกสาร
+                            </label>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-outline-secondary" onclick="goTab('fTab4')"><i class="ri ri-arrow-left-line me-1"></i>ย้อนกลับ</button>
+                                <button class="btn btn-outline-primary" onclick="saveDraft()"><i class="ri ri-draft-line me-1"></i>บันทึกร่าง</button>
+                            </div>
+                            <button class="btn btn-success" onclick="submitCertRequest()"><i class="ri ri-send-plane-line me-1"></i>ยื่นคำขอใบรับรอง</button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- ════ HISTORY ════ -->
+        <div id="tabHistory" class="tab-pane fade" role="tabpanel">
+            <div class="p-4">
+                <div class="d-flex justify-content-between mb-3">
+                    <h6 class="fw-bold mb-0">ประวัติใบรับรอง PS/NMD ทั้งหมด</h6>
+                    <div class="d-flex gap-2">
+                        <a asp-controller="PSDeclaration" asp-action="CertificateSearch" class="btn btn-sm btn-outline-primary"><i class="ri ri-search-eye-line me-1"></i>ค้นหา/QR</a>
+                        <button class="btn btn-sm btn-outline-success" onclick="exportExcel()"><i class="ri ri-file-excel-2-line me-1"></i>Excel</button>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered align-middle">
+                        <thead class="table-light">
+                            <tr><th>เลขที่ใบรับรอง</th><th>ประเภท</th><th>RMBS2</th><th>ปลายทาง</th><th class="text-end">น้ำหนัก (กก.)</th><th>วันที่ออก</th><th>วันหมดอายุ</th><th>เลข HC</th><th class="text-center">สถานะ</th><th class="text-center">จัดการ</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var c in certHistory)
+                            {
+                                var css = c.Status == "มีผล" ? "cs-valid" : c.Status == "หมดอายุ" ? "cs-expired" : "cs-pending";
+                                <tr>
+                                    <td class="fw-semibold"><a asp-controller="PSDeclaration" asp-action="CertificateSearch" class="text-primary">@c.CertNo</a></td>
+                                    <td><span class="badge bg-label-primary">@c.CertType</span></td>
+                                    <td class="small"><a asp-controller="PSDeclaration" asp-action="Rmbs2List" class="text-muted">@c.Rmbs2No</a></td>
+                                    <td>@c.DestCountry</td>
+                                    <td class="text-end">@c.ExportKg.ToString("N0")</td>
+                                    <td>@c.IssueDate</td>
+                                    <td>@c.ExpireDate</td>
+                                    <td class="small">@c.HcNo</td>
+                                    <td class="text-center"><span class="cert-status @css">@c.Status</span></td>
+                                    <td class="text-center">
+                                        <button class="btn btn-sm btn-icon btn-outline-primary" title="ดูใบรับรอง"><i class="ri ri-eye-line"></i></button>
+                                        <a asp-controller="PSDeclaration" asp-action="CertificateAmend" class="btn btn-sm btn-icon btn-outline-warning ms-1" title="ขอแก้ไข"><i class="ri ri-edit-line"></i></a>
+                                        <a asp-controller="PSDeclaration" asp-action="CertificateReissue" class="btn btn-sm btn-icon btn-outline-info ms-1" title="ขอออกใหม่แทน"><i class="ri ri-file-copy-line"></i></a>
+                                        <a asp-controller="PSDeclaration" asp-action="CertificateCancel" class="btn btn-sm btn-icon btn-outline-danger ms-1" title="ขอยกเลิก"><i class="ri ri-close-circle-line"></i></a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section PageScripts {
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.jQuery && $.fn.select2) $('.select2').select2({ width: '100%' });
+    document.querySelectorAll('.flatpickr-date').forEach(el => flatpickr(el, { dateFormat: 'd/m/Y', allowInput: true }));
+});
+
+function goTab(id) {
+    const btn = document.querySelector(`[data-bs-target="#${id}"]`);
+    if (btn) { bootstrap.Tab.getOrCreateInstance(btn).show(); updateSummary(); }
+}
+
+function onRmbs2Change() {
+    const sel  = document.getElementById('selRmbs2');
+    const opt  = sel.options[sel.selectedIndex];
+    document.getElementById('dispProduct').value = opt.dataset.product || '';
+    document.getElementById('dispStock').value   = parseFloat(opt.dataset.stock || 0).toLocaleString() + ' กก.';
+}
+
+function selectCertType(type) {
+    document.getElementById('selectedCertType').value = type;
+    ['PS','NMD','HC'].forEach(t => document.getElementById('card'+t).classList.remove('active'));
+    document.getElementById('card'+type).classList.add('active');
+    const al = document.getElementById('certTypeAlert');
+    const messages = {
+        PS:  'ใบรับรอง PS — สำหรับสัตว์น้ำจากการเพาะเลี้ยงหรือจับจากแหล่งที่ถูกต้องตามกฎหมาย',
+        NMD: 'ใบรับรอง NMD — สำหรับผลิตภัณฑ์ที่ไม่ได้มาจากการประมงทะเล เช่น กุ้งเพาะเลี้ยง',
+        HC:  'Health Certificate — ต้องใช้คู่กับใบรับรอง PS หรือ NMD เสมอ',
+    };
+    al.innerHTML = `<i class="ri ri-information-line me-1"></i>${messages[type]}`;
+    al.classList.remove('d-none');
+}
+
+function checkExportQty() {
+    const qty   = parseFloat(document.getElementById('exportQty').value) || 0;
+    const stock = parseFloat((document.getElementById('dispStock').value || '').replace(/[^0-9.]/g,'')) || 0;
+    const al    = document.getElementById('exportQtyAlert');
+    if (qty <= 0) { al.classList.add('d-none'); return; }
+    if (stock > 0 && qty > stock) {
+        al.className = 'alert alert-danger py-2 small';
+        al.innerHTML = `<i class="ri ri-alert-fill me-1"></i>น้ำหนักส่งออก (${qty.toLocaleString()} กก.) เกิน Stock คงเหลือ (${stock.toLocaleString()} กก.)`;
+        al.classList.remove('d-none');
+    } else {
+        al.className = 'alert alert-success py-2 small';
+        al.innerHTML = `<i class="ri ri-checkbox-circle-line me-1"></i>น้ำหนักส่งออกไม่เกิน Stock — สามารถดำเนินการได้`;
+        al.classList.remove('d-none');
+    }
+}
+
+function onDestChange() {
+    const sel = document.getElementById('destCountry');
+    const opt = sel.options[sel.selectedIndex];
+    const hcReq = opt.dataset.hcreq === 'true';
+    const hcAlert = document.getElementById('hcRequiredAlert');
+    const hcSec   = document.getElementById('hcSection');
+    if (hcReq) { hcAlert.classList.remove('d-none'); hcSec.style.display = ''; }
+    else { hcAlert.classList.add('d-none'); hcSec.style.display = 'none'; }
+}
+
+let _signed = false;
+function mockSign() {
+    _signed = true;
+    document.getElementById('sigContent').innerHTML = `
+        <i class="ri ri-checkbox-circle-fill text-success" style="font-size:1.5rem;"></i>
+        <div class="small mt-1 text-success fw-semibold">ลงนามแล้ว (Mock e-Signature) — ${new Date().toLocaleString('th-TH')}</div>`;
+    document.querySelector('.sig-box').style.borderColor = '#28a745';
+}
+
+function updateSummary() {
+    const sel = document.getElementById('selRmbs2');
+    const ct  = document.getElementById('selectedCertType').value;
+    const qty = document.getElementById('exportQty').value;
+    const dc  = document.getElementById('destCountry');
+    document.getElementById('sumRmbs2').textContent    = sel.options[sel.selectedIndex].text || '—';
+    document.getElementById('sumCertType').textContent = ct || '—';
+    document.getElementById('sumQty').textContent      = qty ? qty + ' กก.' : '—';
+    document.getElementById('sumDest').textContent     = dc.options[dc.selectedIndex].text || '—';
+}
+
+function saveDraft()           { showNotif('บันทึกร่างคำขอใบรับรองเรียบร้อย', 'success'); }
+function submitCertRequest()   {
+    if (!_signed) { showNotif('กรุณาลงนามอิเล็กทรอนิกส์ก่อนยื่นคำขอ', 'warning'); return; }
+    if (!document.getElementById('chkDeclare').checked) { showNotif('กรุณายืนยันความถูกต้องของข้อมูล', 'warning'); return; }
+    showNotif('ยื่นคำขอใบรับรองเรียบร้อย — รอเจ้าหน้าที่พิจารณา', 'success');
+}
+function exportExcel() { alert('Export Excel — (Mock)'); }
+
+function showNotif(msg, type) {
+    const el = document.createElement('div');
+    el.className = `alert alert-${type} position-fixed shadow`;
+    el.style.cssText = 'bottom:1.5rem;right:1.5rem;z-index:9999;min-width:300px;';
+    el.innerHTML = `<i class="ri ri-checkbox-circle-line me-2"></i>${msg}`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3500);
+}
+</script>
+}

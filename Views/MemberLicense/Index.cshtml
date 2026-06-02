@@ -64,6 +64,15 @@
                 </div>
             </div>
         </div>
+        <div class="col-6 col-md-2">
+            <div class="card text-center h-100 border-secondary">
+                <div class="card-body py-3">
+                    <div class="text-muted small mb-1">ระงับรอตรวจสอบ</div>
+                    <div class="fw-bold fs-4 text-secondary">2</div>
+                    <div class="text-muted" style="font-size:0.65rem;">(Pending)</div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Filter -->
@@ -99,6 +108,8 @@
                             <option>ใบอนุญาตมีผล</option>
                             <option>ยกเลิก</option>
                             <option>หมดอายุ</option>
+                            <option>ระงับรอตรวจสอบ (Pending)</option>
+                            <option>ปลดระงับรอตรวจสอบ</option>
                         </select>
                         <label for="filterStatus">สถานะ</label>
                     </div>
@@ -121,6 +132,15 @@
                     </button>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- แจ้งเตือนผลการตรวจสอบจากระบบ (req 1.1.12) -->
+    <div class="alert alert-danger d-flex align-items-center gap-2 py-2 mb-2" role="alert">
+        <i class="ri ri-error-warning-line fs-5 flex-shrink-0"></i>
+        <div class="small">
+            <strong>แจ้งเตือนระบบ:</strong> คำขอ <strong>REQ-2026-00045</strong> ไม่ผ่านการตรวจสอบอัตโนมัติ — เอกสาร Bill of Lading ยังไม่ครบถ้วนตามที่กรมประมงกำหนด
+            — <a asp-controller="MemberLicense" asp-action="Detail" class="alert-link">ดูรายละเอียด</a>
         </div>
     </div>
 
@@ -287,6 +307,103 @@
                                         <li><a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#modalDelete"><i class="ri ri-delete-bin-line me-1"></i>ลบร่าง</a></li>
                                     </ul>
                                 </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ค้นหาใบอนุญาตหลังตรวจปล่อยสินค้า (req 1.1.10) -->
+    <div class="card mt-4">
+        <div class="card-header d-flex align-items-center gap-2">
+            <i class="ri ri-search-2-line text-primary fs-5"></i>
+            <h5 class="mb-0">ค้นหาใบอนุญาตหลังการตรวจปล่อยสินค้า</h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" id="searchLicNo" class="form-control" placeholder="เลขที่ใบอนุญาต" />
+                        <label for="searchLicNo">เลขที่ใบอนุญาต</label>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-floating form-floating-outline">
+                        <select id="searchPostType" class="form-select">
+                            <option value="">-- ทั้งหมด --</option>
+                            <option>นำเข้า</option>
+                            <option>นำผ่าน</option>
+                            <option>ส่งออก</option>
+                        </select>
+                        <label for="searchPostType">ประเภท</label>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" id="searchPostDateFrom" class="form-control flatpickr-date" placeholder="ตั้งแต่" />
+                        <label for="searchPostDateFrom">วันที่ตรวจปล่อย (ตั้งแต่)</label>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" id="searchPostDateTo" class="form-control flatpickr-date" placeholder="ถึง" />
+                        <label for="searchPostDateTo">วันที่ตรวจปล่อย (ถึง)</label>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <button type="button" class="btn btn-primary w-100">
+                        <i class="ri ri-search-line me-1"></i>ค้นหา
+                    </button>
+                </div>
+            </div>
+            <div class="table-responsive mt-3">
+                <table class="table table-hover table-sm mb-0" style="font-size:0.82rem;">
+                    <thead class="table-light">
+                        <tr>
+                            <th>เลขที่ใบอนุญาต</th>
+                            <th>ประเภท</th>
+                            <th>ชื่อสินค้า / HS Code</th>
+                            <th>วันที่ตรวจปล่อย</th>
+                            <th class="text-center">เอกสารหลังตรวจปล่อย</th>
+                            <th class="text-center">การดำเนินการ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="fw-semibold">IMP-2026-00020</td>
+                            <td><span class="badge bg-label-primary">นำเข้า</span></td>
+                            <td>
+                                <div>LIVE LOBSTER</div>
+                                <div class="text-muted" style="font-size:0.72rem;">0306.11.00</div>
+                            </td>
+                            <td>10/04/2569</td>
+                            <td class="text-center">
+                                <span class="badge bg-label-success">ครบถ้วน</span>
+                            </td>
+                            <td class="text-center">
+                                <a asp-controller="MemberLicense" asp-action="Detail" class="btn btn-sm btn-outline-primary">
+                                    <i class="ri ri-eye-line me-1"></i>ดูเอกสาร
+                                </a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="fw-semibold">EXP-2026-00019</td>
+                            <td><span class="badge bg-label-success">ส่งออก</span></td>
+                            <td>
+                                <div>DRIED SHRIMP</div>
+                                <div class="text-muted" style="font-size:0.72rem;">0306.17.10</div>
+                            </td>
+                            <td>18/04/2569</td>
+                            <td class="text-center">
+                                <span class="badge bg-label-warning">รอแนบเพิ่ม</span>
+                            </td>
+                            <td class="text-center">
+                                <a asp-controller="MemberLicense" asp-action="Detail" class="btn btn-sm btn-outline-warning">
+                                    <i class="ri ri-attachment-line me-1"></i>แนบเอกสาร
+                                </a>
                             </td>
                         </tr>
                     </tbody>

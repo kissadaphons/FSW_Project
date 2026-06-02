@@ -105,6 +105,27 @@
             </div>
         </div>
 
+        <!-- PDF Preview Modal -->
+        <div class="modal fade" id="pdfPreviewModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-xl modal-dialog-scrollable">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="ri ri-file-pdf-line me-2 text-danger"></i>พรีวิวหนังสือกำกับสัตว์น้ำนำเข้า (IMD)</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body p-4" id="pdfPreviewContent">
+                        <!-- ถูกสร้างโดย previewPdf() -->
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ปิด</button>
+                        <button type="button" class="btn btn-primary" onclick="printPreview()">
+                            <i class="ri ri-printer-line me-1"></i>พิมพ์
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Action Buttons -->
         <div class="d-flex gap-2 justify-content-end">
             <a asp-controller="AquaticTradeImd" asp-action="Index" class="btn btn-outline-secondary">
@@ -162,7 +183,133 @@
             </tr>`);
         }
 
-        function previewPdf() { /* TODO: generate PDF preview */ }
+        function previewPdf() {
+            // ดึงข้อมูลใบอนุญาตอ้างอิง
+            const licenseNo   = document.getElementById('refLicenseNo')?.value    || '-';
+            const importerName = document.getElementById('imdImporterName')?.value || '-';
+            const licenseDate  = document.getElementById('imdLicenseDate')?.value  || '-';
+
+            // ดึงรายการสินค้า
+            let goodsRows = '';
+            let goodsRowNum = 0;
+            document.querySelectorAll('#imdGoodsBody tr:not(#imdNoData)').forEach(tr => {
+                const cells = tr.querySelectorAll('input, select');
+                if (cells.length < 5) return;
+                goodsRowNum++;
+                goodsRows += `<tr>
+                    <td class="text-center">${goodsRowNum}</td>
+                    <td>${cells[0]?.value || ''}</td>
+                    <td>${cells[1]?.value || ''}</td>
+                    <td class="text-end">${cells[2]?.value || ''}</td>
+                    <td class="text-end">${cells[3]?.value || ''}</td>
+                    <td>${cells[4]?.value || ''}</td>
+                </tr>`;
+            });
+            if (!goodsRows) goodsRows = '<tr><td colspan="6" class="text-center text-muted">ไม่มีรายการ</td></tr>';
+
+            // ดึงรายการขาย
+            let saleRows = '';
+            let saleRowNum = 0;
+            document.querySelectorAll('#saleTableBody tr:not(#saleNoData)').forEach(tr => {
+                const cells = tr.querySelectorAll('input, select');
+                if (cells.length < 4) return;
+                const selects = tr.querySelectorAll('select');
+                const inputs  = tr.querySelectorAll('input');
+                saleRowNum++;
+                saleRows += `<tr>
+                    <td class="text-center">${saleRowNum}</td>
+                    <td>${selects[0]?.value || ''}</td>
+                    <td>${inputs[0]?.value  || ''}</td>
+                    <td>${inputs[1]?.value  || ''}</td>
+                    <td class="text-end">${inputs[2]?.value || ''}</td>
+                    <td class="text-center">${inputs[3]?.value || ''}</td>
+                </tr>`;
+            });
+            if (!saleRows) saleRows = '<tr><td colspan="6" class="text-center text-muted">ไม่มีรายการ</td></tr>';
+
+            const today = new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' });
+
+            document.getElementById('pdfPreviewContent').innerHTML = `
+                <div style="font-family:'Sarabun',sans-serif; font-size:14px; max-width:800px; margin:0 auto; border:1px solid #dee2e6; padding:32px;" id="printArea">
+                    <div class="text-center mb-4">
+                        <h5 class="fw-bold mb-1">หนังสือกำกับสัตว์น้ำนำเข้า (IMD)</h5>
+                        <small class="text-muted">กรมประมง กระทรวงเกษตรและสหกรณ์</small>
+                    </div>
+                    <hr/>
+                    <div class="row mb-3">
+                        <div class="col-4"><strong>เลขที่ใบอนุญาตอ้างอิง:</strong></div>
+                        <div class="col-8">${licenseNo}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-4"><strong>ผู้นำเข้า:</strong></div>
+                        <div class="col-8">${importerName}</div>
+                    </div>
+                    <div class="row mb-4">
+                        <div class="col-4"><strong>วันที่ออกใบอนุญาต:</strong></div>
+                        <div class="col-8">${licenseDate}</div>
+                    </div>
+
+                    <h6 class="fw-bold mt-4 mb-2">รายการสินค้า</h6>
+                    <table class="table table-bordered table-sm" style="font-size:13px;">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="text-center">#</th>
+                                <th>ชนิดสัตว์น้ำ</th>
+                                <th>HS Code</th>
+                                <th class="text-end">น้ำหนัก (กก.)</th>
+                                <th class="text-end">น้ำหนักสุทธิ (กก.)</th>
+                                <th>แหล่งที่มา</th>
+                            </tr>
+                        </thead>
+                        <tbody>${goodsRows}</tbody>
+                    </table>
+
+                    <h6 class="fw-bold mt-4 mb-2">รายการขาย</h6>
+                    <table class="table table-bordered table-sm" style="font-size:13px;">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="text-center">#</th>
+                                <th>ประเภทผู้ซื้อ</th>
+                                <th>ชื่อผู้ซื้อ</th>
+                                <th>ชนิดสัตว์น้ำ</th>
+                                <th class="text-end">น้ำหนัก (กก.)</th>
+                                <th class="text-center">วันที่ขาย</th>
+                            </tr>
+                        </thead>
+                        <tbody>${saleRows}</tbody>
+                    </table>
+
+                    <div class="row mt-5">
+                        <div class="col-6 text-center">
+                            <p class="mb-5">............................................</p>
+                            <small>ลายมือชื่อผู้นำเข้า</small>
+                        </div>
+                        <div class="col-6 text-center">
+                            <p class="mb-5">............................................</p>
+                            <small>ลายมือชื่อเจ้าหน้าที่</small>
+                        </div>
+                    </div>
+                    <p class="text-end mt-3 text-muted" style="font-size:12px;">วันที่พิมพ์: ${today}</p>
+                </div>`;
+
+            const modal = new bootstrap.Modal(document.getElementById('pdfPreviewModal'));
+            modal.show();
+        }
+
+        function printPreview() {
+            const printArea = document.getElementById('printArea');
+            if (!printArea) return;
+            const win = window.open('', '_blank');
+            win.document.write(`<!DOCTYPE html><html><head>
+                <meta charset="utf-8"/>
+                <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700&display=swap" rel="stylesheet"/>
+                <link href="/css/bootstrap.min.css" rel="stylesheet"/>
+                <style>body{font-family:'Sarabun',sans-serif;font-size:14px;padding:24px;} print{body{padding:0;}}</style>
+            </head><body>${printArea.outerHTML}
+            <script>window.onload=function(){window.print();window.close();}<\/script></body></html>`);
+            win.document.close();
+        }
+
         function saveDraftImd() { /* TODO: AJAX save draft */ }
     </script>
 }

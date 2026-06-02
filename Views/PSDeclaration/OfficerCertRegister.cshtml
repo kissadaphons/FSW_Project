@@ -1,0 +1,148 @@
+@{
+    ViewData["Title"] = "ลงทะเบียนรับคำขอใบรับรอง PS/NMD";
+
+    var draftRequests = new[] {
+        new { ReqNo="CERT-REQ-2568-0201", Company="บมจ.ไทยฟิชเชอรี่", CertType="PS",
+              Rmbs2="RMBS2-2568-05201", SubmitDate="27/04/2568", Status="รอลงทะเบียน", DocComplete=true },
+        new { ReqNo="CERT-REQ-2568-0198", Company="บจ.อาหารทะเลสยาม", CertType="NMD",
+              Rmbs2="RMBS2-2568-05102", SubmitDate="26/04/2568", Status="แจ้งแก้ไข", DocComplete=false },
+        new { ReqNo="CERT-REQ-2568-0195", Company="หจก.สยามซีฟู้ด", CertType="PS",
+              Rmbs2="RMBS2-2568-05088", SubmitDate="25/04/2568", Status="รับเรื่องแล้ว", DocComplete=true },
+    };
+}
+
+@section VendorStyles { <link rel="stylesheet" href="~/vendor/libs/select2/select2.css" /><link rel="stylesheet" href="~/vendor/libs/flatpickr/flatpickr.css" /> }
+@section VendorScripts { <script src="~/vendor/libs/select2/select2.js"></script><script src="~/vendor/libs/flatpickr/flatpickr.js"></script> }
+
+<h4 class="mb-1 fw-bold"><i class="ri ri-file-add-line me-2 text-warning"></i>ลงทะเบียนรับคำขอใบรับรอง PS/NMD</h4>
+<p class="mb-1 text-muted small">ตรวจร่างคำขอ, แจ้งแก้ไขก่อนรับ, ลงทะเบียนรับเรื่องและออกเลขรับ</p>
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider:'>'; font-size:.75rem;">
+        <li class="breadcrumb-item"><a asp-controller="PSDeclaration" asp-action="OfficerDashboard" class="text-primary fw-semibold">Dashboard</a></li>
+        <li class="breadcrumb-item active text-secondary">ลงทะเบียนรับคำขอ</li>
+    </ol>
+</nav>
+
+<div class="table-responsive mb-3">
+    <table class="table table-sm table-bordered align-middle">
+        <thead class="table-light">
+            <tr><th>เลขที่คำขอ</th><th>บริษัท</th><th>ประเภท</th><th>RMBS2</th><th>วันที่ยื่น</th><th class="text-center">เอกสาร</th><th class="text-center">สถานะ</th><th class="text-center">ดำเนินการ</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var r in draftRequests) {
+                <tr>
+                    <td class="fw-semibold small">@r.ReqNo</td>
+                    <td class="small">@r.Company</td>
+                    <td class="text-center"><span class="badge bg-label-@(r.CertType == "PS" ? "primary" : "info")">@r.CertType</span></td>
+                    <td class="small">@r.Rmbs2</td>
+                    <td class="small">@r.SubmitDate</td>
+                    <td class="text-center">
+                        @if (r.DocComplete) {
+                            <span class="badge bg-success"><i class="ri ri-checkbox-circle-fill me-1"></i>ครบ</span>
+                        } else {
+                            <span class="badge bg-danger"><i class="ri ri-close-circle-fill me-1"></i>ไม่ครบ</span>
+                        }
+                    </td>
+                    <td class="text-center">
+                        <span class="badge @(r.Status == "รับเรื่องแล้ว" ? "bg-label-success" : r.Status == "แจ้งแก้ไข" ? "bg-warning" : "bg-label-warning")">@r.Status</span>
+                    </td>
+                    <td class="text-center d-flex gap-1 justify-content-center">
+                        <button class="btn btn-sm btn-icon btn-primary" onclick="openDetail('@r.ReqNo', '@r.CertType')" title="ตรวจสอบ"><i class="ri ri-eye-line"></i></button>
+                        @if (r.Status == "รอลงทะเบียน" && r.DocComplete) {
+                            <button class="btn btn-sm btn-icon btn-success" onclick="registerRequest('@r.ReqNo')" title="ลงทะเบียนรับ"><i class="ri ri-check-line"></i></button>
+                        }
+                        @if (r.Status != "รับเรื่องแล้ว") {
+                            <button class="btn btn-sm btn-icon btn-warning" onclick="returnRequest('@r.ReqNo')" title="แจ้งแก้ไข"><i class="ri ri-edit-line"></i></button>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<!-- Detail modal -->
+<div class="modal fade" id="modalDetail" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header py-3"><h6 class="modal-title fw-bold" id="detailTitle">ตรวจสอบคำขอ</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <ul class="nav nav-tabs mb-3"><li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#dtInfo">ข้อมูลคำขอ</button></li><li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#dtDoc">เอกสาร</button></li><li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#dtRegister">ลงทะเบียน</button></li></ul>
+                <div class="tab-content">
+                    <div id="dtInfo" class="tab-pane fade show active">
+                        <table class="table table-sm table-bordered">
+                            <tr><td class="text-muted small" style="width:35%">เลขที่คำขอ</td><td class="fw-semibold small" id="dtNo">—</td></tr>
+                            <tr><td class="text-muted small">ประเภทใบรับรอง</td><td class="small" id="dtType">—</td></tr>
+                            <tr><td class="text-muted small">บริษัท</td><td class="small">บมจ.ไทยฟิชเชอรี่</td></tr>
+                            <tr><td class="text-muted small">RMBS2</td><td class="small">RMBS2-2568-05201</td></tr>
+                            <tr><td class="text-muted small">น้ำหนักขอส่งออก</td><td class="small">18,000 กก.</td></tr>
+                            <tr><td class="text-muted small">ปลายทาง</td><td class="small">ญี่ปุ่น</td></tr>
+                        </table>
+                    </div>
+                    <div id="dtDoc" class="tab-pane fade">
+                        <table class="table table-sm table-bordered">
+                            <thead class="table-light"><tr><th>เอกสาร</th><th class="text-center">สถานะ</th><th class="text-center">ดู</th></tr></thead>
+                            <tbody>
+                                <tr><td class="small">Invoice</td><td class="text-center"><span class="badge bg-success">ครบ</span></td><td class="text-center"><button class="btn btn-xs btn-icon btn-outline-info"><i class="ri ri-eye-line"></i></button></td></tr>
+                                <tr><td class="small">Packing List</td><td class="text-center"><span class="badge bg-success">ครบ</span></td><td class="text-center"><button class="btn btn-xs btn-icon btn-outline-info"><i class="ri ri-eye-line"></i></button></td></tr>
+                                <tr><td class="small">Health Certificate</td><td class="text-center"><span class="badge bg-success">ครบ</span></td><td class="text-center"><button class="btn btn-xs btn-icon btn-outline-info"><i class="ri ri-eye-line"></i></button></td></tr>
+                                <tr><td class="small">Bill of Lading</td><td class="text-center"><span class="badge bg-success">ครบ</span></td><td class="text-center"><button class="btn btn-xs btn-icon btn-outline-info"><i class="ri ri-eye-line"></i></button></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="dtRegister" class="tab-pane fade">
+                        <div class="row g-3">
+                            <div class="col-md-5">
+                                <label class="form-label small fw-semibold">เลขรับคำขอ (ออกโดยระบบ)</label>
+                                <input class="form-control form-control-sm" value="REG-2568-20145" readonly />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">วันที่รับเรื่อง</label>
+                                <input class="form-control form-control-sm flatpickr-date" value="28/04/2568" />
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">เจ้าหน้าที่รับ</label>
+                                <input class="form-control form-control-sm" value="นายสมศักดิ์ พิจารณา" />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">หมายเหตุ</label>
+                                <textarea class="form-control form-control-sm" rows="2"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer py-2">
+                <button class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">ปิด</button>
+                <button class="btn btn-sm btn-warning" onclick="returnModal()"><i class="ri ri-edit-line me-1"></i>แจ้งแก้ไข</button>
+                <button class="btn btn-sm btn-success" onclick="registerModal()"><i class="ri ri-check-line me-1"></i>ลงทะเบียนรับ</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.jQuery && $.fn.select2) $('.select2').select2({ width: '100%' });
+    document.querySelectorAll('.flatpickr-date').forEach(el => flatpickr(el, { dateFormat: 'd/m/Y', allowInput: true }));
+});
+function openDetail(no, type) {
+    document.getElementById('dtNo').textContent = no;
+    document.getElementById('dtType').textContent = type;
+    document.getElementById('detailTitle').textContent = 'ตรวจสอบ: ' + no;
+    new bootstrap.Modal(document.getElementById('modalDetail')).show();
+}
+function registerRequest(no) { toast('ลงทะเบียนรับ: ' + no + ' เรียบร้อย', 'success'); }
+function returnRequest(no) { toast('แจ้งแก้ไข: ' + no + ' เรียบร้อย', 'warning'); }
+function registerModal() { bootstrap.Modal.getInstance(document.getElementById('modalDetail'))?.hide(); toast('ลงทะเบียนรับเรื่องเรียบร้อย', 'success'); }
+function returnModal() { bootstrap.Modal.getInstance(document.getElementById('modalDetail'))?.hide(); toast('แจ้งแก้ไขเรียบร้อย', 'warning'); }
+function toast(msg, type) {
+    const el = document.createElement('div'); el.className = `alert alert-${type} position-fixed shadow`;
+    el.style.cssText = 'bottom:1.5rem;right:1.5rem;z-index:9999;min-width:260px;';
+    el.innerHTML = `<i class="ri ri-checkbox-circle-line me-2"></i>${msg}`;
+    document.body.appendChild(el); setTimeout(() => el.remove(), 3000);
+}
+</script>
+}

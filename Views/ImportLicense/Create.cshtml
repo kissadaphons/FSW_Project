@@ -1,5 +1,7 @@
 @{
     ViewData["Title"] = "ออกใบอนุญาตนำเข้า นำผ่าน ส่งออกสินค้าประมง";
+    var preSelectedType = Context.Request.Query["type"].ToString();
+    var fromSelectType = !string.IsNullOrEmpty(preSelectedType);
 }
 
 @section VendorStyles {
@@ -19,9 +21,14 @@
 <nav aria-label="breadcrumb" class="mb-6">
     <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider: '>'; font-size: 0.75rem;">
         <li class="breadcrumb-item">
-            <a href="@Url.Action("Index", "ImportLicense")" class="text-primary fw-semibold">การออกใบอนุญาตนำเข้า นำผ่าน ส่งออกสินค้าประมง</a>
+            <a href="@Url.Action("Index", "ImportLicense")" class="text-primary fw-semibold">รายการคำขอและใบอนุญาต</a>
         </li>
-        <li class="breadcrumb-item active text-secondary">ออกใบอนุญาต</li>
+        @if (fromSelectType) {
+        <li class="breadcrumb-item">
+            <a href="@Url.Action("SelectType", "ImportLicense")" class="text-primary">เลือกประเภทคำขอ</a>
+        </li>
+        }
+        <li class="breadcrumb-item active text-secondary">กรอกคำขอใบอนุญาต</li>
     </ol>
 </nav>
 
@@ -72,12 +79,49 @@
                                             <div class="col-md-6">
                                                 <div class="form-floating form-floating-outline">
                                                     <select id="selectLicenseType" class="select2 form-select" required>
-                                                        <option value="">-- เลือกประเภทใบอนุญาต --</option>
-                                                        <option value="import">D01F03001 : ใบอนุญาตให้นำเข้าสัตว์น้ำหรือผลิตภัณฑ์สัตว์น้ำ</option>
-                                                        <option value="export">D01F04001 : ใบอนุญาตให้ส่งออกสัตว์น้ำหรือผลิตภัณฑ์สัตว์น้ำ</option>
-                                                        <option value="transit">D01F05001 : ใบอนุญาตให้นำผ่านสัตว์น้ำหรือผลิตภัณฑ์สัตว์น้ำ</option>
+                                                        <option value="">-- เลือกประเภทคำขอใบอนุญาต --</option>
+                                                        <optgroup label="นำเข้าสัตว์น้ำและผลิตภัณฑ์สัตว์น้ำ">
+                                                            <option value="IMP-DOF1">ใบคำขออนุญาตให้นำเข้าสัตว์น้ำหรือผลิตภัณฑ์สัตว์น้ำ (DOF1)</option>
+                                                            <option value="IMP-DOF8">ใบคำขออนุญาตให้นำเข้าสัตว์น้ำ ตามมาตรา 65 แห่งพระราชกำหนดการประมง พ.ศ.2558 (DOF8)</option>
+                                                            <option value="IMP-R11">แบบคำขออนุญาตนำสัตว์/ซากสัตว์ เข้า ออก ผ่าน ราชอาณาจักรไทย (นำเข้า) (ร.1/1)</option>
+                                                            <option value="IMP-R11-OUT">แบบคำขออนุญาตนำสัตว์/ซากสัตว์ เข้า ออก ผ่าน ราชอาณาจักรไทย (นำเข้า) (นอกน่านน้ำ) (ร.1/1)</option>
+                                                            <option value="IMP-DOF1-DOF8-R11">แบบคำขอเอกสารยุบรวมใบคำขออนุญาตให้นำเข้าสัตว์น้ำหรือผลิตภัณฑ์สัตว์น้ำ (DOF1) ใบคำขออนุญาตให้นำเข้าสัตว์น้ำ ตามมาตรา 65 แห่งพระราชกำหนดการประมง พ.ศ. 2558 (DOF8) และแบบคำขออนุญาตนำสัตว์/ซากสัตว์ เข้า ออก ผ่าน ราชอาณาจักรไทย (นำเข้า) (ร.1/1)</option>
+                                                            <option value="IMP-DOF1-DOF8">แบบคำขอเอกสารยุบรวมใบคำขออนุญาตให้นำเข้าสัตว์น้ำหรือผลิตภัณฑ์สัตว์น้ำ (DOF1) และใบคำขออนุญาตให้นำเข้าสัตว์น้ำ ตามมาตรา 65 แห่งพระราชกำหนดการประมง พ.ศ. 2558 (DOF8)</option>
+                                                            <option value="IMP-DOF1-R11">แบบคำขอเอกสารยุบรวมใบคำขออนุญาตให้นำเข้าสัตว์น้ำหรือผลิตภัณฑ์สัตว์น้ำ (DOF1) และแบบคำขออนุญาตนำสัตว์/ซากสัตว์ เข้า ออก ผ่าน ราชอาณาจักรไทย (นำเข้า) (ร.1/1)</option>
+                                                            <option value="IMP-DOF1-R11-OUT">แบบคำขอเอกสารยุบรวมใบคำขออนุญาตให้นำเข้าสัตว์น้ำหรือผลิตภัณฑ์สัตว์น้ำ (DOF1) และแบบคำขออนุญาตนำสัตว์/ซากสัตว์ เข้า ออก ผ่าน ราชอาณาจักรไทย (นำเข้า) (นอกน่านน้ำ) (ร.1/1)</option>
+                                                            <option value="IMP-FISH-WILD-2566">แบบคำขอเอกสารยุบรวมตามพระราชบัญญัติ แก้ไขเพิ่มเติมพระราชกำหนดการประมง พ.ศ.2558 พ.ศ.2568 และพระราชบัญญัติสงวนและคุ้มครองสัตว์ป่า พ.ศ.2566 (นำเข้า)</option>
+                                                            <option value="IMP-EPIDEMIC-WILD-2562">แบบคำขอเอกสารยุบรวมพระราชบัญญัติโรคระบาดสัตว์ พ.ศ. 2558 และพระราชบัญญัติสงวนและคุ้มครองสัตว์ป่า พ.ศ.2562 (นำเข้า)</option>
+                                                            <option value="IMP-FISH-EPIDEMIC-WILD-2562">แบบคำขอเอกสารยุบรวมตามพระราชบัญญัติ แก้ไขเพิ่มเติมพระราชกำหนดการประมง พ.ศ.2558 พ.ศ.2568 พระราชบัญญัติโรคระบาดสัตว์ พ.ศ. 2558 และพระราชบัญญัติสงวนและคุ้มครองสัตว์ป่า พ.ศ.2562 (นำเข้า)</option>
+                                                            <option value="IMP-FISH-FEED-2558">แบบคำขอเอกสารยุบรวมตามพระราชบัญญัติ แก้ไขเพิ่มเติมพระราชกำหนดการประมง พ.ศ.2558 พ.ศ.2568 และพระราชบัญญัติควบคุมคุณภาพอาหารสัตว์ พ.ศ. 2558 (นำเข้า)</option>
+                                                            <option value="IMP-EPIDEMIC-FEED-2558">แบบคำขอเอกสารยุบรวมพระราชบัญญัติโรคระบาดสัตว์ พ.ศ. 2558 และพระราชบัญญัติควบคุมคุณภาพอาหารสัตว์ พ.ศ. 2558 (นำเข้า)</option>
+                                                            <option value="IMP-FISH-EPIDEMIC-FEED-2558">แบบคำขอเอกสารยุบรวมตามพระราชบัญญัติ แก้ไขเพิ่มเติมพระราชกำหนดการประมง พ.ศ.2558 พ.ศ.2568 พระราชบัญญัติโรคระบาดสัตว์ พ.ศ. 2558 และพระราชบัญญัติควบคุมคุณภาพอาหารสัตว์ พ.ศ. 2558 (นำเข้า)</option>
+                                                        </optgroup>
+                                                        <optgroup label="นำผ่านสัตว์น้ำและผลิตภัณฑ์สัตว์น้ำ">
+                                                            <option value="TRA-DOF12">ใบคำขอแจ้งดำเนินการนำผ่านสัตว์น้ำหรือผลิตภัณฑ์สัตว์น้ำ (DOF12)</option>
+                                                            <option value="TRA-DOF12-65">ใบคำขออนุญาตให้นำผ่านสัตว์น้ำ ตามมาตรา 65 แห่งพระราชกำหนดการประมง พ.ศ.2558 (DOF12)</option>
+                                                            <option value="TRA-R11">แบบคำขออนุญาตนำสัตว์/ซากสัตว์ เข้า ออก ผ่าน ราชอาณาจักรไทย (นำผ่าน) (ร.1/1)</option>
+                                                            <option value="TRA-R11-OUT">แบบคำขออนุญาตนำสัตว์/ซากสัตว์ เข้า ออก ผ่าน ราชอาณาจักรไทย (นำผ่าน) (นอกน่านน้ำ) (ร.1/1)</option>
+                                                            <option value="TRA-DOF5-DOF12-R11">แบบคำขอเอกสารยุบรวมใบคำขอแจ้งดำเนินการนำผ่านสัตว์น้ำหรือผลิตภัณฑ์สัตว์น้ำ (DOF5) ใบคำขออนุญาตให้นำผ่านสัตว์น้ำ ตามมาตรา 65 แห่งพระราชกำหนดการประมง พ.ศ. 2558 (DOF12) และแบบคำขออนุญาตนำสัตว์/ซากสัตว์ เข้า ออก ผ่าน ราชอาณาจักรไทย (นำผ่าน) (ร.1/1)</option>
+                                                            <option value="TRA-DOF4-DOF12">แบบคำขอเอกสารยุบรวมใบคำขอแจ้งดำเนินการนำผ่านสัตว์น้ำหรือผลิตภัณฑ์สัตว์น้ำ (DOF4) และใบคำขออนุญาตให้นำผ่านสัตว์น้ำ ตามมาตรา 65 แห่งพระราชกำหนดการประมง พ.ศ. 2558 (DOF12)</option>
+                                                            <option value="TRA-DOF4-R11">แบบคำขอเอกสารยุบรวมใบคำขอแจ้งดำเนินการนำผ่านสัตว์น้ำหรือผลิตภัณฑ์สัตว์น้ำ (DOF4) และแบบคำขออนุญาตนำสัตว์/ซากสัตว์ เข้า ออก ผ่าน ราชอาณาจักรไทย (นำผ่าน) (ร.1/1)</option>
+                                                            <option value="TRA-DOF4-R11-OUT">แบบคำขอเอกสารยุบรวมใบคำขอแจ้งดำเนินการนำผ่านสัตว์น้ำหรือผลิตภัณฑ์สัตว์น้ำ (DOF4) และแบบคำขออนุญาตนำสัตว์/ซากสัตว์ เข้า ออก ผ่าน ราชอาณาจักรไทย (นำผ่าน) (นอกน่านน้ำ) (ร.1/1)</option>
+                                                        </optgroup>
+                                                        <optgroup label="ส่งออกสัตว์น้ำและผลิตภัณฑ์สัตว์น้ำ">
+                                                            <option value="EXP-DOF3">ใบคำขอแจ้งดำเนินการส่งออกสัตว์น้ำหรือผลิตภัณฑ์สัตว์น้ำ (DOF3)</option>
+                                                            <option value="EXP-DOF10">ใบคำขออนุญาตให้ส่งออกสัตว์น้ำ ตามมาตรา 65 แห่งพระราชกำหนดการประมง พ.ศ. 2558 (DOF10)</option>
+                                                            <option value="EXP-R11">แบบคำขออนุญาตนำสัตว์/ซากสัตว์ เข้า ออก ผ่าน ราชอาณาจักรไทย (ส่งออก) (ร.1/1)</option>
+                                                            <option value="EXP-DOF3-DOF10-R11">แบบคำขอเอกสารยุบรวมใบคำขอแจ้งดำเนินการส่งออกสัตว์น้ำหรือผลิตภัณฑ์สัตว์น้ำ (DOF3) ใบคำขออนุญาตให้ส่งออกสัตว์น้ำ ตามมาตรา 65 แห่งพระราชกำหนดการประมง พ.ศ. 2558 (DOF10) และแบบคำขออนุญาตนำสัตว์/ซากสัตว์ เข้า ออก ผ่าน ราชอาณาจักรไทย (ส่งออก) (ร.1/1)</option>
+                                                            <option value="EXP-DOF3-DOF10">แบบคำขอเอกสารยุบรวมใบคำขอแจ้งดำเนินการส่งออกสัตว์น้ำหรือผลิตภัณฑ์สัตว์น้ำ (DOF3) และใบคำขออนุญาตให้ส่งออกสัตว์น้ำ ตามมาตรา 65 แห่งพระราชกำหนดการประมง พ.ศ. 2558 (DOF10)</option>
+                                                            <option value="EXP-DOF3-R11">แบบคำขอเอกสารยุบรวมใบคำขอแจ้งดำเนินการส่งออกสัตว์น้ำหรือผลิตภัณฑ์สัตว์น้ำ (DOF3) และแบบคำขออนุญาตนำสัตว์/ซากสัตว์ เข้า ออก ผ่าน ราชอาณาจักรไทย (ส่งออก) (ร.1/1)</option>
+                                                            <option value="EXP-FISH-WILD-2562">แบบคำขอเอกสารยุบรวมตามพระราชบัญญัติ แก้ไขเพิ่มเติมพระราชกำหนดการประมง พ.ศ.2558 พ.ศ.2568 และพระราชบัญญัติสงวนและคุ้มครองสัตว์ป่า พ.ศ.2562 (ส่งออก)</option>
+                                                            <option value="EXP-EPIDEMIC-WILD-2562">แบบคำขอเอกสารยุบรวมพระราชบัญญัติโรคระบาดสัตว์ พ.ศ. 2558 และพระราชบัญญัติสงวนและคุ้มครองสัตว์ป่า พ.ศ.2562 (ส่งออก)</option>
+                                                            <option value="EXP-FISH-EPIDEMIC-WILD-2562">แบบคำขอเอกสารยุบรวมตามพระราชบัญญัติ แก้ไขเพิ่มเติมพระราชกำหนดการประมง พ.ศ.2558 พ.ศ.2568 พระราชบัญญัติโรคระบาดสัตว์ พ.ศ. 2558 และพระราชบัญญัติสงวนและคุ้มครองสัตว์ป่า พ.ศ.2562 (ส่งออก)</option>
+                                                            <option value="EXP-FISH-FEED-2558">แบบคำขอเอกสารยุบรวมตามพระราชบัญญัติ แก้ไขเพิ่มเติมพระราชกำหนดการประมง พ.ศ.2558 พ.ศ.2568 และพระราชบัญญัติควบคุมคุณภาพอาหารสัตว์ พ.ศ. 2558 (ส่งออก)</option>
+                                                            <option value="EXP-EPIDEMIC-FEED-2558">แบบคำขอเอกสารยุบรวมพระราชบัญญัติโรคระบาดสัตว์ พ.ศ. 2558 และพระราชบัญญัติควบคุมคุณภาพอาหารสัตว์ พ.ศ. 2558 (ส่งออก)</option>
+                                                            <option value="EXP-FISH-EPIDEMIC-FEED-2558">แบบคำขอเอกสารยุบรวมตามพระราชบัญญัติ แก้ไขเพิ่มเติมพระราชกำหนดการประมง พ.ศ.2558 พ.ศ.2568 พระราชบัญญัติโรคระบาดสัตว์ พ.ศ. 2558 และพระราชบัญญัติควบคุมคุณภาพอาหารสัตว์ พ.ศ. 2558 (ส่งออก)</option>
+                                                        </optgroup>
                                                     </select>
-                                                    <label for="selectLicenseType">ประเภทใบอนุญาต <span class="text-danger">●</span></label>
+                                                    <label for="selectLicenseType">ประเภทคำขอใบอนุญาต <span class="text-danger">●</span></label>
                                                 </div>
                                             </div>
                                             <div class="col-md-6">
@@ -269,7 +313,8 @@
                     <div class="p-3">
                         <!-- Toolbar -->
                         <div class="d-flex align-items-center justify-content-end mb-3">
-                            <button type="button" class="btn btn-outline-primary btn-sm" id="btnAddProduct">
+                            <button type="button" class="btn btn-outline-primary btn-sm" id="btnAddProduct"
+                                data-bs-toggle="modal" data-bs-target="#productModal" onclick="openProductModal()">
                                 <i class="ri ri-add-line me-1"></i> เพิ่มรายการสินค้า
                             </button>
                         </div>
@@ -390,12 +435,58 @@
                                         <label class="form-label">ประเภทเอกสาร <span class="text-danger">●</span></label>
                                         <select id="selectDocType" class="select2 form-select">
                                             <option value="">-- เลือกประเภทเอกสาร --</option>
-                                            <option value="invoice">Invoice</option>
-                                            <option value="packing">Packing List</option>
-                                            <option value="bill">Bill of Lading / Air Waybill</option>
-                                            <option value="phyto">ใบรับรองสุขอนามัย (Health Certificate)</option>
-                                            <option value="cert">ใบรับรองการวิเคราะห์ (Certificate of Analysis)</option>
-                                            <option value="other">อื่นๆ</option>
+                                            <optgroup label="เอกสารทั่วไป (นำเข้า / นำผ่าน / ส่งออก)">
+                                                <option value="invoice">ใบกำกับสินค้า (Invoice)</option>
+                                                <option value="bol">ใบตราส่งสินค้า (Bill of Lading)</option>
+                                                <option value="awb">ใบตราส่งสินค้าทางอากาศ (Airway bill)</option>
+                                                <option value="packing">บัญชีรายละเอียดภาชนะบรรจุ (Packing List)</option>
+                                                <option value="eu-catch">ใบรับรองการจับสัตว์น้ำรูปแบบ EU (EU Catch Certificate)</option>
+                                                <option value="eu-simple-catch">ใบรับรองการจับสัตว์น้ำอย่างง่ายรูปแบบ EU (EU Simplified Catch Certificate)</option>
+                                                <option value="noneu-catch">ใบรับรองการจับสัตว์น้ำที่ไม่ใช่รูปแบบ EU (non-EU Catch Certificate)</option>
+                                                <option value="noneu-simple-catch">ใบรับรองการจับสัตว์น้ำอย่างง่ายที่ไม่ใช่รูปแบบ EU (non-EU Simplified Catch Certificate)</option>
+                                                <option value="non-manip">ใบรับรองสัตว์น้ำไม่แปรรูป (Non-manipulation document)</option>
+                                                <option value="aquatic-health">หนังสือรับรองสุขภาพสัตว์น้ำ (Aquatic Animal Health Certificate)</option>
+                                                <option value="health-cert">ใบรับรองสุขอนามัยสัตว์น้ำหรือผลิตภัณฑ์สัตว์น้ำ (Health Certificate)</option>
+                                                <option value="cert-origin">หนังสือรับรองถิ่นกำเนิดสินค้า (Certificate of Origin)</option>
+                                                <option value="ocp-eformd">หนังสือรับรองถิ่นกำเนิดสินค้า (OCP) ภายใต้ ATIGA สำหรับ e-Form D</option>
+                                                <option value="customs-clearance">ใบแจ้งนำสินค้าออกจากต้นทาง (Customs Clearance)</option>
+                                                <option value="customs-decl">ใบขนสินค้าขาออก (Custom Declaration)</option>
+                                                <option value="iotc-bigeye-stat">IOTC BIGEYE TUNA STATISTICAL DOCUMENT</option>
+                                                <option value="iotc-bigeye-reexp">IOTC BIGEYE TUNA RE-EXPORT CERTIFICATE</option>
+                                                <option value="iccat-sword-stat">ICCAT SWORDFISH STATISTICAL DOCUMENT</option>
+                                                <option value="iccat-sword-reexp">ICCAT SWORDFISH RE-EXPORT CERTIFICATE</option>
+                                                <option value="diss-exp">Dissostichus Export Documents</option>
+                                                <option value="diss-reexp">Dissostichus Re-Export Documents</option>
+                                                <option value="food-act-permit">ใบอนุญาตตามพรบ.อาหาร</option>
+                                                <option value="captain-stmt">Captain Statement</option>
+                                                <option value="notification">Notification (กรณีเรือต่างประเทศ)</option>
+                                                <option value="pi">PI (กรณีเรือไทย)</option>
+                                            </optgroup>
+                                            <optgroup label="เอกสารเฉพาะสำหรับนำเข้า">
+                                                <option value="reexp-cert">ใบรับรองการส่งกลับออกไปจากประเทศปลายทาง (Re-export Certificate)</option>
+                                            </optgroup>
+                                            <optgroup label="เอกสารเพิ่มเติมสำหรับนำผ่าน">
+                                                <option value="processing-stmt">ใบรับรองการแปรรูปสัตว์น้ำ (Processing Statement)</option>
+                                            </optgroup>
+                                            <optgroup label="เอกสารแสดงแหล่งที่มา (ส่งออก)">
+                                                <option value="src-import">หนังสือรับรองแหล่งที่มา กรณีวัตถุดิบจากการนำเข้า</option>
+                                                <option value="src-aqua">หนังสือรับรองแหล่งที่มา กรณีวัตถุดิบจากการเพาะเลี้ยงในประเทศไทย</option>
+                                                <option value="src-sea">หนังสือรับรองแหล่งที่มา กรณีวัตถุดิบจากการทำประมงโดยเรือประมงไทย (ทะเล)</option>
+                                                <option value="src-fresh">หนังสือรับรองแหล่งที่มา กรณีวัตถุดิบจากการทำประมงโดยเรือประมงไทย (น้ำจืด/ไม่ใช้เครื่องมือประมง)</option>
+                                                <option value="src-domestic">หนังสือรับรองแหล่งที่มา กรณีวัตถุดิบจากการซื้อขายในประเทศ</option>
+                                                <option value="th-catch">ใบรับรองการจับสัตว์น้ำของไทย (Thailand Catch Certificate)</option>
+                                                <option value="th-simple-catch">ใบรับรองการจับสัตว์น้ำอย่างง่ายของไทย (Thailand Simplified Catch Certificate)</option>
+                                                <option value="th-processing">ใบรับรองการแปรรูปสัตว์น้ำของไทย (Thailand Processing statement)</option>
+                                                <option value="th-non-manip">ใบรับรองสัตว์น้ำไม่แปรรูปในประเทศไทย (Non-manipulation document, Thailand)</option>
+                                            </optgroup>
+                                            <optgroup label="ใบรับรองสำหรับส่งออก">
+                                                <option value="exp-hygiene">ใบรับรองสุขศาสตร์ซากสัตว์น้ำเพื่อการส่งออกนอกราชอาณาจักร</option>
+                                                <option value="exp-live-china">ใบรับรองสัตว์น้ำมีชีวิตเพื่อการบริโภคไปสาธารณรัฐประชาชนจีน</option>
+                                                <option value="exp-aqua-health">ใบรับรองสุขภาพสัตว์น้ำ</option>
+                                                <option value="exp-sanitary">ใบรับรองสุขอนามัยสัตว์น้ำหรือผลิตภัณฑ์สัตว์น้ำ</option>
+                                                <option value="exp-live-sanitary">ใบรับรองสุขอนามัยสัตว์น้ำมีชีวิต/แช่เย็น เพื่อการบริโภค</option>
+                                            </optgroup>
+                                            <option value="other">เอกสารอื่นๆ ตามที่กรมประมงกำหนด</option>
                                         </select>
                                     </div>
                                     <div class="col-md-5">
@@ -434,12 +525,134 @@
     </div>
 </div>
 
+<!-- ===== Modal: เพิ่ม/แก้ไขรายการสินค้า ===== -->
+<div class="modal fade" id="productModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="productModalTitle">
+                    <i class="ri ri-list-check-3 me-2 text-primary"></i>เพิ่มรายการสินค้า
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="editRowId" value="" />
+                <div class="row g-3">
+
+                    <!-- HS Code -->
+                    <div class="col-md-4">
+                        <label class="form-label">รหัสสินค้า (HS Code) <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="pHsCode" placeholder="เช่น 0303.42" required />
+                        <div class="form-text">ระบุพิกัดสินค้า 6–10 หลัก</div>
+                    </div>
+
+                    <!-- ชื่อสินค้า -->
+                    <div class="col-md-8">
+                        <label class="form-label">ชื่อสินค้า <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="pProductName" placeholder="ชื่อสินค้าภาษาอังกฤษ" required />
+                    </div>
+
+                    <!-- ชนิดสัตว์น้ำ -->
+                    <div class="col-md-6">
+                        <label class="form-label">ชนิดสัตว์น้ำ <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="pSpecies" placeholder="เช่น ปลาทูน่า" required />
+                    </div>
+
+                    <!-- สภาพสินค้า -->
+                    <div class="col-md-6">
+                        <label class="form-label">สภาพสินค้า</label>
+                        <select class="form-select" id="pCondition">
+                            <option value="">-- เลือกสภาพ --</option>
+                            <option value="fresh">สดแช่เย็น</option>
+                            <option value="frozen">แช่แข็ง</option>
+                            <option value="live">มีชีวิต</option>
+                            <option value="processed">แปรรูป</option>
+                            <option value="dried">แห้ง / อบแห้ง</option>
+                            <option value="other">อื่นๆ</option>
+                        </select>
+                    </div>
+
+                    <hr class="my-1" />
+
+                    <!-- ปริมาณ + หน่วย -->
+                    <div class="col-md-4">
+                        <label class="form-label">ปริมาณ <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control text-end" id="pQty" placeholder="0.000" min="0" step="0.001" required
+                            oninput="recalcProductTotal()" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">หน่วย <span class="text-danger">*</span></label>
+                        <select class="form-select" id="pUnit" required>
+                            <option value="กิโลกรัม" selected>กิโลกรัม</option>
+                            <option value="ตัน">ตัน</option>
+                            <option value="ตัว">ตัว</option>
+                            <option value="กล่อง">กล่อง</option>
+                            <option value="ถุง">ถุง</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">น้ำหนักสุทธิ (กก.)</label>
+                        <input type="number" class="form-control text-end" id="pNetWeight" placeholder="0.000" min="0" step="0.001"
+                            oninput="recalcProductTotal()" />
+                    </div>
+
+                    <!-- ราคา + มูลค่า -->
+                    <div class="col-md-4">
+                        <label class="form-label">ราคาต่อหน่วย (บาท)</label>
+                        <input type="number" class="form-control text-end" id="pUnitPrice" placeholder="0.00" min="0" step="0.01"
+                            oninput="recalcProductTotal()" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">มูลค่ารวม (บาท)</label>
+                        <input type="number" class="form-control text-end bg-light" id="pTotalValue" placeholder="0.00" readonly />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">สกุลเงิน</label>
+                        <select class="form-select" id="pCurrency">
+                            <option value="THB" selected>THB (บาท)</option>
+                            <option value="USD">USD (ดอลลาร์สหรัฐ)</option>
+                            <option value="EUR">EUR (ยูโร)</option>
+                            <option value="JPY">JPY (เยน)</option>
+                            <option value="CNY">CNY (หยวน)</option>
+                        </select>
+                    </div>
+
+                    <!-- ประเทศต้นกำเนิด -->
+                    <div class="col-md-6">
+                        <label class="form-label">ประเทศต้นกำเนิดสินค้า</label>
+                        <input type="text" class="form-control" id="pOriginCountry" placeholder="เช่น Thailand, Japan" />
+                    </div>
+
+                    <!-- หมายเหตุ -->
+                    <div class="col-md-6">
+                        <label class="form-label">หมายเหตุ</label>
+                        <input type="text" class="form-control" id="pRemark" placeholder="(ถ้ามี)" />
+                    </div>
+
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-primary" onclick="saveProductRow()">
+                    <i class="ri ri-save-line me-1"></i>บันทึกรายการ
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- /Modal -->
+
 @section PageScripts {
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             // Init select2
             if (window.jQuery && $.fn.select2) {
                 $('.select2').select2({ width: '100%' });
+                // Pre-select license type passed from SelectType page
+                var preType = '@Html.Raw(preSelectedType)';
+                if (preType) {
+                    $('#selectLicenseType').val(preType).trigger('change');
+                }
             }
 
             // Init flatpickr
@@ -452,6 +665,165 @@
                 document.querySelectorAll('[title]').forEach(function (el) {
                     new bootstrap.Tooltip(el);
                 });
+            }
+        });
+
+        // ---- Product Modal ----
+        let productRowCount = 1; // p1 already exists as demo row
+
+        function openProductModal(rowId) {
+            const isEdit = !!rowId;
+            document.getElementById('productModalTitle').innerHTML =
+                '<i class="ri ri-list-check-3 me-2 text-primary"></i>' +
+                (isEdit ? 'แก้ไขรายการสินค้า' : 'เพิ่มรายการสินค้า');
+            document.getElementById('editRowId').value = rowId || '';
+
+            if (isEdit) {
+                const row = document.querySelector('[data-rowid="' + rowId + '"]');
+                const cells = row.querySelectorAll('td');
+                document.getElementById('pHsCode').value        = cells[1].dataset.hsCode  || cells[1].textContent.trim();
+                document.getElementById('pProductName').value   = cells[2].dataset.name    || cells[2].textContent.trim();
+                document.getElementById('pSpecies').value       = cells[3].dataset.species || cells[3].textContent.trim();
+                document.getElementById('pCondition').value     = cells[3].dataset.condition || '';
+                document.getElementById('pQty').value           = cells[4].dataset.qty     || '';
+                document.getElementById('pUnit').value          = cells[5].textContent.trim();
+                document.getElementById('pNetWeight').value     = cells[4].dataset.netWeight || '';
+                document.getElementById('pUnitPrice').value     = cells[6].dataset.unitPrice || '';
+                document.getElementById('pTotalValue').value    = cells[6].dataset.totalValue || '';
+                document.getElementById('pCurrency').value      = cells[6].dataset.currency || 'THB';
+                document.getElementById('pOriginCountry').value = cells[2].dataset.origin  || '';
+                document.getElementById('pRemark').value        = cells[2].dataset.remark  || '';
+            } else {
+                ['pHsCode','pProductName','pSpecies','pQty','pNetWeight','pUnitPrice','pTotalValue','pOriginCountry','pRemark']
+                    .forEach(function(id){ document.getElementById(id).value = ''; });
+                document.getElementById('pCondition').value = '';
+                document.getElementById('pUnit').value      = 'กิโลกรัม';
+                document.getElementById('pCurrency').value  = 'THB';
+            }
+        }
+
+        function recalcProductTotal() {
+            const qty   = parseFloat(document.getElementById('pQty').value)       || 0;
+            const price = parseFloat(document.getElementById('pUnitPrice').value) || 0;
+            document.getElementById('pTotalValue').value = (qty * price).toFixed(2);
+        }
+
+        function saveProductRow() {
+            const hsCode   = document.getElementById('pHsCode').value.trim();
+            const name     = document.getElementById('pProductName').value.trim();
+            const species  = document.getElementById('pSpecies').value.trim();
+            const cond     = document.getElementById('pCondition').value;
+            const qty      = document.getElementById('pQty').value.trim();
+            const unit     = document.getElementById('pUnit').value;
+            const netW     = document.getElementById('pNetWeight').value.trim();
+            const unitPr   = document.getElementById('pUnitPrice').value.trim();
+            const total    = document.getElementById('pTotalValue').value.trim();
+            const currency = document.getElementById('pCurrency').value;
+            const origin   = document.getElementById('pOriginCountry').value.trim();
+            const remark   = document.getElementById('pRemark').value.trim();
+
+            if (!hsCode || !name || !species || !qty || !unit) {
+                alert('กรุณากรอกข้อมูลที่จำเป็น: รหัสสินค้า, ชื่อสินค้า, ชนิดสัตว์น้ำ, ปริมาณ และหน่วย');
+                return;
+            }
+
+            const editRowId = document.getElementById('editRowId').value;
+            const fmtQty    = parseFloat(qty).toLocaleString('th-TH', { minimumFractionDigits: 3 });
+            const fmtTotal  = parseFloat(total || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 });
+            const speciesLabel = species + (cond ? ' (' + document.getElementById('pCondition').options[document.getElementById('pCondition').selectedIndex].text + ')' : '');
+
+            if (editRowId) {
+                // update existing row
+                const row = document.querySelector('[data-rowid="' + editRowId + '"]');
+                const cells = row.querySelectorAll('td');
+                cells[1].textContent = hsCode;
+                cells[1].dataset.hsCode = hsCode;
+                cells[2].textContent = name;
+                cells[2].dataset.name   = name;
+                cells[2].dataset.origin = origin;
+                cells[2].dataset.remark = remark;
+                cells[3].textContent = speciesLabel;
+                cells[3].dataset.species   = species;
+                cells[3].dataset.condition = cond;
+                cells[4].textContent = fmtQty;
+                cells[4].className   = 'text-end';
+                cells[4].dataset.qty       = qty;
+                cells[4].dataset.netWeight = netW;
+                cells[5].textContent = unit;
+                cells[6].textContent = fmtTotal;
+                cells[6].className   = 'text-end';
+                cells[6].dataset.unitPrice  = unitPr;
+                cells[6].dataset.totalValue = total;
+                cells[6].dataset.currency   = currency;
+            } else {
+                // add new row
+                productRowCount++;
+                const rowId = 'p' + productRowCount;
+                const tbody = document.getElementById('productTableBody');
+                const tr = document.createElement('tr');
+                tr.dataset.rowid = rowId;
+                tr.innerHTML = `
+                    <td class="text-center text-muted">${tbody.querySelectorAll('tr').length + 1}</td>
+                    <td data-hs-code="${hsCode}">${hsCode}</td>
+                    <td data-name="${name}" data-origin="${origin}" data-remark="${remark}">${name}</td>
+                    <td data-species="${species}" data-condition="${cond}">${speciesLabel}</td>
+                    <td class="text-end" data-qty="${qty}" data-net-weight="${netW}">${fmtQty}</td>
+                    <td>${unit}</td>
+                    <td class="text-end" data-unit-price="${unitPr}" data-total-value="${total}" data-currency="${currency}">${fmtTotal}</td>
+                    <td class="text-center">
+                        <div class="d-flex gap-1 justify-content-center">
+                            <button type="button" class="btn btn-sm btn-icon btn-outline-warning" title="แก้ไข"
+                                onclick="openProductModal('${rowId}')" data-bs-toggle="modal" data-bs-target="#productModal">
+                                <i class="ri ri-pencil-line text-warning"></i>
+                            </button>
+                            <button type="button" class="btn btn-sm btn-icon btn-outline-danger" title="ลบ"
+                                onclick="deleteProductRow(this)">
+                                <i class="ri ri-delete-bin-line text-danger"></i>
+                            </button>
+                        </div>
+                    </td>`;
+                tbody.appendChild(tr);
+            }
+
+            updateProductTotals();
+            bootstrap.Modal.getInstance(document.getElementById('productModal')).hide();
+        }
+
+        function deleteProductRow(btn) {
+            btn.closest('tr').remove();
+            // renumber
+            document.querySelectorAll('#productTableBody tr').forEach(function (row, i) {
+                row.cells[0].textContent = i + 1;
+            });
+            updateProductTotals();
+        }
+
+        function updateProductTotals() {
+            let totalQty = 0, totalVal = 0;
+            document.querySelectorAll('#productTableBody tr').forEach(function (row) {
+                totalQty += parseFloat(row.cells[4].dataset.qty  || row.cells[4].textContent.replace(/,/g, '')) || 0;
+                totalVal += parseFloat(row.cells[6].dataset.totalValue || row.cells[6].textContent.replace(/,/g, '')) || 0;
+            });
+            document.getElementById('totalQty').textContent   = totalQty.toLocaleString('th-TH', { minimumFractionDigits: 3 });
+            document.getElementById('totalValue').textContent = totalVal.toLocaleString('th-TH', { minimumFractionDigits: 2 });
+        }
+
+        // wire edit/delete buttons on the demo row
+        document.addEventListener('DOMContentLoaded', function () {
+            const demoRow = document.querySelector('[data-rowid="p1"]');
+            if (demoRow) {
+                demoRow.querySelector('.btn-outline-warning').setAttribute('onclick', "openProductModal('p1')");
+                demoRow.querySelector('.btn-outline-warning').setAttribute('data-bs-toggle', 'modal');
+                demoRow.querySelector('.btn-outline-warning').setAttribute('data-bs-target', '#productModal');
+                demoRow.querySelector('.btn-outline-danger').setAttribute('onclick', 'deleteProductRow(this)');
+                // seed data attributes for demo row
+                const cells = demoRow.querySelectorAll('td');
+                cells[1].dataset.hsCode     = '0303.42';
+                cells[2].dataset.name       = 'TUNA FREEZE DRIED';
+                cells[3].dataset.species    = 'ปลาทูน่า';
+                cells[4].dataset.qty        = '5000';
+                cells[6].dataset.totalValue = '350000';
+                cells[6].dataset.currency   = 'THB';
             }
         });
     </script>

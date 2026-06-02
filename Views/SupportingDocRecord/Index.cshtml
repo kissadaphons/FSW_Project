@@ -1,4 +1,4 @@
-@{
+﻿@{
     ViewData["Title"] = "บันทึกเอกสารประกอบการขอใบอนุญาตนำเข้า นำผ่าน ส่งออก";
 }
 
@@ -6,23 +6,85 @@
     <style>
         .doc-table { font-size: 0.82rem; }
         .doc-table th, .doc-table td { padding: 0.5rem 0.6rem; vertical-align: middle; }
-        .link-status-badge { font-size: 0.7rem; padding: 2px 7px; border-radius: 20px; }
+        .btn-xs { padding: 0.2rem 0.45rem; font-size: 0.75rem; line-height: 1.4; }
+        .source-badge { font-size: 0.7rem; padding: 2px 8px; border-radius: 20px; font-weight: 600; }
+        .linked-icon { font-size: 0.8rem; }
     </style>
 }
 
 <div class="container-xxl flex-grow-1 container-p-y">
 
-    <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
         <div>
             <h4 class="mb-0">บันทึกเอกสารประกอบการขอใบอนุญาต</h4>
-            <p class="text-muted small mb-0">ค้นหา แสดง และจัดการเอกสารประกอบการอนุญาตนำเข้า นำผ่าน ส่งออก</p>
+            <p class="text-muted small mb-0">ค้นหา แสดง และจัดการเอกสารประกอบการอนุญาตนำเข้า นำผ่าน ส่งออก (1.4)</p>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="openAddDoc()">
+            <i class="ri ri-add-line me-1"></i>เพิ่มเอกสาร
+        </button>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body d-flex align-items-center gap-3 py-3">
+                    <div class="avatar avatar-md bg-label-primary rounded">
+                        <i class="ri ri-file-list-3-line fs-4"></i>
+                    </div>
+                    <div>
+                        <p class="mb-0 small text-muted">เอกสารทั้งหมด</p>
+                        <h5 class="mb-0 fw-bold" id="statTotal">0</h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body d-flex align-items-center gap-3 py-3">
+                    <div class="avatar avatar-md bg-label-info rounded">
+                        <i class="ri ri-links-line fs-4"></i>
+                    </div>
+                    <div>
+                        <p class="mb-0 small text-muted">THAI NSW</p>
+                        <h5 class="mb-0 fw-bold" id="statNsw">0</h5>
+                        <p class="mb-0" style="font-size:0.72rem;">ATIGA e-Form D: <span class="fw-bold text-success" id="statAtiga">0</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body d-flex align-items-center gap-3 py-3">
+                    <div class="avatar avatar-md bg-label-warning rounded">
+                        <i class="ri ri-ship-line fs-4"></i>
+                    </div>
+                    <div>
+                        <p class="mb-0 small text-muted">เอกสารเรือ (PI/Notif/Stowage)</p>
+                        <h5 class="mb-0 fw-bold" id="statShip">0</h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body d-flex align-items-center gap-3 py-3">
+                    <div class="avatar avatar-md bg-label-secondary rounded">
+                        <i class="ri ri-attachment-2 fs-4"></i>
+                    </div>
+                    <div>
+                        <p class="mb-0 small text-muted">แนบเอง</p>
+                        <h5 class="mb-0 fw-bold" id="statManual">0</h5>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
     <!-- Search Section -->
     <div class="card mb-4">
         <div class="card-header">
-            <h6 class="mb-0"><i class="ri-search-line me-2 text-primary"></i>ค้นหาเอกสาร</h6>
+            <h6 class="mb-0"><i class="ri ri-search-line me-2 text-primary"></i>ค้นหาเอกสาร</h6>
         </div>
         <div class="card-body">
             <div class="row g-3 align-items-end">
@@ -42,178 +104,509 @@
                 </div>
                 <div class="col-md-3">
                     <label class="form-label mb-1">แหล่งที่มา</label>
-                    <select class="form-select form-select-sm" id="searchDocSource">
+                    <select class="form-select form-select-sm" id="searchSource">
                         <option value="">-- ทั้งหมด --</option>
                         <option value="nsw">THAI NSW</option>
-                        <option value="manual">แนบเอง</option>
                         <option value="atiga">ATIGA e-Form D</option>
-                        <option value="pi">เลขที่ PI (ระบบเรือ)</option>
+                        <option value="notification">Notification (เรือต่างประเทศ)</option>
+                        <option value="stowage">Stowage Plan</option>
+                        <option value="pi">PI (ระบบเรือประมง)</option>
+                        <option value="manual">แนบเอง</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label mb-1">ขั้นตอน</label>
+                    <select class="form-select form-select-sm" id="searchStep">
+                        <option value="">-- ทั้งหมด --</option>
+                        <option value="request">ขั้นตอนคำขอ</option>
+                        <option value="post_license">หลังออกใบอนุญาต (ก่อน RMBS1)</option>
                     </select>
                 </div>
                 <div class="col-md-3">
                     <label class="form-label mb-1">เลขที่ Notification (เรือต่างประเทศ)</label>
-                    <input type="text" class="form-control form-control-sm" id="searchNotificationNo" placeholder="Notification No..." />
+                    <input type="text" class="form-control form-control-sm" id="searchNotifNo" placeholder="Notification No..." />
                 </div>
                 <div class="col-md-3">
                     <label class="form-label mb-1">เลขที่ PI (เรือประมงไทย)</label>
                     <input type="text" class="form-control form-control-sm" id="searchPiNo" placeholder="PI No..." />
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label mb-1">เลขที่ Stowage Plan</label>
-                    <input type="text" class="form-control form-control-sm" id="searchStowagePlan" placeholder="Stowage Plan No..." />
+                    <label class="form-label mb-1">เลขที่ผังเรือ (Stowage Plan)</label>
+                    <input type="text" class="form-control form-control-sm" id="searchStowageNo" placeholder="Stowage Plan No..." />
                 </div>
                 <div class="col-md-3 d-flex gap-2 align-items-end">
-                    <button type="button" class="btn btn-primary btn-sm flex-grow-1" onclick="searchDocs()">
-                        <i class="ri-search-line me-1"></i>ค้นหา
+                    <button class="btn btn-sm btn-primary flex-grow-1" onclick="applySearch()">
+                        <i class="ri ri-search-line me-1"></i>ค้นหา
                     </button>
-                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearSearch()">
-                        <i class="ri-refresh-line"></i>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="clearSearch()" title="ล้าง">
+                        <i class="ri ri-refresh-line"></i>
                     </button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Results -->
-    <div class="card">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <h6 class="mb-0">รายการเอกสารประกอบ</h6>
-            <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addDocModal">
-                <i class="ri-add-line me-1"></i>เพิ่มเอกสาร
-            </button>
+    <!-- Amendment & ATIGA Notice -->
+    <div class="alert alert-success d-flex gap-2 mb-3 py-2" style="font-size:0.83rem;">
+        <i class="ri ri-file-edit-line fs-5 flex-shrink-0 text-success mt-1"></i>
+        <div>
+            <strong>(9) การแก้ไข/เพิ่มเติมเอกสาร (กรณีนำเข้า):</strong>
+            ยื่นขอแก้ไข/เพิ่มเดิมเอกสารประกอบได้ <strong>ตั้งแต่ขั้นตอนออกใบอนุญาต จนถึงก่อนจัดทำ RMBS1 NO-PS</strong>
+            — กดปุ่ม <span class="badge bg-success"><i class="ri ri-file-edit-line"></i></span> ที่แถวรายการนำเข้า
+            &nbsp;|&nbsp;
+            <strong>(10) ATIGA e-Form D (นำเข้า / นำผ่าน):</strong>
+            เชื่อมโยงผ่าน THAI NSW, จากหน่วยงานผู้ออกเอกสาร หรือจากประเทศต้นทาง — เลือกแหล่งที่มา "ATIGA e-Form D" เมื่อเพิ่มเอกสาร
         </div>
+    </div>
+
+    <!-- Results Table -->
+    <div class="card">
         <div class="card-datatable table-responsive pt-0">
             <table class="table table-bordered doc-table" id="docTable">
                 <thead class="table-light">
                     <tr>
-                        <th class="text-center" style="width:50px;">#</th>
-                        <th>เลขที่คำขอ / ใบอนุญาต</th>
-                        <th>ประเภทเอกสาร</th>
-                        <th>เลขที่เอกสาร</th>
-                        <th>หน่วยงานผู้ออก</th>
-                        <th style="width:100px;" class="text-center">แหล่งที่มา</th>
-                        <th style="width:100px;" class="text-center">สถานะเชื่อมโยง</th>
-                        <th style="width:120px;" class="text-center">วันที่บันทึก</th>
-                        <th style="width:120px;" class="text-center">จัดการ</th>
+                        <th class="text-center" style="width:45px;">#</th>
+                        <th style="min-width:140px;">เลขที่คำขอ / ใบอนุญาต</th>
+                        <th style="min-width:160px;">ประเภทเอกสาร</th>
+                        <th style="min-width:130px;">เลขที่เอกสาร</th>
+                        <th style="min-width:150px;">หน่วยงานผู้ออก</th>
+                        <th class="text-center" style="width:100px;">แหล่งที่มา</th>
+                        <th class="text-center" style="width:80px;">ไฟล์</th>
+                        <th class="text-center" style="width:110px;">วันที่บันทึก</th>
+                        <th class="text-center" style="width:130px;">จัดการ</th>
                     </tr>
                 </thead>
-                <tbody>
-                    <tr><td class="text-center text-muted" colspan="9">กรุณาค้นหาเพื่อแสดงข้อมูล</td></tr>
+                <tbody id="docTableBody">
+                    <tr><td colspan="9" class="text-center text-muted py-4">กำลังโหลด...</td></tr>
                 </tbody>
             </table>
         </div>
     </div>
 </div>
 
-<!-- Add Document Modal -->
-<div class="modal fade" id="addDocModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered">
+<!-- ===== Add / Edit Document Modal ===== -->
+<div class="modal fade" id="docModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">เพิ่ม/แก้ไขเอกสารประกอบการขออนุญาต</h5>
+                <h5 class="modal-title" id="docModalTitle">เพิ่มเอกสารประกอบ</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <div class="row g-3">
-                    <div class="col-md-5">
+
+                <!-- Row 1: คำขอ + ประเภทเอกสาร + แหล่งที่มา -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
                         <label class="form-label">เลขที่คำขออนุญาต <span class="text-danger">*</span></label>
                         <div class="input-group input-group-sm">
-                            <input type="text" class="form-control" id="docRequestNo" required placeholder="เลขที่คำขอ" />
-                            <button class="btn btn-outline-primary" type="button">ค้นหา</button>
+                            <input type="text" class="form-control" id="mReqNo" placeholder="เลขที่คำขอ" />
+                            <button class="btn btn-outline-primary" type="button" onclick="loadLicenseFromRequest()">
+                                <i class="ri ri-search-line"></i>
+                            </button>
                         </div>
                     </div>
                     <div class="col-md-4">
+                        <label class="form-label">เลขที่ใบอนุญาต (อ้างอิง)</label>
+                        <input type="text" class="form-control form-control-sm bg-light" id="mLicenseNo" readonly placeholder="(ดึงอัตโนมัติ)" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">รูปแบบ</label>
+                        <input type="text" class="form-control form-control-sm bg-light" id="mMode" readonly placeholder="(ดึงอัตโนมัติ)" />
+                    </div>
+                    <div class="col-md-5">
                         <label class="form-label">ประเภทเอกสาร <span class="text-danger">*</span></label>
-                        <select class="form-select form-select-sm" id="docType" required>
+                        <select class="form-select form-select-sm" id="mDocType">
                             <option value="">-- เลือกประเภทเอกสาร --</option>
                         </select>
                     </div>
-                    <div class="col-md-3">
-                        <label class="form-label">แหล่งที่มาของเอกสาร</label>
-                        <select class="form-select form-select-sm" id="docSource" onchange="toggleDocSource(this.value)">
-                            <option value="manual">แนบเอง</option>
+                    <div class="col-md-4">
+                        <label class="form-label">แหล่งที่มา / วิธีรับเอกสาร</label>
+                        <select class="form-select form-select-sm" id="mSource" onchange="onSourceChange(this.value)">
+                            <option value="manual">แนบเอง (Manual)</option>
                             <option value="nsw">THAI NSW</option>
-                            <option value="atiga">ATIGA e-Form D</option>
-                            <option value="notification">Notification (เรือต่างประเทศ)</option>
-                            <option value="stowage">Stowage Plan</option>
-                            <option value="pi">PI (ระบบควบคุมเรือประมง)</option>
+                            <option value="atiga">ATIGA e-Form D — นำเข้า / นำผ่าน (NSW / หน่วยงาน / ประเทศต้นทาง)</option>
+                            <option value="notification">Notification — เรือต่างประเทศ</option>
+                            <option value="stowage">ผังเรือ (Stowage Plan) — เรือประมงชักธงไทย</option>
+                            <option value="pi">เลขที่ PI — ระบบควบคุมเรือประมง (FVEEC)</option>
                         </select>
                     </div>
+                    <div class="col-md-3">
+                        <label class="form-label">ขั้นตอนการยื่น</label>
+                        <select class="form-select form-select-sm" id="mStep">
+                            <option value="request">ขั้นตอนคำขอ</option>
+                            <option value="post_license">หลังออกใบอนุญาต (ก่อน RMBS1)</option>
+                        </select>
+                    </div>
+                </div>
 
-                    <!-- NSW fields -->
-                    <div class="col-md-5" id="docNswGroup" style="display:none;">
-                        <label class="form-label">เลขที่เอกสาร (NSW)</label>
-                        <div class="input-group input-group-sm">
-                            <input type="text" class="form-control" id="docNswNo" placeholder="เลขที่เอกสาร NSW" />
-                            <button class="btn btn-outline-info" type="button">ดึงข้อมูล</button>
+                <!-- Dynamic Source Fields -->
+                <!-- NSW -->
+                <div id="grpNsw" class="border rounded p-3 mb-3 bg-light-subtle" style="display:none;">
+                    <h6 class="small fw-bold text-info mb-2"><i class="ri ri-links-line me-1"></i>THAI NSW — รับเอกสารจากระบบ NSW</h6>
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <label class="form-label form-label-sm">เลขที่เอกสาร (NSW Reference No.)</label>
+                            <div class="input-group input-group-sm">
+                                <input type="text" class="form-control" id="mNswNo" placeholder="NSW Reference No." />
+                                <button class="btn btn-info text-white" type="button" onclick="pullFromNsw()">ดึงข้อมูล NSW</button>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label form-label-sm">สถานะเชื่อมโยง NSW</label>
+                            <input type="text" class="form-control form-control-sm bg-light" id="mNswStatus" readonly value="ยังไม่ได้เชื่อมโยง" />
                         </div>
                     </div>
+                    <div class="row g-2 mt-1" id="grpNswResult" style="display:none;">
+                        <div class="col-md-4"><label class="form-label form-label-sm">ประเทศต้นทาง</label><input type="text" class="form-control form-control-sm bg-light" id="mNswCountry" readonly /></div>
+                        <div class="col-md-4"><label class="form-label form-label-sm">วันที่ออกเอกสาร (NSW)</label><input type="text" class="form-control form-control-sm bg-light" id="mNswDate" readonly /></div>
+                        <div class="col-md-4"><label class="form-label form-label-sm">หน่วยงานออกเอกสาร (NSW)</label><input type="text" class="form-control form-control-sm bg-light" id="mNswIssuer" readonly /></div>
+                    </div>
+                </div>
 
-                    <!-- Notification fields -->
-                    <div class="col-md-5" id="docNotifGroup" style="display:none;">
-                        <label class="form-label">เลขที่ Notification</label>
-                        <div class="input-group input-group-sm">
-                            <input type="text" class="form-control" id="docNotifNo" placeholder="Notification No." />
-                            <button class="btn btn-outline-info" type="button">ดึงข้อมูล</button>
+                <!-- ATIGA -->
+                <div id="grpAtiga" class="border rounded p-3 mb-3 bg-light-subtle" style="display:none;">
+                    <h6 class="small fw-bold text-success mb-2">
+                        <i class="ri ri-global-line me-1"></i>ATIGA e-Form D / เอกสารจากต้นทาง
+                        <span class="badge bg-success ms-1" style="font-size:0.62rem;">เฉพาะ นำเข้า / นำผ่าน</span>
+                    </h6>
+                    <div class="alert alert-success py-2 mb-3 small">
+                        <i class="ri ri-information-line me-1"></i>
+                        <strong>(10)</strong> สามารถเชื่อมโยง ATIGA e-Form D และเอกสาร/ใบรับรองได้ผ่าน THAI NSW, จากหน่วยงานผู้ออกเอกสาร หรือจากประเทศต้นทาง (ถ้ามี)
+                    </div>
+                    <!-- Channel selector -->
+                    <div class="mb-3">
+                        <label class="form-label form-label-sm fw-bold">ช่องทางเชื่อมโยง</label>
+                        <div class="d-flex gap-3 flex-wrap">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="atigaSource" id="atigaSrcNsw" value="nsw" checked onchange="onAtigaSourceChange(this.value)" />
+                                <label class="form-check-label small" for="atigaSrcNsw">
+                                    <i class="ri ri-links-line text-info me-1"></i>ผ่าน THAI NSW
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="atigaSource" id="atigaSrcAgency" value="agency" onchange="onAtigaSourceChange(this.value)" />
+                                <label class="form-check-label small" for="atigaSrcAgency">
+                                    <i class="ri ri-government-line text-primary me-1"></i>จากหน่วยงานผู้ออกเอกสาร
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="atigaSource" id="atigaSrcCountry" value="country" onchange="onAtigaSourceChange(this.value)" />
+                                <label class="form-check-label small" for="atigaSrcCountry">
+                                    <i class="ri ri-map-pin-line text-warning me-1"></i>จากประเทศต้นทาง
+                                </label>
+                            </div>
                         </div>
                     </div>
-
-                    <!-- Stowage Plan fields -->
-                    <div class="col-md-5" id="docStowageGroup" style="display:none;">
-                        <label class="form-label">เลขที่ผังเรือ (Stowage Plan)</label>
-                        <div class="input-group input-group-sm">
-                            <input type="text" class="form-control" id="docStowageNo" placeholder="Stowage Plan No." />
-                            <button class="btn btn-outline-info" type="button">ดึงข้อมูล</button>
+                    <!-- Panel: THAI NSW -->
+                    <div id="atigaPanelNsw">
+                        <div class="row g-2">
+                            <div class="col-md-5">
+                                <label class="form-label form-label-sm">เลขที่ Form D / NSW Ref <span class="text-danger">*</span></label>
+                                <div class="input-group input-group-sm">
+                                    <input type="text" class="form-control" id="mAtigaNo" placeholder="เลขที่ e-Form D / NSW Ref" />
+                                    <button class="btn btn-success text-white" type="button" onclick="pullFromAtigaNsw()">
+                                        <i class="ri ri-download-cloud-line me-1"></i>ดึง NSW
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label form-label-sm">ประเทศต้นทาง</label>
+                                <select class="form-select form-select-sm" id="mAtigaCountry">
+                                    <option value="">-- เลือกประเทศ --</option>
+                                    <option>เวียดนาม</option><option>อินโดนีเซีย</option><option>มาเลเซีย</option>
+                                    <option>ฟิลิปปินส์</option><option>เมียนมาร์</option><option>กัมพูชา</option>
+                                    <option>ลาว</option><option>สิงคโปร์</option><option>บรูไน</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label form-label-sm">วันที่ออกเอกสาร</label>
+                                <input type="date" class="form-control form-control-sm" id="mAtigaDate" />
+                            </div>
+                        </div>
+                        <div id="atigaNswResult" class="mt-2 d-none">
+                            <div class="alert alert-success py-2 small mb-0">
+                                <i class="ri ri-checkbox-circle-line me-1"></i>เชื่อมโยง THAI NSW สำเร็จ — <strong id="atigaNswStatus"></strong>
+                            </div>
                         </div>
                     </div>
-
-                    <!-- PI fields -->
-                    <div class="col-md-5" id="docPiGroup" style="display:none;">
-                        <label class="form-label">เลขที่ PI (ระบบควบคุมการเข้าออกเรือประมง)</label>
-                        <div class="input-group input-group-sm">
-                            <input type="text" class="form-control" id="docPiNo" placeholder="PI No." />
-                            <button class="btn btn-outline-info" type="button">เชื่อมโยงข้อมูล</button>
+                    <!-- Panel: Issuing Agency -->
+                    <div id="atigaPanelAgency" style="display:none;">
+                        <div class="row g-2">
+                            <div class="col-md-4">
+                                <label class="form-label form-label-sm">หน่วยงานผู้ออกเอกสาร <span class="text-danger">*</span></label>
+                                <select class="form-select form-select-sm" id="mAtigaAgencyOrg">
+                                    <option value="">-- เลือกหน่วยงาน --</option>
+                                    <option>Ministry of Fisheries, Vietnam (MARD)</option>
+                                    <option>Bureau of Fisheries and Aquatic Resources (BFAR), Philippines</option>
+                                    <option>Directorate General of Marine and Fisheries (DKP), Indonesia</option>
+                                    <option>Department of Fisheries, Malaysia (DoF MY)</option>
+                                    <option>Department of Fisheries, Myanmar</option>
+                                    <option>Fisheries Administration, Cambodia</option>
+                                    <option>Department of Fisheries, Laos</option>
+                                    <option>หน่วยงานอื่นๆ / Other</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label form-label-sm">เลขที่เอกสาร (จากหน่วยงาน)</label>
+                                <input type="text" class="form-control form-control-sm" id="mAtigaAgencyDocNo" placeholder="เลขที่เอกสาร" />
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label form-label-sm">วันที่ออกเอกสาร</label>
+                                <input type="date" class="form-control form-control-sm" id="mAtigaAgencyDate" />
+                            </div>
+                            <div class="col-md-2 d-flex align-items-end">
+                                <button class="btn btn-sm btn-primary w-100" type="button" onclick="pullFromAtigaAgency()">
+                                    <i class="ri ri-search-line me-1"></i>ตรวจสอบ
+                                </button>
+                            </div>
                         </div>
                     </div>
-
-                    <div class="col-md-5">
-                        <label class="form-label">เลขที่เอกสาร</label>
-                        <input type="text" class="form-control form-control-sm" id="docNo" placeholder="เลขที่เอกสาร" />
+                    <!-- Panel: Origin Country -->
+                    <div id="atigaPanelCountry" style="display:none;">
+                        <div class="row g-2">
+                            <div class="col-md-3">
+                                <label class="form-label form-label-sm">ประเทศต้นทาง <span class="text-danger">*</span></label>
+                                <select class="form-select form-select-sm" id="mAtigaOriginCountry">
+                                    <option value="">-- เลือกประเทศ --</option>
+                                    <option>เวียดนาม</option><option>อินโดนีเซีย</option><option>มาเลเซีย</option>
+                                    <option>ฟิลิปปินส์</option><option>เมียนมาร์</option><option>กัมพูชา</option>
+                                    <option>ลาว</option><option>สิงคโปร์</option><option>บรูไน</option>
+                                    <option>จีน</option><option>ญี่ปุ่น</option><option>เกาหลีใต้</option><option>อื่นๆ</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label form-label-sm">ระบบ/ช่องทาง NSW ของประเทศต้นทาง</label>
+                                <input type="text" class="form-control form-control-sm" id="mAtigaOriginSystem" placeholder="เช่น VN-NSW, e-Custom ประเทศต้นทาง" />
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label form-label-sm">เลขที่เอกสาร (ต้นทาง)</label>
+                                <input type="text" class="form-control form-control-sm" id="mAtigaOriginDocNo" placeholder="เลขที่เอกสาร" />
+                            </div>
+                            <div class="col-md-2 d-flex align-items-end">
+                                <button class="btn btn-sm btn-warning w-100" type="button" onclick="pullFromAtigaCountry()">
+                                    <i class="ri ri-earth-line me-1"></i>เชื่อมโยง
+                                </button>
+                            </div>
+                        </div>
+                        <div id="atigaCountryResult" class="mt-2 d-none">
+                            <div class="alert alert-warning py-2 small mb-0">
+                                <i class="ri ri-information-line me-1"></i>ดึงข้อมูลจากประเทศต้นทางสำเร็จ — <strong id="atigaCountryStatus"></strong>
+                            </div>
+                        </div>
                     </div>
+                </div>
+
+                <!-- Notification (เรือต่างประเทศ) -->
+                <div id="grpNotif" class="border rounded p-3 mb-3 bg-light-subtle" style="display:none;">
+                    <h6 class="small fw-bold text-warning mb-2"><i class="ri ri-ship-line me-1"></i>Notification — นำเข้า/นำผ่าน ทางเรือต่างประเทศ</h6>
+                    <div class="row g-2">
+                        <div class="col-md-5">
+                            <label class="form-label form-label-sm">เลขที่ Notification <span class="text-danger">*</span></label>
+                            <div class="input-group input-group-sm">
+                                <input type="text" class="form-control" id="mNotifNo" placeholder="Notification No." />
+                                <button class="btn btn-warning" type="button" onclick="pullFromNotif()">ดึงข้อมูล</button>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label form-label-sm">ชื่อเรือ</label>
+                            <input type="text" class="form-control form-control-sm bg-light" id="mNotifVessel" readonly placeholder="(ดึงอัตโนมัติ)" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label form-label-sm">ธงชาติ</label>
+                            <input type="text" class="form-control form-control-sm bg-light" id="mNotifFlag" readonly placeholder="(ดึงอัตโนมัติ)" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stowage Plan -->
+                <div id="grpStowage" class="border rounded p-3 mb-3 bg-light-subtle" style="display:none;">
+                    <h6 class="small fw-bold text-secondary mb-2"><i class="ri ri-draft-line me-1"></i>ผังเรือ (Stowage Plan) — เรือประมงชักธงไทย</h6>
+                    <div class="row g-2">
+                        <div class="col-md-5">
+                            <label class="form-label form-label-sm">เลขที่ผังเรือ (Stowage Plan No.) <span class="text-danger">*</span></label>
+                            <div class="input-group input-group-sm">
+                                <input type="text" class="form-control" id="mStowageNo" placeholder="Stowage Plan No." />
+                                <button class="btn btn-secondary text-white" type="button" onclick="pullFromStowage()">ดึงข้อมูล</button>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label form-label-sm">ชื่อเรือ</label>
+                            <input type="text" class="form-control form-control-sm bg-light" id="mStowageVessel" readonly placeholder="(ดึงอัตโนมัติ)" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label form-label-sm">วันที่เอกสาร</label>
+                            <input type="text" class="form-control form-control-sm bg-light" id="mStowageDate" readonly placeholder="(ดึงอัตโนมัติ)" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PI -->
+                <div id="grpPi" class="border rounded p-3 mb-3 bg-light-subtle" style="display:none;">
+                    <h6 class="small fw-bold text-danger mb-2"><i class="ri ri-anchor-line me-1"></i>เลขที่ PI — เชื่อมโยงระบบควบคุมการเข้าออกเรือประมง (FVEEC)</h6>
+                    <div class="alert alert-warning py-2 mb-2 small">
+                        <i class="ri ri-information-line me-1"></i>
+                        ใช้สำหรับ: เรือประมงชักธงไทย (เรือขนถ่ายไทย) / เรือประมงไทยทำประมงนอกน่านน้ำ / เรือประมงไทยทำประมงนอกน่านน้ำ
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-md-5">
+                            <label class="form-label form-label-sm">เลขที่ PI <span class="text-danger">*</span></label>
+                            <div class="input-group input-group-sm">
+                                <input type="text" class="form-control" id="mPiNo" placeholder="PI No." />
+                                <button class="btn btn-danger text-white" type="button" onclick="pullFromPi()">เชื่อมโยง FVEEC</button>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label form-label-sm">ชื่อเรือ</label>
+                            <input type="text" class="form-control form-control-sm bg-light" id="mPiVessel" readonly placeholder="(ดึงอัตโนมัติ)" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label form-label-sm">ทะเบียนเรือ</label>
+                            <input type="text" class="form-control form-control-sm bg-light" id="mPiReg" readonly placeholder="(ดึงอัตโนมัติ)" />
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="my-3" />
+
+                <!-- Common Document Fields -->
+                <div class="row g-3">
                     <div class="col-md-4">
-                        <label class="form-label">หน่วยงานผู้ออกเอกสาร</label>
-                        <select class="form-select form-select-sm" id="issuingOrg">
+                        <label class="form-label">เลขที่เอกสาร</label>
+                        <input type="text" class="form-control form-control-sm" id="mDocNo" placeholder="เลขที่เอกสาร" />
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label">หน่วยงานผู้ออกเอกสาร (ต่างประเทศ)</label>
+                        <select class="form-select form-select-sm" id="mIssuingOrg">
                             <option value="">-- เลือกหน่วยงาน --</option>
                         </select>
                     </div>
                     <div class="col-md-3">
                         <label class="form-label">วันที่ออกเอกสาร</label>
-                        <input type="date" class="form-control form-control-sm" id="docIssueDate" />
+                        <input type="date" class="form-control form-control-sm" id="mIssueDate" />
                     </div>
-
-                    <!-- ATIGA fields -->
-                    <div class="col-12" id="docAtigaGroup" style="display:none;">
-                        <div class="alert alert-info py-2 mb-0">
-                            <i class="ri-information-line me-1"></i>
-                            ระบบจะเชื่อมโยงข้อมูล ATIGA e-Form D ผ่าน THAI NSW หรือจากหน่วยงานผู้ออกเอกสาร/ประเทศต้นทางโดยอัตโนมัติ
-                        </div>
+                    <div class="col-md-3">
+                        <label class="form-label">วันหมดอายุเอกสาร</label>
+                        <input type="date" class="form-control form-control-sm" id="mExpireDate" />
                     </div>
-
-                    <div class="col-12" id="docFileGroup">
+                    <div class="col-md-9">
                         <label class="form-label">แนบไฟล์เอกสาร</label>
-                        <input type="file" class="form-control form-control-sm" id="docFile" accept=".pdf,.jpg,.jpeg,.png" />
+                        <input type="file" class="form-control form-control-sm" id="mFile" accept=".pdf,.jpg,.jpeg,.png" />
                         <small class="text-muted">รองรับ PDF, JPG, PNG (สูงสุด 10 MB)</small>
                     </div>
                     <div class="col-12">
                         <label class="form-label">หมายเหตุ</label>
-                        <textarea class="form-control form-control-sm" id="docRemark" rows="2"></textarea>
+                        <textarea class="form-control form-control-sm" id="mRemark" rows="2" placeholder="หมายเหตุเพิ่มเติม..."></textarea>
                     </div>
                 </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
                 <button type="button" class="btn btn-primary" onclick="saveDoc()">
-                    <i class="ri-save-line me-1"></i>บันทึก
+                    <i class="ri ri-save-line me-1"></i>บันทึก
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal fade" id="detailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h6 class="modal-title"><i class="ri ri-file-info-line me-1"></i>รายละเอียดเอกสารประกอบ</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="detailContent"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">ปิด</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== Amendment Request Modal (ข้อ 9) ===== -->
+<div class="modal fade" id="amendModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-label-success">
+                <h5 class="modal-title text-success">
+                    <i class="ri ri-file-edit-line me-1"></i>ยื่นขอแก้ไข/เพิ่มเติมเอกสารประกอบ (กรณีนำเข้า)
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Info banner -->
+                <div class="alert alert-info d-flex gap-2 py-2 mb-3 small">
+                    <i class="ri ri-information-line fs-5 flex-shrink-0 mt-1"></i>
+                    <div>
+                        <strong>ขอบเขตการแก้ไข (ข้อ 9):</strong>
+                        สามารถยื่นขอแก้ไข/กรอกข้อมูลเพิ่มเติมเอกสารประกอบการนำเข้าได้
+                        <strong>ตั้งแต่ขั้นตอนเมื่อออกใบอนุญาต จนถึงก่อนการจัดทำ RMBS1 NO-PS</strong>
+                    </div>
+                </div>
+                <!-- Request Info -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label">เลขที่คำขออนุญาต</label>
+                        <input type="text" class="form-control form-control-sm bg-light" id="amendReqNo" readonly />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">เลขที่ใบอนุญาต</label>
+                        <input type="text" class="form-control form-control-sm bg-light" id="amendLicenseNo" readonly />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">รูปแบบ</label>
+                        <input type="text" class="form-control form-control-sm bg-light" id="amendMode" readonly value="นำเข้า" />
+                    </div>
+                </div>
+                <!-- Stage indicator -->
+                <div class="card border-warning mb-3">
+                    <div class="card-body py-2 px-3">
+                        <div class="d-flex align-items-center gap-2 small flex-wrap">
+                            <i class="ri ri-time-line text-warning fs-5"></i>
+                            <strong class="text-warning">ขั้นตอนปัจจุบัน:</strong>
+                            <span class="badge bg-warning">หลังออกใบอนุญาต (ก่อน RMBS1 NO-PS)</span>
+                            <span class="text-muted">— เปิดรับการแก้ไข/เพิ่มเติมเอกสาร</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Existing docs -->
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <h6 class="mb-0 small fw-bold"><i class="ri ri-file-list-3-line me-1 text-muted"></i>เอกสารประกอบที่บันทึกไว้แล้ว</h6>
+                    <button type="button" class="btn btn-sm btn-success" onclick="addAmendDoc()">
+                        <i class="ri ri-add-line me-1"></i>เพิ่มเอกสาร (ขั้นหลังออกใบอนุญาต)
+                    </button>
+                </div>
+                <div class="table-responsive mb-3">
+                    <table class="table table-bordered table-sm mb-0" style="font-size:0.81rem;" id="amendDocsTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="text-center" style="width:35px;">#</th>
+                                <th style="min-width:155px;">ประเภทเอกสาร</th>
+                                <th style="min-width:130px;">เลขที่เอกสาร</th>
+                                <th style="min-width:170px;">หน่วยงานผู้ออก</th>
+                                <th class="text-center" style="width:100px;">แหล่งที่มา</th>
+                                <th class="text-center" style="width:95px;">ขั้นตอน</th>
+                                <th class="text-center" style="width:95px;">วันที่บันทึก</th>
+                            </tr>
+                        </thead>
+                        <tbody id="amendDocsBody"></tbody>
+                    </table>
+                </div>
+                <!-- Amendment reason -->
+                <div class="row g-2">
+                    <div class="col-12">
+                        <label class="form-label">เหตุผล / คำอธิบายการแก้ไข <span class="text-danger">*</span></label>
+                        <textarea class="form-control form-control-sm" id="amendReason" rows="2"
+                            placeholder="ระบุเหตุผลในการยื่นขอแก้ไข/เพิ่มเติมเอกสาร..."></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">ปิด</button>
+                <button type="button" class="btn btn-success btn-sm" onclick="submitAmendment()">
+                    <i class="ri ri-send-plane-line me-1"></i>ยื่นขอแก้ไข
                 </button>
             </div>
         </div>
@@ -222,26 +615,394 @@
 
 @section PageScripts {
     <script>
-        function toggleDocSource(val) {
-            const groups = ['nsw','Notif','Stowage','Pi','Atiga','File'];
-            groups.forEach(g => {
-                const el = document.getElementById('doc' + g.charAt(0).toUpperCase() + g.slice(1) + 'Group');
-                if (el) el.style.display = 'none';
-            });
-            const map = { nsw: 'docNswGroup', notification: 'docNotifGroup', stowage: 'docStowageGroup', pi: 'docPiGroup', atiga: 'docAtigaGroup' };
-            if (map[val]) document.getElementById(map[val]).style.display = '';
-            if (val !== 'atiga') {
-                const fg = document.getElementById('docFileGroup');
-                if (fg) fg.style.display = '';
+        // ---- ข้อมูลอ้างอิง ----
+        const docTypes = [
+            'Bill of Lading / Air Waybill', 'Invoice', 'Packing List',
+            'Health Certificate', 'Phytosanitary Certificate',
+            'Certificate of Origin', 'CITES Permit (นำเข้า)', 'CITES Permit (ส่งออก)',
+            'ATIGA e-Form D', 'Sanitary Certificate',
+            'ใบรับรองจากกรมประมงต่างประเทศ', 'หนังสือรับรองการประมง',
+            'Notification (เรือต่างประเทศ)', 'Stowage Plan (ผังเรือ)',
+            'PI (ใบรายงานการเข้าออกเรือประมง)', 'หนังสือกำกับสัตว์น้ำ (IMD)',
+            'หนังสือกำกับการซื้อขาย (IMPD)', 'เอกสารอื่นๆ'
+        ];
+
+        const foreignOrgs = [
+            'Ministry of Fisheries, Vietnam (MARD)',
+            'Bureau of Fisheries and Aquatic Resources (BFAR), Philippines',
+            'Directorate General of Marine and Fisheries (DKP), Indonesia',
+            'Department of Fisheries, Malaysia (DoF MY)',
+            'Department of Fisheries, Myanmar',
+            'Fisheries Administration, Cambodia',
+            'CITES Management Authority, Thailand',
+            'CITES Secretariat, Switzerland',
+            'Food and Agriculture Organization (FAO)',
+            'Department of Fisheries, Laos',
+            'Department of Fisheries, Brunei',
+            'Agri-Food and Veterinary Authority, Singapore',
+            'กรมประมง ประเทศไทย (DOF)',
+            'หน่วยงานอื่นๆ / Other'
+        ];
+
+        const mockData = [
+            {
+                id: 1, reqNo: 'REQ-6801-00123', licenseNo: 'IMP-6801-12345',
+                mode: 'นำเข้า', docType: 'Health Certificate',
+                docNo: 'HC-VN-2026-0087', issuer: 'Ministry of Fisheries, Vietnam (MARD)',
+                source: 'nsw', nswRef: 'NSW-TH-2026-11234', issueDate: '2026-01-08',
+                recordDate: '2026-01-10', hasFile: true, step: 'request',
+                piNo: '', notifNo: '', stowageNo: '',
+                atigaNo: '', remark: 'รับผ่าน NSW ระบบ SINGLE WINDOW'
+            },
+            {
+                id: 2, reqNo: 'REQ-6801-00123', licenseNo: 'IMP-6801-12345',
+                mode: 'นำเข้า', docType: 'ATIGA e-Form D',
+                docNo: 'FD-VN-2026-00045', issuer: 'Ministry of Fisheries, Vietnam (MARD)',
+                source: 'atiga', nswRef: '', issueDate: '2026-01-07',
+                recordDate: '2026-01-10', hasFile: false, step: 'request',
+                piNo: '', notifNo: '', stowageNo: '', atigaNo: 'FD-VN-2026-00045',
+                remark: 'เชื่อมโยง ATIGA e-Form D ผ่าน THAI NSW'
+            },
+            {
+                id: 3, reqNo: 'REQ-6801-00145', licenseNo: 'TRA-6801-00089',
+                mode: 'นำผ่าน', docType: 'Notification (เรือต่างประเทศ)',
+                docNo: 'NOTIF-6801-0056', issuer: 'Bureau of Fisheries and Aquatic Resources (BFAR), Philippines',
+                source: 'notification', nswRef: '', issueDate: '2026-01-18',
+                recordDate: '2026-01-20', hasFile: false, step: 'request',
+                piNo: '', notifNo: 'NOTIF-6801-0056', stowageNo: '', atigaNo: '',
+                remark: 'เรือต่างประเทศ ชื่อเรือ MV Pacific Star'
+            },
+            {
+                id: 4, reqNo: 'REQ-6801-00145', licenseNo: 'TRA-6801-00089',
+                mode: 'นำผ่าน', docType: 'Stowage Plan (ผังเรือ)',
+                docNo: 'SP-6801-0012', issuer: 'กรมประมง ประเทศไทย (DOF)',
+                source: 'stowage', nswRef: '', issueDate: '2026-01-18',
+                recordDate: '2026-01-20', hasFile: true, step: 'request',
+                piNo: '', notifNo: '', stowageNo: 'SP-6801-0012', atigaNo: '',
+                remark: 'เรือประมงชักธงไทย ผังเรือขนถ่าย'
+            },
+            {
+                id: 5, reqNo: 'REQ-6802-00201', licenseNo: 'IMP-6802-00210',
+                mode: 'นำเข้า', docType: 'PI (ใบรายงานการเข้าออกเรือประมง)',
+                docNo: 'PI-6802-0099', issuer: 'กรมประมง ประเทศไทย (DOF)',
+                source: 'pi', nswRef: '', issueDate: '2026-02-05',
+                recordDate: '2026-02-06', hasFile: false, step: 'request',
+                piNo: 'PI-6802-0099', notifNo: '', stowageNo: '', atigaNo: '',
+                remark: 'เชื่อมโยง FVEEC — เรือประมงไทยทำประมงนอกน่านน้ำ'
+            },
+            {
+                id: 6, reqNo: 'REQ-6802-00201', licenseNo: 'IMP-6802-00210',
+                mode: 'นำเข้า', docType: 'CITES Permit (นำเข้า)',
+                docNo: 'CITES-TH-2026-00312', issuer: 'CITES Management Authority, Thailand',
+                source: 'manual', nswRef: '', issueDate: '2026-02-01',
+                recordDate: '2026-02-06', hasFile: true, step: 'request',
+                piNo: '', notifNo: '', stowageNo: '', atigaNo: '',
+                remark: 'แนบสำเนาเอกสาร CITES'
+            },
+            {
+                id: 7, reqNo: 'REQ-6802-00201', licenseNo: 'IMP-6802-00210',
+                mode: 'นำเข้า', docType: 'Invoice',
+                docNo: 'INV-VN-2026-1188', issuer: 'Ministry of Fisheries, Vietnam (MARD)',
+                source: 'manual', nswRef: '', issueDate: '2026-02-03',
+                recordDate: '2026-02-10', hasFile: true, step: 'post_license',
+                piNo: '', notifNo: '', stowageNo: '', atigaNo: '',
+                remark: 'ยื่นขอแก้ไขเพิ่มเติม — หลังออกใบอนุญาต (ก่อน RMBS1)'
             }
+        ];
+
+        let filteredData = [...mockData];
+        let editId = null;
+
+        const sourceCfg = {
+            nsw:          { label: 'THAI NSW',      cls: 'bg-info text-white'       },
+            atiga:        { label: 'ATIGA e-Form D', cls: 'bg-success text-white'   },
+            notification: { label: 'Notification',   cls: 'bg-warning'              },
+            stowage:      { label: 'Stowage Plan',   cls: 'bg-secondary text-white' },
+            pi:           { label: 'PI (FVEEC)',      cls: 'bg-danger text-white'    },
+            manual:       { label: 'แนบเอง',          cls: 'bg-light border'        }
+        };
+
+        const stepCfg = {
+            request:      { label: 'ขั้นคำขอ',               cls: 'bg-primary text-white' },
+            post_license: { label: 'หลังออกใบอนุญาต',         cls: 'bg-warning'           }
+        };
+
+        function renderTable(data) {
+            const tbody = document.getElementById('docTableBody');
+            if (!data.length) {
+                tbody.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-4">ไม่พบข้อมูล</td></tr>';
+                return;
+            }
+            tbody.innerHTML = data.map((r, i) => {
+                const sc = sourceCfg[r.source] || { label: r.source, cls: 'bg-light' };
+                const file = r.hasFile
+                    ? '<a href="#" class="text-primary" title="ดาวน์โหลด"><i class="ri ri-file-download-line"></i></a>'
+                    : '<span class="text-muted small">-</span>';
+                return `<tr>
+                    <td class="text-center">${i + 1}</td>
+                    <td>
+                        <strong class="small">${r.reqNo}</strong><br/>
+                        <small class="text-muted">${r.licenseNo} | ${r.mode}</small>
+                        ${r.step === 'post_license' ? '<br/><span class="badge bg-warning" style="font-size:0.65rem;">หลังออกใบอนุญาต</span>' : ''}
+                    </td>
+                    <td>${r.docType}</td>
+                    <td class="small">
+                        ${r.docNo}
+                        ${r.notifNo ? '<br/><span class="text-muted" style="font-size:0.7rem;">Notif: ' + r.notifNo + '</span>' : ''}
+                        ${r.stowageNo ? '<br/><span class="text-muted" style="font-size:0.7rem;">Stowage: ' + r.stowageNo + '</span>' : ''}
+                        ${r.piNo ? '<br/><span class="text-muted" style="font-size:0.7rem;">PI: ' + r.piNo + '</span>' : ''}
+                        ${r.atigaNo ? '<br/><span class="text-muted" style="font-size:0.7rem;">ATIGA: ' + r.atigaNo + '</span>' : ''}
+                    </td>
+                    <td class="small">${r.issuer}</td>
+                    <td class="text-center"><span class="badge source-badge ${sc.cls}">${sc.label}</span></td>
+                    <td class="text-center">${file}</td>
+                    <td class="text-center small">${formatDate(r.recordDate)}</td>
+                    <td class="text-center">
+                        <div class="d-flex gap-1 justify-content-center flex-wrap">
+                            <button class="btn btn-xs btn-outline-info"    onclick="showDetail(${r.id})"  title="\u0e23\u0e32\u0e22\u0e25\u0e30\u0e40\u0e2d\u0e35\u0e22ด"><i class="ri ri-eye-line"></i></button>
+                            <button class="btn btn-xs btn-outline-primary" onclick="editDoc(${r.id})"     title="\u0e41\u0e01\u0e49\u0e44\u0e02"><i class="ri ri-edit-line"></i></button>
+                            ${r.mode === '\u0e19\u0e33\u0e40\u0e02\u0e49\u0e32' ? '<button class="btn btn-xs btn-success" onclick="openAmendment(\'' + r.reqNo + '\',\'' + r.licenseNo + '\')" title="\u0e22\u0e37\u0e48\u0e19\u0e02\u0e2d\u0e41\u0e01\u0e49\u0e44\u0e02/\u0e40\u0e1e\u0e34\u0e48\u0e21\u0e40\u0e15\u0e34\u0e21 (\u0e2b\u0e25\u0e31\u0e07\u0e2d\u0e2d\u0e01\u0e43\u0e1a\u0e2d\u0e19\u0e38\u0e0d\u0e32\u0e15)"><i class="ri ri-file-edit-line"></i></button>' : ''}
+                            <button class="btn btn-xs btn-outline-danger"  onclick="deleteDoc(${r.id})"   title="\u0e25\u0e1a"><i class="ri ri-delete-bin-line"></i></button>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
         }
-        function searchDocs() { /* TODO */ }
+
+        function updateStats() {
+            document.getElementById('statTotal').textContent   = mockData.length;
+            document.getElementById('statNsw').textContent     = mockData.filter(r => r.source === 'nsw').length;
+            document.getElementById('statAtiga').textContent   = mockData.filter(r => r.source === 'atiga').length;
+            document.getElementById('statShip').textContent    = mockData.filter(r => ['notification','stowage','pi'].includes(r.source)).length;
+            document.getElementById('statManual').textContent  = mockData.filter(r => r.source === 'manual').length;
+        }
+
+        function formatDate(d) {
+            if (!d) return '-';
+            const p = d.split('-');
+            return `${p[2]}/${p[1]}/${+p[0] + 543}`;
+        }
+
+        function applySearch() {
+            const reqNo    = document.getElementById('searchRequestNo').value.toLowerCase().trim();
+            const licNo    = document.getElementById('searchLicenseNo').value.toLowerCase().trim();
+            const dtype    = document.getElementById('searchDocType').value;
+            const src      = document.getElementById('searchSource').value;
+            const step     = document.getElementById('searchStep').value;
+            const notifNo  = document.getElementById('searchNotifNo').value.toLowerCase().trim();
+            const piNo     = document.getElementById('searchPiNo').value.toLowerCase().trim();
+            const stowNo   = document.getElementById('searchStowageNo').value.toLowerCase().trim();
+
+            filteredData = mockData.filter(r => {
+                if (reqNo   && !r.reqNo.toLowerCase().includes(reqNo))       return false;
+                if (licNo   && !r.licenseNo.toLowerCase().includes(licNo))   return false;
+                if (dtype   && r.docType !== dtype)                          return false;
+                if (src     && r.source !== src)                             return false;
+                if (step    && r.step !== step)                              return false;
+                if (notifNo && !r.notifNo.toLowerCase().includes(notifNo))   return false;
+                if (piNo    && !r.piNo.toLowerCase().includes(piNo))         return false;
+                if (stowNo  && !r.stowageNo.toLowerCase().includes(stowNo))  return false;
+                return true;
+            });
+            renderTable(filteredData);
+        }
+
         function clearSearch() {
-            ['searchRequestNo','searchLicenseNo','searchNotificationNo','searchPiNo','searchStowagePlan'].forEach(id => document.getElementById(id).value = '');
-            ['searchDocType','searchDocSource'].forEach(id => document.getElementById(id).value = '');
+            ['searchRequestNo','searchLicenseNo','searchNotifNo','searchPiNo','searchStowageNo']
+                .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+            ['searchDocType','searchSource','searchStep'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+            filteredData = [...mockData];
+            renderTable(filteredData);
         }
+
+        function onSourceChange(val) {
+            ['grpNsw','grpAtiga','grpNotif','grpStowage','grpPi']
+                .forEach(id => document.getElementById(id).style.display = 'none');
+            const map = { nsw: 'grpNsw', atiga: 'grpAtiga', notification: 'grpNotif', stowage: 'grpStowage', pi: 'grpPi' };
+            if (map[val]) document.getElementById(map[val]).style.display = '';
+        }
+
+        function openAddDoc() {
+            editId = null;
+            document.getElementById('docModalTitle').textContent = 'เพิ่มเอกสารประกอบ';
+            ['mReqNo','mLicenseNo','mMode','mDocNo','mRemark'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('mSource').value = 'manual';
+            onSourceChange('manual');
+            new bootstrap.Modal(document.getElementById('docModal')).show();
+        }
+
+        function editDoc(id) {
+            editId = id;
+            const r = mockData.find(x => x.id === id);
+            if (!r) return;
+            document.getElementById('docModalTitle').textContent = 'แก้ไขเอกสารประกอบ';
+            document.getElementById('mReqNo').value     = r.reqNo;
+            document.getElementById('mLicenseNo').value = r.licenseNo;
+            document.getElementById('mMode').value      = r.mode;
+            document.getElementById('mDocNo').value     = r.docNo;
+            document.getElementById('mRemark').value    = r.remark;
+            document.getElementById('mSource').value    = r.source;
+            document.getElementById('mStep').value      = r.step;
+            onSourceChange(r.source);
+            if (r.notifNo) document.getElementById('mNotifNo').value   = r.notifNo;
+            if (r.stowageNo) document.getElementById('mStowageNo').value = r.stowageNo;
+            if (r.piNo) document.getElementById('mPiNo').value         = r.piNo;
+            if (r.atigaNo) document.getElementById('mAtigaNo').value   = r.atigaNo;
+            new bootstrap.Modal(document.getElementById('docModal')).show();
+        }
+
         function saveDoc() {
-            bootstrap.Modal.getInstance(document.getElementById('addDocModal')).hide();
+            const reqNo = document.getElementById('mReqNo').value.trim();
+            if (!reqNo) { alert('กรุณาระบุเลขที่คำขออนุญาต'); return; }
+            if (editId) {
+                const r = mockData.find(x => x.id === editId);
+                if (r) { r.remark = document.getElementById('mRemark').value; r.source = document.getElementById('mSource').value; }
+            }
+            updateStats();
+            bootstrap.Modal.getInstance(document.getElementById('docModal')).hide();
         }
+
+        function deleteDoc(id) {
+            if (!confirm('ต้องการลบเอกสารนี้ใช่หรือไม่?')) return;
+            const idx = mockData.findIndex(x => x.id === id);
+            if (idx > -1) mockData.splice(idx, 1);
+            filteredData = filteredData.filter(x => x.id !== id);
+            renderTable(filteredData);
+            updateStats();
+        }
+
+        function showDetail(id) {
+            const r = mockData.find(x => x.id === id);
+            if (!r) return;
+            const sc  = sourceCfg[r.source]  || { label: r.source,  cls: 'bg-light' };
+            const stc = stepCfg[r.step]       || { label: r.step,    cls: 'bg-light' };
+            document.getElementById('detailContent').innerHTML = `
+                <div class="row g-2 small">
+                    <div class="col-6"><strong>เลขที่คำขอ:</strong><br/>${r.reqNo}</div>
+                    <div class="col-6"><strong>เลขที่ใบอนุญาต:</strong><br/>${r.licenseNo}</div>
+                    <div class="col-6"><strong>ประเภทเอกสาร:</strong><br/>${r.docType}</div>
+                    <div class="col-6"><strong>เลขที่เอกสาร:</strong><br/>${r.docNo || '-'}</div>
+                    <div class="col-6"><strong>หน่วยงานผู้ออก:</strong><br/>${r.issuer}</div>
+                    <div class="col-6"><strong>วันที่ออกเอกสาร:</strong><br/>${formatDate(r.issueDate)}</div>
+                    <div class="col-4"><strong>แหล่งที่มา:</strong><br/><span class="badge ${sc.cls}">${sc.label}</span></div>
+                    <div class="col-4"><strong>ขั้นตอน:</strong><br/><span class="badge ${stc.cls}">${stc.label}</span></div>
+                    <div class="col-4"><strong>ไฟล์แนบ:</strong><br/>${r.hasFile ? '<span class="text-success">มีไฟล์</span>' : '<span class="text-muted">ไม่มี</span>'}</div>
+                    ${r.nswRef    ? '<div class="col-6"><strong>NSW Ref:</strong><br/>' + r.nswRef + '</div>' : ''}
+                    ${r.atigaNo   ? '<div class="col-6"><strong>ATIGA e-Form D:</strong><br/>' + r.atigaNo + '</div>' : ''}
+                    ${r.notifNo   ? '<div class="col-6"><strong>Notification No.:</strong><br/>' + r.notifNo + '</div>' : ''}
+                    ${r.stowageNo ? '<div class="col-6"><strong>Stowage Plan No.:</strong><br/>' + r.stowageNo + '</div>' : ''}
+                    ${r.piNo      ? '<div class="col-6"><strong>PI No. (FVEEC):</strong><br/>' + r.piNo + '</div>' : ''}
+                    <div class="col-12"><strong>หมายเหตุ:</strong><br/>${r.remark || '-'}</div>
+                </div>`;
+            new bootstrap.Modal(document.getElementById('detailModal')).show();
+        }
+
+        // Mock pull functions
+        function loadLicenseFromRequest() { document.getElementById('mLicenseNo').value = 'IMP-6801-99999'; document.getElementById('mMode').value = '\u0e19\u0e33\u0e40\u0e02\u0e49\u0e32'; }
+        function pullFromNsw()    { document.getElementById('mNswStatus').value = '\u0e40\u0e0a\u0e37\u0e48\u0e2d\u0e21\u0e42\u0e22\u0e07\u0e41\u0e25\u0e49\u0e27 \u2713'; document.getElementById('grpNswResult').style.display=''; document.getElementById('mNswCountry').value='\u0e40\u0e27\u0e35\u0e22\u0e14\u0e19\u0e32\u0e21'; document.getElementById('mNswDate').value='10/01/2569'; document.getElementById('mNswIssuer').value='Ministry of Fisheries, Vietnam'; }
+        function pullFromNotif()  { document.getElementById('mNotifVessel').value = 'MV Pacific Star'; document.getElementById('mNotifFlag').value = '\u0e1f\u0e34\u0e25\u0e34\u0e1b\u0e1b\u0e34\u0e19\u0e2a\u0e4c'; }
+        function pullFromStowage(){ document.getElementById('mStowageVessel').value = '\u0e40\u0e23\u0e37\u0e2d \u0e2a\u0e22\u0e32\u0e21\u0e1b\u0e23\u0e30\u0e21\u0e07 1'; document.getElementById('mStowageDate').value = '20/01/2569'; }
+        function pullFromPi()     { document.getElementById('mPiVessel').value = '\u0e40\u0e23\u0e37\u0e2d \u0e44\u0e17\u0e22\u0e17\u0e30\u0e40\u0e25 5'; document.getElementById('mPiReg').value = 'TH-0056789'; }
+
+        // ===== ATIGA e-Form D — Sub-source handlers (ข้อ 10) =====
+        function onAtigaSourceChange(val) {
+            ['atigaPanelNsw', 'atigaPanelAgency', 'atigaPanelCountry']
+                .forEach(id => document.getElementById(id).style.display = 'none');
+            const map = { nsw: 'atigaPanelNsw', agency: 'atigaPanelAgency', country: 'atigaPanelCountry' };
+            if (map[val]) document.getElementById(map[val]).style.display = '';
+        }
+
+        function pullFromAtigaNsw() {
+            const no = document.getElementById('mAtigaNo').value.trim();
+            if (!no) { alert('\u0e01\u0e23\u0e38\u0e13\u0e32\u0e23\u0e30\u0e1a\u0e38\u0e40\u0e25\u0e02\u0e17\u0e35\u0e48 Form D / NSW Ref'); return; }
+            document.getElementById('atigaNswStatus').textContent = no + ' \u2014 \u0e15\u0e23\u0e27\u0e08\u0e2a\u0e2d\u0e1a\u0e41\u0e25\u0e49\u0e27 \u2713';
+            document.getElementById('atigaNswResult').classList.remove('d-none');
+        }
+
+        function pullFromAtigaAgency() {
+            const org = document.getElementById('mAtigaAgencyOrg').value;
+            if (!org) { alert('\u0e01\u0e23\u0e38\u0e13\u0e32\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e2b\u0e19\u0e48\u0e27\u0e22\u0e07\u0e32\u0e19\u0e1c\u0e39\u0e49\u0e2d\u0e2d\u0e01\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23'); return; }
+            alert('\u0e15\u0e23\u0e27\u0e08\u0e2a\u0e2d\u0e1a\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\u0e08\u0e32\u0e01\u0e2b\u0e19\u0e48\u0e27\u0e22\u0e07\u0e32\u0e19 "' + org + '" \u0e2a\u0e33\u0e40\u0e23\u0e47\u0e08 (mock)');
+        }
+
+        function pullFromAtigaCountry() {
+            const country = document.getElementById('mAtigaOriginCountry').value;
+            if (!country) { alert('\u0e01\u0e23\u0e38\u0e13\u0e32\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e1b\u0e23\u0e30\u0e40\u0e17\u0e28\u0e15\u0e49\u0e19\u0e17\u0e32\u0e07'); return; }
+            document.getElementById('atigaCountryStatus').textContent = country + ' \u2014 \u0e23\u0e31\u0e1a\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\u0e2a\u0e33\u0e40\u0e23\u0e47\u0e08 \u2713';
+            document.getElementById('atigaCountryResult').classList.remove('d-none');
+        }
+
+        // ===== Amendment Request — \u0e22\u0e37\u0e48\u0e19\u0e02\u0e2d\u0e41\u0e01\u0e49\u0e44\u0e02/\u0e40\u0e1e\u0e34\u0e48\u0e21\u0e40\u0e15\u0e34\u0e21 (\u0e02\u0e49\u0e2d 9) =====
+        let amendTargetReqNo = '';
+
+        function openAmendment(reqNo, licenseNo) {
+            amendTargetReqNo = reqNo;
+            document.getElementById('amendReqNo').value     = reqNo;
+            document.getElementById('amendLicenseNo').value = licenseNo;
+            document.getElementById('amendReason').value    = '';
+            const docs  = mockData.filter(r => r.reqNo === reqNo);
+            const tbody = document.getElementById('amendDocsBody');
+            if (!docs.length) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-2">\u0e22\u0e31\u0e07\u0e44\u0e21\u0e48\u0e21\u0e35\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\u0e43\u0e19\u0e04\u0e33\u0e02\u0e2d\u0e19\u0e35\u0e49</td></tr>';
+            } else {
+                tbody.innerHTML = docs.map((r, i) => {
+                    const sc  = sourceCfg[r.source] || { label: r.source, cls: 'bg-light' };
+                    const stc = stepCfg[r.step]     || { label: r.step,   cls: 'bg-light' };
+                    return '<tr>' +
+                        '<td class="text-center">' + (i + 1) + '</td>' +
+                        '<td>' + r.docType + '</td>' +
+                        '<td class="small">' + (r.docNo || '-') + '</td>' +
+                        '<td class="small">' + r.issuer + '</td>' +
+                        '<td class="text-center"><span class="badge source-badge ' + sc.cls + '">' + sc.label + '</span></td>' +
+                        '<td class="text-center"><span class="badge ' + stc.cls + '" style="font-size:0.65rem;">' + stc.label + '</span></td>' +
+                        '<td class="text-center small">' + formatDate(r.recordDate) + '</td>' +
+                    '</tr>';
+                }).join('');
+            }
+            new bootstrap.Modal(document.getElementById('amendModal')).show();
+        }
+
+        function addAmendDoc() {
+            bootstrap.Modal.getInstance(document.getElementById('amendModal')).hide();
+            setTimeout(() => {
+                editId = null;
+                document.getElementById('docModalTitle').textContent = '\u0e40\u0e1e\u0e34\u0e48\u0e21\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\u0e1b\u0e23\u0e30\u0e01\u0e2d\u0e1a (\u0e2b\u0e25\u0e31\u0e07\u0e2d\u0e2d\u0e01\u0e43\u0e1a\u0e2d\u0e19\u0e38\u0e0d\u0e32\u0e15 \u2014 \u0e01\u0e48\u0e2d\u0e19 RMBS1)';
+                ['mReqNo','mLicenseNo','mMode','mDocNo','mRemark'].forEach(id => document.getElementById(id).value = '');
+                document.getElementById('mReqNo').value = amendTargetReqNo;
+                const rec = mockData.find(r => r.reqNo === amendTargetReqNo);
+                if (rec) {
+                    document.getElementById('mLicenseNo').value = rec.licenseNo;
+                    document.getElementById('mMode').value      = rec.mode;
+                }
+                document.getElementById('mStep').value   = 'post_license';
+                document.getElementById('mSource').value = 'manual';
+                onSourceChange('manual');
+                new bootstrap.Modal(document.getElementById('docModal')).show();
+            }, 400);
+        }
+
+        function submitAmendment() {
+            const reason = document.getElementById('amendReason').value.trim();
+            if (!reason) { alert('\u0e01\u0e23\u0e38\u0e13\u0e32\u0e23\u0e30\u0e1a\u0e38\u0e40\u0e2b\u0e15\u0e38\u0e1c\u0e25\u0e01\u0e32\u0e23\u0e41\u0e01\u0e49\u0e44\u0e02'); return; }
+            alert('\u0e22\u0e37\u0e48\u0e19\u0e02\u0e2d\u0e41\u0e01\u0e49\u0e44\u0e02\u0e40\u0e23\u0e35\u0e22\u0e1a\u0e23\u0e49\u0e2d\u0e22\u0e41\u0e25\u0e49\u0e27 (mock)\n\u0e40\u0e25\u0e02\u0e17\u0e35\u0e48\u0e04\u0e33\u0e02\u0e2d: ' + amendTargetReqNo);
+            bootstrap.Modal.getInstance(document.getElementById('amendModal')).hide();
+        }
+
+        // ---- Populate selects ----
+        function populateSelects() {
+            ['searchDocType','mDocType'].forEach(id => {
+                const sel = document.getElementById(id);
+                if (!sel) return;
+                docTypes.forEach(t => { const o = document.createElement('option'); o.value = t; o.textContent = t; sel.appendChild(o); });
+            });
+            const orgSel = document.getElementById('mIssuingOrg');
+            foreignOrgs.forEach(o => { const el = document.createElement('option'); el.value = o; el.textContent = o; orgSel.appendChild(el); });
+        }
+
+        populateSelects();
+        renderTable(mockData);
+        updateStats();
+
+        document.getElementById('searchRequestNo').addEventListener('keydown', e => { if (e.key === 'Enter') applySearch(); });
     </script>
 }

@@ -1,0 +1,136 @@
+@{
+    ViewData["Title"] = "พิจารณาอนุมัติ %Yield";
+
+    var yieldReqs = new[] {
+        new { ReqNo="YIELD-2568-0045", Company="บจ.อาหารทะเลสยาม", Product="กุ้งต้ม IQF P&D", 
+              RequestedYield=73.2m, CurrentYield=72.5m, Diff=0.7m, SubmitDate="25/04/2568", Status="รอพิจารณา" },
+        new { ReqNo="YIELD-2568-0038", Company="หจก.สยามซีฟู้ด", Product="กุ้งต้ม HLSO", 
+              RequestedYield=78.0m, CurrentYield=75.0m, Diff=3.0m, SubmitDate="22/04/2568", Status="รอพิจารณา" },
+        new { ReqNo="YIELD-2568-0029", Company="บมจ.ไทยฟิชเชอรี่", Product="กุ้งแช่แข็ง P&D", 
+              RequestedYield=68.5m, CurrentYield=70.0m, Diff=-1.5m, SubmitDate="18/04/2568", Status="แจ้งแก้ไข" },
+    };
+}
+
+@section VendorStyles { <link rel="stylesheet" href="~/vendor/libs/select2/select2.css" /> }
+@section VendorScripts { <script src="~/vendor/libs/select2/select2.js"></script> }
+
+<h4 class="mb-1 fw-bold"><i class="ri ri-percent-line me-2 text-info"></i>พิจารณาอนุมัติ %Yield</h4>
+<p class="mb-1 text-muted small">ตรวจสอบคำขออัตราผลผลิต — แจ้งแก้ไข / ระงับ / อนุมัติ</p>
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider:'>'; font-size:.75rem;">
+        <li class="breadcrumb-item"><a asp-controller="PSDeclaration" asp-action="OfficerDashboard" class="text-primary fw-semibold">Dashboard</a></li>
+        <li class="breadcrumb-item active text-secondary">พิจารณา %Yield</li>
+    </ol>
+</nav>
+
+<div class="table-responsive mb-3">
+    <table class="table table-sm table-bordered align-middle">
+        <thead class="table-light">
+            <tr><th>เลขที่คำขอ</th><th>บริษัท</th><th>ผลิตภัณฑ์</th><th class="text-end">%Yield ขอ</th><th class="text-end">%Yield ปัจจุบัน</th><th class="text-end">ส่วนต่าง</th><th>วันที่ยื่น</th><th class="text-center">สถานะ</th><th class="text-center">ดำเนินการ</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var r in yieldReqs) {
+                <tr>
+                    <td class="fw-semibold small">@r.ReqNo</td>
+                    <td class="small">@r.Company</td>
+                    <td class="small">@r.Product</td>
+                    <td class="text-end fw-semibold">@r.RequestedYield.ToString("F1")%</td>
+                    <td class="text-end text-muted">@r.CurrentYield.ToString("F1")%</td>
+                    <td class="text-end"><span class="badge @(Math.Abs(r.Diff) > 2m ? "bg-danger" : Math.Abs(r.Diff) > 1m ? "bg-warning" : "bg-success")">@(r.Diff > 0 ? "+" : "")@r.Diff.ToString("F1")%</span></td>
+                    <td class="small">@r.SubmitDate</td>
+                    <td class="text-center"><span class="badge @(r.Status == "แจ้งแก้ไข" ? "bg-warning" : "bg-label-warning")">@r.Status</span></td>
+                    <td class="text-center d-flex gap-1 justify-content-center">
+                        <button class="btn btn-sm btn-icon btn-primary" onclick="openDetail('@r.ReqNo', @r.RequestedYield, @r.CurrentYield)" title="พิจารณา"><i class="ri ri-eye-line"></i></button>
+                        <button class="btn btn-sm btn-icon btn-warning" onclick="openReturn('@r.ReqNo')" title="แจ้งแก้ไข"><i class="ri ri-edit-line"></i></button>
+                        <button class="btn btn-sm btn-icon btn-success" onclick="quickApprove('@r.ReqNo')" title="อนุมัติ"><i class="ri ri-check-line"></i></button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="alert alert-warning py-2 small">
+    <i class="ri ri-alert-fill me-1"></i>
+    <strong>ข้อกำหนด:</strong> ส่วนต่าง %Yield เกิน 5% ต้องมีเอกสารยืนยันจากห้องปฏิบัติการ — เกิน 10% ต้องเสนอคณะกรรมการ
+</div>
+
+<!-- Detail modal -->
+<div class="modal fade" id="modalYield" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header py-3"><h6 class="modal-title fw-bold">พิจารณา %Yield: <span id="yieldNo">—</span></h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <div class="p-3 rounded border text-center">
+                            <div class="small text-muted">%Yield ขอ</div>
+                            <div class="fs-3 fw-bold text-primary" id="yReq">—</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 rounded border text-center">
+                            <div class="small text-muted">%Yield ปัจจุบัน</div>
+                            <div class="fs-3 fw-bold text-muted" id="yCur">—</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 rounded border text-center">
+                            <div class="small text-muted">ส่วนต่าง</div>
+                            <div class="fs-3 fw-bold" id="yDiff">—</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">%Yield ที่อนุมัติ (กรณีปรับค่า)</label>
+                        <input type="number" class="form-control form-control-sm" id="yApproveVal" step="0.1" min="0" max="100" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">ช่วงเวลาอนุมัติ (เดือน)</label>
+                        <select class="form-select form-select-sm"><option>6 เดือน</option><option>12 เดือน</option><option>24 เดือน</option></select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">หมายเหตุ</label>
+                        <textarea class="form-control form-control-sm" rows="2"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer py-2">
+                <button class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">ปิด</button>
+                <button class="btn btn-sm btn-warning" onclick="saveYieldReturn()"><i class="ri ri-edit-line me-1"></i>แจ้งแก้ไข</button>
+                <button class="btn btn-sm btn-danger" onclick="saveYieldSuspend()"><i class="ri ri-pause-circle-line me-1"></i>ระงับ</button>
+                <button class="btn btn-sm btn-success" onclick="saveYieldApprove()"><i class="ri ri-check-line me-1"></i>อนุมัติ</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+<script>
+function openDetail(no, req, cur) {
+    document.getElementById('yieldNo').textContent = no;
+    document.getElementById('yReq').textContent = req.toFixed(1) + '%';
+    document.getElementById('yCur').textContent = cur.toFixed(1) + '%';
+    const diff = req - cur;
+    const diffEl = document.getElementById('yDiff');
+    diffEl.textContent = (diff >= 0 ? '+' : '') + diff.toFixed(1) + '%';
+    diffEl.className = 'fs-3 fw-bold ' + (Math.abs(diff) > 2 ? 'text-danger' : Math.abs(diff) > 1 ? 'text-warning' : 'text-success');
+    document.getElementById('yApproveVal').value = req.toFixed(1);
+    new bootstrap.Modal(document.getElementById('modalYield')).show();
+}
+function openReturn(no) { new bootstrap.Modal(document.getElementById('modalYield')).show(); }
+function quickApprove(no) { toast('อนุมัติ %Yield: ' + no + ' เรียบร้อย', 'success'); }
+function saveYieldReturn() { close(); toast('แจ้งแก้ไข %Yield เรียบร้อย', 'warning'); }
+function saveYieldSuspend() { close(); toast('ระงับคำขอ %Yield เรียบร้อย', 'danger'); }
+function saveYieldApprove() { close(); toast('อนุมัติ %Yield เรียบร้อย', 'success'); }
+function close() { bootstrap.Modal.getInstance(document.getElementById('modalYield'))?.hide(); }
+function toast(msg, type) {
+    const el = document.createElement('div'); el.className = `alert alert-${type} position-fixed shadow`;
+    el.style.cssText = 'bottom:1.5rem;right:1.5rem;z-index:9999;min-width:260px;';
+    el.innerHTML = `<i class="ri ri-checkbox-circle-line me-2"></i>${msg}`;
+    document.body.appendChild(el); setTimeout(() => el.remove(), 3000);
+}
+</script>
+}

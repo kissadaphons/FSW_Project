@@ -1,0 +1,131 @@
+@{
+    ViewData["Title"] = "คำขอเปลี่ยนแปลงใบรับรอง";
+
+    var amendRequests = new[] {
+        new { ReqNo="AMEND-2568-0003", CertNo="CERT-2568-04521", Reason="น้ำหนักไม่ถูกต้อง",
+              OldKg=600m, NewKg=580m, SubmitDate="08/05/2568", Status="รอพิจารณา", OfficerRemark="" },
+    };
+}
+
+@section VendorStyles { <link rel="stylesheet" href="~/vendor/libs/select2/select2.css" /><link rel="stylesheet" href="~/vendor/libs/flatpickr/flatpickr.css" /> }
+@section VendorScripts { <script src="~/vendor/libs/select2/select2.js"></script><script src="~/vendor/libs/flatpickr/flatpickr.js"></script> }
+
+@section PageStyles {
+<style>
+    .upload-zone { border:2px dashed #696cff; border-radius:8px; cursor:pointer; }
+    .upload-zone:hover { background:#f0f0ff; }
+</style>
+}
+
+<h4 class="mb-1 fw-bold"><i class="ri ri-edit-2-line me-2 text-primary"></i>คำขอเปลี่ยนแปลงใบรับรอง</h4>
+<p class="mb-1 text-muted small">สร้างคำขอแก้ไขข้อมูลในใบรับรองที่ออกแล้ว, แนบหลักฐาน, ติดตามสถานะ</p>
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider:'>'; font-size:.75rem;">
+        <li class="breadcrumb-item"><a asp-controller="PSDeclaration" asp-action="OperatorDashboard" class="text-primary fw-semibold">Dashboard</a></li>
+        <li class="breadcrumb-item"><a asp-controller="PSDeclaration" asp-action="CertificateSearch" class="text-primary">ใบรับรอง</a></li>
+        <li class="breadcrumb-item active text-secondary">ขอแก้ไข</li>
+    </ol>
+</nav>
+
+<div class="nav-align-top nav-tabs-shadow">
+    <ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabList"><i class="ri ri-list-check me-1"></i>รายการคำขอแก้ไข</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabNew"><i class="ri ri-add-circle-line me-1"></i>ยื่นคำขอแก้ไขใหม่</button></li>
+    </ul>
+    <div class="tab-content">
+        <div id="tabList" class="tab-pane fade show active" role="tabpanel">
+            <div class="p-4">
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered align-middle">
+                        <thead class="table-light"><tr><th>เลขที่คำขอ</th><th>ใบรับรองอ้างอิง</th><th>เหตุผล</th><th>น้ำหนักเดิม</th><th>น้ำหนักใหม่</th><th>วันที่ยื่น</th><th class="text-center">สถานะ</th><th class="text-center">จัดการ</th></tr></thead>
+                        <tbody>
+                            @foreach (var r in amendRequests) {
+                                <tr>
+                                    <td class="fw-semibold">@r.ReqNo</td>
+                                    <td><a asp-controller="PSDeclaration" asp-action="CertificateSearch" class="text-primary">@r.CertNo</a></td>
+                                    <td>@r.Reason</td>
+                                    <td class="text-end">@r.OldKg.ToString("N0") กก.</td>
+                                    <td class="text-end fw-semibold text-primary">@r.NewKg.ToString("N0") กก.</td>
+                                    <td>@r.SubmitDate</td>
+                                    <td class="text-center"><span class="badge bg-label-warning">@r.Status</span></td>
+                                    <td class="text-center"><button class="btn btn-sm btn-icon btn-outline-primary" title="รายละเอียด"><i class="ri ri-eye-line"></i></button></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div id="tabNew" class="tab-pane fade" role="tabpanel">
+            <div class="p-4">
+                <h6 class="fw-bold mb-3">ฟอร์มขอเปลี่ยนแปลงใบรับรอง</h6>
+                <div class="row g-3">
+                    <div class="col-md-5">
+                        <div class="form-floating form-floating-outline">
+                            <select class="select2 form-select"><option>-- เลือกใบรับรอง --</option><option>CERT-2568-04521 — กุ้งต้ม IQF / JP</option><option>CERT-2568-03201 — กุ้งต้ม IQF / US</option></select>
+                            <label>ใบรับรองที่ขอแก้ไข <span class="text-danger">●</span></label>
+                        </div>
+                    </div>
+                    <div class="col-md-7">
+                        <label class="form-label fw-semibold mb-2">เหตุผล / ส่วนที่ขอแก้ไข <span class="text-danger">●</span></label>
+                        <div class="row g-2">
+                            @foreach (var reason in new[] { "น้ำหนักไม่ถูกต้อง", "ชื่อผู้นำเข้าผิด", "ประเทศปลายทางเปลี่ยน", "ข้อมูลผลิตภัณฑ์ผิด", "อื่นๆ" }) {
+                                <div class="col-6 col-md-4">
+                                    <div class="form-check form-check-sm">
+                                        <input class="form-check-input" type="checkbox" id="r_@reason.GetHashCode()" />
+                                        <label class="form-check-label small" for="r_@reason.GetHashCode()">@reason</label>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <input type="number" class="form-control" placeholder="น้ำหนักใหม่ (กก.)" />
+                            <label>น้ำหนักส่งออกใหม่ (กก.)</label>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-floating form-floating-outline">
+                            <textarea class="form-control" style="height:80px;" placeholder="รายละเอียดการเปลี่ยนแปลง"></textarea>
+                            <label>รายละเอียด <span class="text-danger">●</span></label>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold small">เอกสารหลักฐานประกอบ</label>
+                        <div class="upload-zone text-center py-3" onclick="document.getElementById('amendFiles').click()">
+                            <i class="ri ri-upload-cloud-2-line" style="font-size:1.5rem; color:#696cff;"></i>
+                            <div class="small mt-1">คลิกอัพโหลดหลักฐาน</div>
+                            <input type="file" id="amendFiles" class="d-none" multiple />
+                        </div>
+                    </div>
+                    <div class="col-12 d-flex gap-2">
+                        <button class="btn btn-outline-secondary"><i class="ri ri-draft-line me-1"></i>บันทึกร่าง</button>
+                        <button class="btn btn-primary" onclick="submitAmend()"><i class="ri ri-send-plane-line me-1"></i>ยื่นคำขอแก้ไข</button>
+                    </div>
+                </div>
+                <div class="alert alert-info py-2 small mt-3">
+                    <i class="ri ri-information-line me-1"></i>
+                    หากการแก้ไขส่งผลต่อน้ำหนักโควตา ระบบจะอัพเดท Balance Stock โดยอัตโนมัติหลังอนุมัติ
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.jQuery && $.fn.select2) $('.select2').select2({ width: '100%' });
+    document.querySelectorAll('.flatpickr-date').forEach(el => flatpickr(el, { dateFormat: 'd/m/Y', allowInput: true }));
+});
+function submitAmend() { showNotif('ยื่นคำขอแก้ไขใบรับรองเรียบร้อย', 'success'); }
+function showNotif(msg, type) {
+    const el = document.createElement('div'); el.className = `alert alert-${type} position-fixed shadow`;
+    el.style.cssText = 'bottom:1.5rem;right:1.5rem;z-index:9999;min-width:260px;';
+    el.innerHTML = `<i class="ri ri-checkbox-circle-line me-2"></i>${msg}`;
+    document.body.appendChild(el); setTimeout(() => el.remove(), 3000);
+}
+</script>
+}

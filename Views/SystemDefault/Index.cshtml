@@ -2,270 +2,1006 @@
     ViewData["Title"] = "กำหนดค่าเริ่มต้นระบบ";
 }
 
+@section VendorStyles {
+    <link rel="stylesheet" href="~/vendor/libs/select2/select2.css" />
+    <link rel="stylesheet" href="~/vendor/libs/flatpickr/flatpickr.css" />
+}
+
+@section PageStyles {
+<style>
+    .nav-tabs .nav-link { font-size: 0.83rem; padding: 6px 12px; }
+    .table th, .table td { font-size: 0.82rem; vertical-align: middle; }
+    .section-header { background: #f8f9fa; border-left: 3px solid #696cff; padding: 6px 12px; font-weight: 600; font-size: 0.85rem; margin-bottom: 0; }
+    .btn-xs { padding: 2px 6px; font-size: 0.75rem; }
+    .tab-badge { font-size: 0.7rem; padding: 1px 6px; border-radius: 10px; background: #696cff; color: #fff; margin-left: 4px; }
+</style>
+}
+
 <div class="container-xxl flex-grow-1 container-p-y">
 
-    <h4 class="fw-bold mb-1">กำหนดค่าเริ่มต้นระบบ</h4>
-    <small class="text-muted d-block mb-4">ปรับปรุงค่าตั้งต้นสำหรับกระบวนการต่างๆ ในระบบ</small>
+    <h4 class="fw-bold mb-1"><i class="ri-settings-3-line me-2 text-primary"></i>กำหนดค่าเริ่มต้นระบบ</h4>
+    <small class="text-muted d-block mb-3">ปรับปรุงค่าตั้งต้นสำหรับกระบวนการต่าง ๆ ในระบบ FSW</small>
 
     <!-- Nav Tabs -->
-    <ul class="nav nav-tabs mb-4" id="sysDefaultTabs" role="tablist">
-        <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#tab-fiscal">ปีงบประมาณ/ปีประมง</a></li>
-        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-units">หน่วยนับ</a></li>
-        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-linkage">เชื่อมโยงหน่วยงาน</a></li>
-        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-fishing">แหล่งทำการประมง</a></li>
-        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-tools">เครื่องมือประมง</a></li>
-        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-cert">ใบรับรองจับสัตว์น้ำ</a></li>
-        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-facility">สถานที่/ฟาร์ม</a></li>
+    <ul class="nav nav-tabs mb-0" id="sysDefaultTabs" role="tablist">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-fiscal" type="button"><i class="ri-calendar-line me-1"></i>ปีงบประมาณ/ปีประมง</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-units" type="button"><i class="ri-scales-3-line me-1"></i>หน่วยนับ</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-linkage" type="button"><i class="ri-links-line me-1"></i>เชื่อมโยงหน่วยงาน</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-fishing" type="button"><i class="ri-map-pin-line me-1"></i>แหล่งประมง/EEZ</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-tools" type="button"><i class="ri-tools-line me-1"></i>เครื่องมือประมง</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-cert" type="button"><i class="ri-award-line me-1"></i>ใบรับรองจับสัตว์น้ำ</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-facility" type="button"><i class="ri-building-line me-1"></i>สถานที่/ฟาร์ม</button></li>
     </ul>
 
-    <div class="tab-content">
+    <div class="tab-content border border-top-0 rounded-bottom bg-white p-3">
 
-        <!-- Tab 1: ปีงบประมาณ/ปีประมง -->
+        <!-- ===== TAB 1: ปีงบประมาณ / ปีประมง ===== -->
         <div class="tab-pane fade show active" id="tab-fiscal">
-            <div class="card">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h6 class="mb-0">ปีงบประมาณ และปีประมง</h6>
-                    <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addFiscalModal">
-                        <i class="ri-add-line me-1"></i>เพิ่ม
-                    </button>
+            <div class="row g-3">
+                <!-- ปีงบประมาณ -->
+                <div class="col-12">
+                    <div class="d-flex justify-content-between align-items-center section-header">
+                        <span><i class="ri-government-line me-1"></i>ปีงบประมาณ (Fiscal Year)</span>
+                        <button class="btn btn-sm btn-primary" onclick="openAdd('fiscal')"><i class="ri-add-line"></i> เพิ่ม</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="text-center" style="width:38px;">#</th>
+                                    <th style="width:120px;">ปี (พ.ศ.)</th>
+                                    <th>ช่วงระยะเวลา</th>
+                                    <th class="text-center" style="width:80px;">ปีปัจจุบัน</th>
+                                    <th class="text-center" style="width:80px;">สถานะ</th>
+                                    <th class="text-center" style="width:100px;">จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="fiscalBody"></tbody>
+                        </table>
+                    </div>
                 </div>
-                <div class="card-datatable table-responsive pt-0">
-                    <table class="table table-bordered" style="font-size:0.82rem;">
-                        <thead class="table-light">
-                            <tr>
-                                <th class="text-center" style="width:50px;">#</th>
-                                <th>ประเภท</th>
-                                <th>ค่า (พ.ศ.)</th>
-                                <th class="text-center" style="width:90px;">สถานะ</th>
-                                <th class="text-center" style="width:110px;">จัดการ</th>
-                            </tr>
-                        </thead>
-                        <tbody><tr><td class="text-center text-muted" colspan="5">ไม่พบข้อมูล</td></tr></tbody>
-                    </table>
+                <!-- ปีประมง -->
+                <div class="col-12">
+                    <div class="d-flex justify-content-between align-items-center section-header">
+                        <span><i class="ri-sailboat-line me-1"></i>ปีประมง (Fishing Year)</span>
+                        <button class="btn btn-sm btn-primary" onclick="openAdd('fishyear')"><i class="ri-add-line"></i> เพิ่ม</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="text-center" style="width:38px;">#</th>
+                                    <th style="width:120px;">ปี (พ.ศ.)</th>
+                                    <th>ช่วงระยะเวลา</th>
+                                    <th class="text-center" style="width:80px;">ปีปัจจุบัน</th>
+                                    <th class="text-center" style="width:80px;">สถานะ</th>
+                                    <th class="text-center" style="width:100px;">จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="fishyearBody"></tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- Tab 2: หน่วยนับ -->
+        <!-- ===== TAB 2: หน่วยนับ ===== -->
         <div class="tab-pane fade" id="tab-units">
-            <div class="card">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h6 class="mb-0">หน่วยนับขนาดบรรจุ และหน่วยนับสำหรับการตรวจวิเคราะห์</h6>
-                    <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addUnitModal">
-                        <i class="ri-add-line me-1"></i>เพิ่ม
-                    </button>
+            <div class="row g-3">
+                <!-- หน่วยนับขนาดบรรจุ -->
+                <div class="col-12">
+                    <div class="d-flex justify-content-between align-items-center section-header">
+                        <span><i class="ri-box-3-line me-1"></i>หน่วยนับขนาดบรรจุ</span>
+                        <button class="btn btn-sm btn-primary" onclick="openAdd('unitpkg')"><i class="ri-add-line"></i> เพิ่ม</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="text-center" style="width:38px;">#</th>
+                                    <th style="width:90px;">รหัส</th>
+                                    <th>ชื่อหน่วยนับ (ไทย)</th>
+                                    <th>ชื่อหน่วยนับ (อังกฤษ)</th>
+                                    <th style="width:80px;">ตัวย่อ</th>
+                                    <th class="text-center" style="width:80px;">สถานะ</th>
+                                    <th class="text-center" style="width:100px;">จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="unitpkgBody"></tbody>
+                        </table>
+                    </div>
                 </div>
-                <div class="card-datatable table-responsive pt-0">
-                    <table class="table table-bordered" style="font-size:0.82rem;">
-                        <thead class="table-light">
-                            <tr>
-                                <th class="text-center" style="width:50px;">#</th>
-                                <th>ประเภทหน่วยนับ</th>
-                                <th>ชื่อหน่วยนับ</th>
-                                <th>ตัวย่อ</th>
-                                <th class="text-center" style="width:90px;">สถานะ</th>
-                                <th class="text-center" style="width:110px;">จัดการ</th>
-                            </tr>
-                        </thead>
-                        <tbody><tr><td class="text-center text-muted" colspan="6">ไม่พบข้อมูล</td></tr></tbody>
-                    </table>
+                <!-- หน่วยนับตรวจวิเคราะห์ -->
+                <div class="col-12">
+                    <div class="d-flex justify-content-between align-items-center section-header">
+                        <span><i class="ri-test-tube-line me-1"></i>หน่วยนับสำหรับการตรวจวิเคราะห์</span>
+                        <button class="btn btn-sm btn-primary" onclick="openAdd('unitlab')"><i class="ri-add-line"></i> เพิ่ม</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="text-center" style="width:38px;">#</th>
+                                    <th style="width:90px;">รหัส</th>
+                                    <th>ชื่อหน่วยนับ (ไทย)</th>
+                                    <th>ชื่อหน่วยนับ (อังกฤษ)</th>
+                                    <th style="width:80px;">ตัวย่อ</th>
+                                    <th class="text-center" style="width:80px;">สถานะ</th>
+                                    <th class="text-center" style="width:100px;">จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="unitlabBody"></tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- Tab 3: เชื่อมโยงหน่วยงาน -->
+        <!-- ===== TAB 3: เชื่อมโยงหน่วยงาน ===== -->
         <div class="tab-pane fade" id="tab-linkage">
-            <div class="card">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h6 class="mb-0">รายการเชื่อมโยงหน่วยงาน (กรมศุลกากร)</h6>
-                    <button class="btn btn-sm btn-primary">
-                        <i class="ri-add-line me-1"></i>เพิ่ม
-                    </button>
-                </div>
-                <div class="card-datatable table-responsive pt-0">
-                    <table class="table table-bordered" style="font-size:0.82rem;">
-                        <thead class="table-light">
-                            <tr>
-                                <th class="text-center" style="width:50px;">#</th>
-                                <th>รหัสหน่วยงาน</th>
-                                <th>ชื่อหน่วยงาน</th>
-                                <th>Endpoint URL</th>
-                                <th class="text-center" style="width:90px;">สถานะ</th>
-                                <th class="text-center" style="width:110px;">จัดการ</th>
-                            </tr>
-                        </thead>
-                        <tbody><tr><td class="text-center text-muted" colspan="6">ไม่พบข้อมูล</td></tr></tbody>
-                    </table>
-                </div>
+            <div class="d-flex justify-content-between align-items-center section-header mb-2">
+                <span><i class="ri-links-line me-1"></i>รายการเชื่อมโยงหน่วยงาน (กรมศุลกากร)</span>
+                <button class="btn btn-sm btn-primary" onclick="openAdd('linkage')"><i class="ri-add-line"></i> เพิ่ม</button>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="text-center" style="width:38px;">#</th>
+                            <th style="width:110px;">รหัสหน่วยงาน</th>
+                            <th>ชื่อหน่วยงาน</th>
+                            <th>Endpoint URL</th>
+                            <th style="width:100px;">รูปแบบข้อมูล</th>
+                            <th class="text-center" style="width:80px;">สถานะ</th>
+                            <th class="text-center" style="width:100px;">จัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="linkageBody"></tbody>
+                </table>
             </div>
         </div>
 
-        <!-- Tab 4: แหล่งทำการประมง -->
+        <!-- ===== TAB 4: แหล่งทำการประมง ===== -->
         <div class="tab-pane fade" id="tab-fishing">
-            <div class="row g-4">
+            <div class="row g-3">
+                <!-- แหล่งหลัก -->
                 <div class="col-12">
-                    <div class="card">
-                        <div class="card-header d-flex justify-content-between align-items-center">
-                            <h6 class="mb-0">แหล่งทำการประมงย่อย/พื้นที่เพาะเลี้ยงหลัก (EEZ/FAO)</h6>
-                            <button class="btn btn-sm btn-primary"><i class="ri-add-line me-1"></i>เพิ่ม</button>
-                        </div>
-                        <div class="card-datatable table-responsive pt-0">
-                            <table class="table table-bordered" style="font-size:0.82rem;">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th class="text-center" style="width:50px;">#</th>
-                                        <th>รหัส</th><th>ชื่อ (ไทย)</th><th>ชื่อ (อังกฤษ)</th>
-                                        <th class="text-center" style="width:90px;">สถานะ</th>
-                                        <th class="text-center" style="width:110px;">จัดการ</th>
-                                    </tr>
-                                </thead>
-                                <tbody><tr><td class="text-center text-muted" colspan="6">ไม่พบข้อมูล</td></tr></tbody>
-                            </table>
-                        </div>
+                    <div class="d-flex justify-content-between align-items-center section-header">
+                        <span><i class="ri-earth-line me-1"></i>แหล่งทำการประมง/พื้นที่เพาะเลี้ยงหลัก (EEZ/FAO)</span>
+                        <button class="btn btn-sm btn-primary" onclick="openAdd('fishzone')"><i class="ri-add-line"></i> เพิ่ม</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="text-center" style="width:38px;">#</th>
+                                    <th style="width:90px;">รหัส</th>
+                                    <th>ชื่อ (ไทย)</th>
+                                    <th>ชื่อ (อังกฤษ)</th>
+                                    <th style="width:90px;">รหัส FAO</th>
+                                    <th style="width:80px;">ประเภท</th>
+                                    <th class="text-center" style="width:80px;">สถานะ</th>
+                                    <th class="text-center" style="width:100px;">จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="fishzoneBody"></tbody>
+                        </table>
                     </div>
                 </div>
+                <!-- แหล่งย่อย -->
                 <div class="col-12">
-                    <div class="card">
-                        <div class="card-header d-flex justify-content-between align-items-center">
-                            <h6 class="mb-0">แหล่งทำการประมงย่อย/พื้นที่เพาะเลี้ยงย่อย (EEZ/FAO)</h6>
-                            <button class="btn btn-sm btn-primary"><i class="ri-add-line me-1"></i>เพิ่ม</button>
-                        </div>
-                        <div class="card-datatable table-responsive pt-0">
-                            <table class="table table-bordered" style="font-size:0.82rem;">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th class="text-center" style="width:50px;">#</th>
-                                        <th>รหัส</th><th>ชื่อ (ไทย)</th><th>ชื่อ (อังกฤษ)</th><th>แหล่งหลัก</th>
-                                        <th class="text-center" style="width:90px;">สถานะ</th>
-                                        <th class="text-center" style="width:110px;">จัดการ</th>
-                                    </tr>
-                                </thead>
-                                <tbody><tr><td class="text-center text-muted" colspan="7">ไม่พบข้อมูล</td></tr></tbody>
-                            </table>
-                        </div>
+                    <div class="d-flex justify-content-between align-items-center section-header">
+                        <span><i class="ri-map-2-line me-1"></i>แหล่งทำการประมง/พื้นที่เพาะเลี้ยงย่อย (EEZ/FAO)</span>
+                        <button class="btn btn-sm btn-primary" onclick="openAdd('fishsub')"><i class="ri-add-line"></i> เพิ่ม</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="text-center" style="width:38px;">#</th>
+                                    <th style="width:90px;">รหัส</th>
+                                    <th>ชื่อ (ไทย)</th>
+                                    <th>ชื่อ (อังกฤษ)</th>
+                                    <th>แหล่งหลัก</th>
+                                    <th style="width:80px;">ประเภท</th>
+                                    <th class="text-center" style="width:80px;">สถานะ</th>
+                                    <th class="text-center" style="width:100px;">จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="fishsubBody"></tbody>
+                        </table>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Tab 5: เครื่องมือประมง -->
+        <!-- ===== TAB 5: เครื่องมือประมง ===== -->
         <div class="tab-pane fade" id="tab-tools">
-            <div class="card">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h6 class="mb-0">เครื่องมือทำการประมง</h6>
-                    <button class="btn btn-sm btn-primary"><i class="ri-add-line me-1"></i>เพิ่ม</button>
-                </div>
-                <div class="card-datatable table-responsive pt-0">
-                    <table class="table table-bordered" style="font-size:0.82rem;">
-                        <thead class="table-light">
-                            <tr>
-                                <th class="text-center" style="width:50px;">#</th>
-                                <th>รหัส</th><th>ชื่อเครื่องมือ (ไทย)</th><th>ชื่อเครื่องมือ (อังกฤษ)</th>
-                                <th class="text-center" style="width:90px;">สถานะ</th>
-                                <th class="text-center" style="width:110px;">จัดการ</th>
-                            </tr>
-                        </thead>
-                        <tbody><tr><td class="text-center text-muted" colspan="6">ไม่พบข้อมูล</td></tr></tbody>
-                    </table>
-                </div>
+            <div class="d-flex justify-content-between align-items-center section-header mb-2">
+                <span><i class="ri-tools-line me-1"></i>เครื่องมือทำการประมง</span>
+                <button class="btn btn-sm btn-primary" onclick="openAdd('tool')"><i class="ri-add-line"></i> เพิ่ม</button>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="text-center" style="width:38px;">#</th>
+                            <th style="width:90px;">รหัส</th>
+                            <th>ชื่อเครื่องมือ (ไทย)</th>
+                            <th>ชื่อเครื่องมือ (อังกฤษ)</th>
+                            <th style="width:100px;">รหัส ISSCFG</th>
+                            <th class="text-center" style="width:80px;">สถานะ</th>
+                            <th class="text-center" style="width:100px;">จัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="toolBody"></tbody>
+                </table>
             </div>
         </div>
 
-        <!-- Tab 6: ใบรับรองจับสัตว์น้ำ -->
+        <!-- ===== TAB 6: ใบรับรองจับสัตว์น้ำ ===== -->
         <div class="tab-pane fade" id="tab-cert">
-            <div class="row g-4">
+            <div class="row g-3">
+                <!-- ประเทศ -->
                 <div class="col-12">
-                    <div class="card">
-                        <div class="card-header d-flex justify-content-between align-items-center">
-                            <h6 class="mb-0">ประเทศที่มีการรับรองในการออกใบรับรองการจับสัตว์น้ำ</h6>
-                            <button class="btn btn-sm btn-primary"><i class="ri-add-line me-1"></i>เพิ่ม</button>
-                        </div>
-                        <div class="card-datatable table-responsive pt-0">
-                            <table class="table table-bordered" style="font-size:0.82rem;">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th class="text-center" style="width:50px;">#</th>
-                                        <th>รหัสประเทศ</th><th>ชื่อประเทศ</th>
-                                        <th class="text-center" style="width:90px;">สถานะ</th>
-                                        <th class="text-center" style="width:110px;">จัดการ</th>
-                                    </tr>
-                                </thead>
-                                <tbody><tr><td class="text-center text-muted" colspan="5">ไม่พบข้อมูล</td></tr></tbody>
-                            </table>
-                        </div>
+                    <div class="d-flex justify-content-between align-items-center section-header">
+                        <span><i class="ri-flag-line me-1"></i>ประเทศที่มีการรับรองในการออกใบรับรองการจับสัตว์น้ำ</span>
+                        <button class="btn btn-sm btn-primary" onclick="openAdd('certcountry')"><i class="ri-add-line"></i> เพิ่ม</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="text-center" style="width:38px;">#</th>
+                                    <th style="width:80px;">รหัส (ISO)</th>
+                                    <th>ชื่อประเทศ (ไทย)</th>
+                                    <th>ชื่อประเทศ (อังกฤษ)</th>
+                                    <th style="width:110px;">ประเภทการรับรอง</th>
+                                    <th class="text-center" style="width:80px;">สถานะ</th>
+                                    <th class="text-center" style="width:100px;">จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="certcountryBody"></tbody>
+                        </table>
                     </div>
                 </div>
+                <!-- หน่วยงาน -->
                 <div class="col-12">
-                    <div class="card">
-                        <div class="card-header d-flex justify-content-between align-items-center">
-                            <h6 class="mb-0">หน่วยงานที่มีการรับรองในการออกใบรับรองการจับสัตว์น้ำ</h6>
-                            <button class="btn btn-sm btn-primary"><i class="ri-add-line me-1"></i>เพิ่ม</button>
-                        </div>
-                        <div class="card-datatable table-responsive pt-0">
-                            <table class="table table-bordered" style="font-size:0.82rem;">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th class="text-center" style="width:50px;">#</th>
-                                        <th>รหัสหน่วยงาน</th><th>ชื่อหน่วยงาน</th><th>ประเทศ</th>
-                                        <th class="text-center" style="width:90px;">สถานะ</th>
-                                        <th class="text-center" style="width:110px;">จัดการ</th>
-                                    </tr>
-                                </thead>
-                                <tbody><tr><td class="text-center text-muted" colspan="6">ไม่พบข้อมูล</td></tr></tbody>
-                            </table>
-                        </div>
+                    <div class="d-flex justify-content-between align-items-center section-header">
+                        <span><i class="ri-building-4-line me-1"></i>หน่วยงานที่มีการรับรองในการออกใบรับรองการจับสัตว์น้ำ</span>
+                        <button class="btn btn-sm btn-primary" onclick="openAdd('certagency')"><i class="ri-add-line"></i> เพิ่ม</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="text-center" style="width:38px;">#</th>
+                                    <th style="width:100px;">รหัสหน่วยงาน</th>
+                                    <th>ชื่อหน่วยงาน</th>
+                                    <th style="width:100px;">ประเทศ</th>
+                                    <th>ข้อมูลติดต่อ</th>
+                                    <th class="text-center" style="width:80px;">สถานะ</th>
+                                    <th class="text-center" style="width:100px;">จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="certagencyBody"></tbody>
+                        </table>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Tab 7: สถานที่/ฟาร์ม -->
+        <!-- ===== TAB 7: สถานที่/ฟาร์ม ===== -->
         <div class="tab-pane fade" id="tab-facility">
-            <div class="row g-4">
+            <div class="row g-3">
+                <!-- สถานบรรจุ -->
                 <div class="col-12">
-                    <div class="card">
-                        <div class="card-header d-flex justify-content-between align-items-center">
-                            <h6 class="mb-0">รายชื่อสถานบรรจุสินค้าเพื่อการส่งออก</h6>
-                            <button class="btn btn-sm btn-primary"><i class="ri-add-line me-1"></i>เพิ่ม</button>
-                        </div>
-                        <div class="card-datatable table-responsive pt-0">
-                            <table class="table table-bordered" style="font-size:0.82rem;">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th class="text-center" style="width:50px;">#</th>
-                                        <th>รหัส</th><th>ชื่อสถานบรรจุ</th><th>ที่ตั้ง</th>
-                                        <th class="text-center" style="width:90px;">สถานะ</th>
-                                        <th class="text-center" style="width:110px;">จัดการ</th>
-                                    </tr>
-                                </thead>
-                                <tbody><tr><td class="text-center text-muted" colspan="6">ไม่พบข้อมูล</td></tr></tbody>
-                            </table>
-                        </div>
+                    <div class="d-flex justify-content-between align-items-center section-header">
+                        <span><i class="ri-store-2-line me-1"></i>รายชื่อสถานบรรจุสินค้าเพื่อการส่งออก</span>
+                        <button class="btn btn-sm btn-primary" onclick="openAdd('packing')"><i class="ri-add-line"></i> เพิ่ม</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="text-center" style="width:38px;">#</th>
+                                    <th style="width:100px;">รหัส</th>
+                                    <th>ชื่อสถานบรรจุ</th>
+                                    <th>ที่ตั้ง / จังหวัด</th>
+                                    <th style="width:110px;">เลขทะเบียน</th>
+                                    <th class="text-center" style="width:80px;">สถานะ</th>
+                                    <th class="text-center" style="width:100px;">จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="packingBody"></tbody>
+                        </table>
                     </div>
                 </div>
+                <!-- ฟาร์มสัตว์น้ำ -->
                 <div class="col-12">
-                    <div class="card">
-                        <div class="card-header d-flex justify-content-between align-items-center">
-                            <h6 class="mb-0">รายชื่อฟาร์มสัตว์น้ำเพื่อการส่งออก</h6>
-                            <button class="btn btn-sm btn-primary"><i class="ri-add-line me-1"></i>เพิ่ม</button>
-                        </div>
-                        <div class="card-datatable table-responsive pt-0">
-                            <table class="table table-bordered" style="font-size:0.82rem;">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th class="text-center" style="width:50px;">#</th>
-                                        <th>รหัส</th><th>ชื่อฟาร์ม</th><th>ที่ตั้ง</th><th>เจ้าของ</th>
-                                        <th class="text-center" style="width:90px;">สถานะ</th>
-                                        <th class="text-center" style="width:110px;">จัดการ</th>
-                                    </tr>
-                                </thead>
-                                <tbody><tr><td class="text-center text-muted" colspan="7">ไม่พบข้อมูล</td></tr></tbody>
-                            </table>
-                        </div>
+                    <div class="d-flex justify-content-between align-items-center section-header">
+                        <span><i class="ri-leaf-line me-1"></i>รายชื่อฟาร์มสัตว์น้ำเพื่อการส่งออก</span>
+                        <button class="btn btn-sm btn-primary" onclick="openAdd('farm')"><i class="ri-add-line"></i> เพิ่ม</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="text-center" style="width:38px;">#</th>
+                                    <th style="width:100px;">รหัส</th>
+                                    <th>ชื่อฟาร์ม</th>
+                                    <th>ที่ตั้ง / จังหวัด</th>
+                                    <th>เจ้าของ / ผู้ดำเนินการ</th>
+                                    <th style="width:90px;">ประเภทสัตว์น้ำ</th>
+                                    <th class="text-center" style="width:80px;">สถานะ</th>
+                                    <th class="text-center" style="width:100px;">จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="farmBody"></tbody>
+                        </table>
                     </div>
                 </div>
             </div>
         </div>
 
-    </div><!-- end tab-content -->
+    </div><!-- /tab-content -->
+</div><!-- /container -->
+
+<!-- ============================================================
+     SHARED: Add / Edit Modal (dynamic)
+     ============================================================ -->
+<div class="modal fade" id="modalEdit" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalEditTitle">เพิ่ม/แก้ไขข้อมูล</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="modalEditBody"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-primary" onclick="saveRecord()"><i class="ri-save-line me-1"></i>บันทึก</button>
+            </div>
+        </div>
+    </div>
 </div>
+
+<!-- SHARED: Cancel Modal -->
+<div class="modal fade" id="modalCancel" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger bg-opacity-10 py-2">
+                <h6 class="modal-title text-danger"><i class="ri-close-circle-line me-1"></i>ยืนยันยกเลิกรายการ</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-2 small" id="cancelTargetName"></div>
+                <label class="form-label fw-semibold">เหตุผล <span class="text-danger">*</span></label>
+                <textarea class="form-control" id="cancelReason" rows="3" placeholder="ระบุเหตุผล..." required></textarea>
+                <input type="hidden" id="cancelSection" /><input type="hidden" id="cancelId" />
+            </div>
+            <div class="modal-footer py-2">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="confirmCancel()"><i class="ri-check-line me-1"></i>ยืนยัน</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SHARED: History Modal -->
+<div class="modal fade" id="modalHistory" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-md modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header py-2">
+                <h6 class="modal-title"><i class="ri-history-line me-1"></i>ประวัติการดำเนินการ</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-0">
+                <table class="table table-sm mb-0" style="font-size:0.8rem;">
+                    <thead class="table-light">
+                        <tr><th style="width:130px;">วันที่/เวลา</th><th class="text-center" style="width:70px;">การกระทำ</th><th>ผู้ดำเนินการ</th><th>หมายเหตุ</th></tr>
+                    </thead>
+                    <tbody id="historyBody"></tbody>
+                </table>
+            </div>
+            <div class="modal-footer py-2"><button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">ปิด</button></div>
+        </div>
+    </div>
+</div>
+
+@section VendorScripts {
+    <script src="~/vendor/libs/select2/select2.js"></script>
+    <script src="~/vendor/libs/flatpickr/flatpickr.js"></script>
+}
+
+@section PageScripts {
+<script>
+// ============================================================
+// UTILITY
+// ============================================================
+function nowStr() {
+    const d = new Date();
+    const pad = n => String(n).padStart(2,'0');
+    return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()+543} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function statusBadge(s) {
+    return s === 'active'
+        ? '<span class="badge bg-success">ใช้งาน</span>'
+        : '<span class="badge bg-secondary">ยกเลิก</span>';
+}
+function currentBadge(v) {
+    return v ? '<span class="badge bg-primary">ปัจจุบัน</span>' : '<span class="text-muted">-</span>';
+}
+const ACT_COLORS = { 'เพิ่ม':'bg-success','แก้ไข':'bg-primary','ยกเลิก':'bg-danger' };
+function rowActions(section, id, status) {
+    const hist = `<button class="btn btn-xs btn-outline-secondary" title="ประวัติ" onclick="openHistory('${section}',${id})"><i class="ri-history-line">  ประวัติ  </i></button>`;
+    if (status === 'cancelled') return hist;
+    return `<button class="btn btn-xs btn-outline-primary me-1" title="แก้ไข" onclick="openEdit('${section}',${id})"><i class="ri-edit-line">   แก้ไข  </i></button>${hist}<button class="btn btn-xs btn-outline-danger ms-1" title="ยกเลิก" onclick="openCancelModal('${section}',${id})"><i class="ri-close-line">  ยกเลิก  </i></button>`;
+}
+
+// ============================================================
+// DATA STORES
+// ============================================================
+const ds = {};
+let nextId = 1000;
+
+function initData(key, arr) {
+    ds[key] = arr.map((r, i) => {
+        r.id = r.id || (++nextId);
+        if (!r.history) r.history = [{ dt: r.dt || nowStr(), action: 'เพิ่ม', user: 'admin', note: '-' }];
+        return r;
+    });
+}
+
+// (1) ปีงบประมาณ
+initData('fiscal', [
+    { id:1, year:'2569', range:'1 ต.ค. 2568 – 30 ก.ย. 2569', isCurrent:true,  status:'active', dt:'01/10/2568 08:00' },
+    { id:2, year:'2568', range:'1 ต.ค. 2567 – 30 ก.ย. 2568', isCurrent:false, status:'active', dt:'01/10/2567 08:00' },
+    { id:3, year:'2567', range:'1 ต.ค. 2566 – 30 ก.ย. 2567', isCurrent:false, status:'active', dt:'01/10/2566 08:00' }
+]);
+
+// (2) ปีประมง
+initData('fishyear', [
+    { id:10, year:'2568', range:'1 เม.ย. 2568 – 31 มี.ค. 2569', isCurrent:true,  status:'active', dt:'01/04/2568 08:00' },
+    { id:11, year:'2567', range:'1 เม.ย. 2567 – 31 มี.ค. 2568', isCurrent:false, status:'active', dt:'01/04/2567 08:00' }
+]);
+
+// (3) หน่วยนับขนาดบรรจุ
+initData('unitpkg', [
+    { id:20, code:'KG', nameTh:'กิโลกรัม', nameEn:'Kilogram', abbr:'kg', status:'active' },
+    { id:21, code:'MT', nameTh:'เมตริกตัน', nameEn:'Metric Ton', abbr:'MT', status:'active' },
+    { id:22, code:'BOX', nameTh:'กล่อง', nameEn:'Box', abbr:'Box', status:'active' },
+    { id:23, code:'CTN', nameTh:'ลัง', nameEn:'Carton', abbr:'CTN', status:'active' },
+    { id:24, code:'BAG', nameTh:'กระสอบ', nameEn:'Bag', abbr:'Bag', status:'active' },
+    { id:25, code:'CAN', nameTh:'กระป๋อง', nameEn:'Can', abbr:'Can', status:'active' }
+]);
+
+// (4) หน่วยนับตรวจวิเคราะห์
+initData('unitlab', [
+    { id:30, code:'MG/KG', nameTh:'มิลลิกรัมต่อกิโลกรัม', nameEn:'Milligram per Kilogram', abbr:'mg/kg', status:'active' },
+    { id:31, code:'PPM',   nameTh:'ส่วนในล้านส่วน', nameEn:'Parts Per Million', abbr:'ppm', status:'active' },
+    { id:32, code:'PPB',   nameTh:'ส่วนในพันล้านส่วน', nameEn:'Parts Per Billion', abbr:'ppb', status:'active' },
+    { id:33, code:'CFU/G', nameTh:'โคโลนีต่อกรัม', nameEn:'Colony Forming Unit per Gram', abbr:'CFU/g', status:'active' },
+    { id:34, code:'MPN',   nameTh:'เอ็มพีเอ็น', nameEn:'Most Probable Number', abbr:'MPN', status:'active' }
+]);
+
+// (5) เชื่อมโยงหน่วยงาน (กรมศุลกากร)
+initData('linkage', [
+    { id:40, code:'CUSTOMS-01', name:'กรมศุลกากร (NSW)', url:'https://nsw.customs.go.th/api/v1/', format:'JSON', status:'active' },
+    { id:41, code:'CUSTOMS-02', name:'กรมศุลกากร (RMTS)', url:'https://rmts.customs.go.th/ws/', format:'XML/SOAP', status:'active' },
+    { id:42, code:'NSW-GATEWAY', name:'ท่าเรือแหลมฉบัง (Single Window)', url:'https://swx.laemchabangport.com/api/', format:'JSON', status:'active' }
+]);
+
+// (6) แหล่งทำการประมงหลัก
+initData('fishzone', [
+    { id:50, code:'TH-EEZ', nameTh:'น่านน้ำไทย (EEZ)', nameEn:'Thai EEZ', faoCode:'TH-EEZ', type:'EEZ', status:'active' },
+    { id:51, code:'FAO-57', nameTh:'อ่าวไทยและทะเลอันดามัน (FAO 57)', nameEn:'Indian Ocean FAO Area 57', faoCode:'57', type:'FAO', status:'active' },
+    { id:52, code:'FAO-71', nameTh:'มหาสมุทรแปซิฟิกตะวันตก (FAO 71)', nameEn:'Western Pacific FAO Area 71', faoCode:'71', type:'FAO', status:'active' },
+    { id:53, code:'FAO-61', nameTh:'มหาสมุทรแปซิฟิกตะวันตกเฉียงเหนือ (FAO 61)', nameEn:'Northwestern Pacific FAO Area 61', faoCode:'61', type:'FAO', status:'active' },
+    { id:54, code:'AQUA', nameTh:'พื้นที่เพาะเลี้ยง', nameEn:'Aquaculture Zone', faoCode:'-', type:'เพาะเลี้ยง', status:'active' }
+]);
+
+// (7) แหล่งทำการประมงย่อย
+initData('fishsub', [
+    { id:60, code:'TH-EEZ-GULF', nameTh:'อ่าวไทย (น่านน้ำไทย)', nameEn:'Gulf of Thailand (Thai EEZ)', parent:'TH-EEZ', type:'EEZ', status:'active' },
+    { id:61, code:'TH-EEZ-AND',  nameTh:'ทะเลอันดามัน (น่านน้ำไทย)', nameEn:'Andaman Sea (Thai EEZ)', parent:'TH-EEZ', type:'EEZ', status:'active' },
+    { id:62, code:'FAO-57-C',    nameTh:'อ่าวไทยตอนกลาง (FAO 57)', nameEn:'FAO 57 Central Gulf', parent:'FAO-57', type:'FAO', status:'active' },
+    { id:63, code:'FAO-57-S',    nameTh:'ทะเลอันดามัน-ใต้ (FAO 57)', nameEn:'FAO 57 South Andaman', parent:'FAO-57', type:'FAO', status:'active' },
+    { id:64, code:'AQUA-SW',     nameTh:'พื้นที่เพาะเลี้ยงชายฝั่งภาคใต้', nameEn:'Southern Coastal Aquaculture', parent:'AQUA', type:'เพาะเลี้ยง', status:'active' },
+    { id:65, code:'AQUA-NE',     nameTh:'พื้นที่เพาะเลี้ยงน้ำจืดภาคตะวันออกเฉียงเหนือ', nameEn:'Northeastern Freshwater Aquaculture', parent:'AQUA', type:'เพาะเลี้ยง', status:'active' }
+]);
+
+// (8) เครื่องมือทำการประมง
+initData('tool', [
+    { id:70, code:'OTM', nameTh:'อวนลากคู่', nameEn:'Pair Trawl', isscfg:'09.1', status:'active' },
+    { id:71, code:'TBB', nameTh:'อวนลากหน้าดิน', nameEn:'Beam Trawl', isscfg:'03.1', status:'active' },
+    { id:72, code:'PS',  nameTh:'อวนล้อมจับ', nameEn:'Purse Seine', isscfg:'01.1', status:'active' },
+    { id:73, code:'GN',  nameTh:'อวนร้อย', nameEn:'Gillnet', isscfg:'07.1', status:'active' },
+    { id:74, code:'LL',  nameTh:'เบ็ดราว', nameEn:'Longline', isscfg:'05.1', status:'active' },
+    { id:75, code:'FPO', nameTh:'ลอบ/กับดัก', nameEn:'Pot/Trap', isscfg:'08.1', status:'active' },
+    { id:76, code:'MIS', nameTh:'เครื่องมืออื่น ๆ', nameEn:'Miscellaneous', isscfg:'99.9', status:'active' }
+]);
+
+// (9) ประเทศที่รับรองออกใบรับรองจับสัตว์น้ำ
+initData('certcountry', [
+    { id:80, iso:'EU',  nameTh:'สหภาพยุโรป', nameEn:'European Union', certType:'CATCH CERTIFICATE', status:'active' },
+    { id:81, iso:'JP',  nameTh:'ญี่ปุ่น', nameEn:'Japan', certType:'CATCH CERTIFICATE', status:'active' },
+    { id:82, iso:'US',  nameTh:'สหรัฐอเมริกา', nameEn:'United States of America', certType:'SIMP', status:'active' },
+    { id:83, iso:'AU',  nameTh:'ออสเตรเลีย', nameEn:'Australia', certType:'CATCH CERTIFICATE', status:'active' },
+    { id:84, iso:'KR',  nameTh:'สาธารณรัฐเกาหลี', nameEn:'Republic of Korea', certType:'CATCH CERTIFICATE', status:'active' },
+    { id:85, iso:'CN',  nameTh:'สาธารณรัฐประชาชนจีน', nameEn:'People\'s Republic of China', certType:'CATCH CERTIFICATE', status:'active' }
+]);
+
+// (10) หน่วยงานที่รับรองออกใบรับรองจับสัตว์น้ำ
+initData('certagency', [
+    { id:90, code:'MRAG-EU',  name:'Marine Resources Assessment Group (EU)', country:'EU', contact:'contact@mrag.co.uk', status:'active' },
+    { id:91, code:'JFA',      name:'Japan Fisheries Agency', country:'JP', contact:'info@jfa.maff.go.jp', status:'active' },
+    { id:92, code:'NOAA-FS',  name:'NOAA Fisheries (NMFS)', country:'US', contact:'nmfs.helpdesk@noaa.gov', status:'active' },
+    { id:93, code:'ABARES',   name:'ABARES - Australian Bureau of Agricultural and Resource Economics', country:'AU', contact:'fisheries@agriculture.gov.au', status:'active' },
+    { id:94, code:'MOF-KR',   name:'Ministry of Oceans and Fisheries (Korea)', country:'KR', contact:'mof@korea.kr', status:'active' }
+]);
+
+// (11) สถานบรรจุสินค้า
+initData('packing', [
+    { id:100, code:'PKG-001', name:'บริษัท ไทยยูเนี่ยน กรุ๊ป จำกัด (มหาชน) โรงงาน 1', province:'สมุทรสาคร', address:'72/1 หมู่ 7 ต.บ้านเกาะ', regNo:'THAI-001', status:'active' },
+    { id:101, code:'PKG-002', name:'บริษัท ซีเฟรช อินดัสตรี จำกัด', province:'สมุทรสาคร', address:'99/9 ถ.เศรษฐกิจ', regNo:'THAI-002', status:'active' },
+    { id:102, code:'PKG-003', name:'บริษัท เจริญโภคภัณฑ์อาหาร จำกัด (มหาชน) โรงงานกุ้ง', province:'สงขลา', address:'5/12 ถ.กาญจนวณิชย์', regNo:'THAI-003', status:'active' },
+    { id:103, code:'PKG-004', name:'บริษัท พรีเมียร์ ฟิชเชอรี่ จำกัด', province:'ระยอง', address:'250 หมู่ 5 ต.มาบข่า', regNo:'THAI-004', status:'active' },
+    { id:104, code:'PKG-005', name:'บริษัท ไทย อะกริ ฟู้ดส์ จำกัด', province:'ฉะเชิงเทรา', address:'78 หมู่ 3 ต.บางกรูด', regNo:'THAI-005', status:'cancelled' }
+]);
+
+// (12) ฟาร์มสัตว์น้ำ
+initData('farm', [
+    { id:110, code:'FARM-001', name:'ฟาร์มกุ้งขาวแวนนาไม สมุทรสาคร 1', province:'สมุทรสาคร', address:'หมู่ 4 ต.บางหญ้าแพรก', owner:'นายสมศักดิ์ ทะเลงาม', aquaType:'กุ้งขาวแวนนาไม', status:'active' },
+    { id:111, code:'FARM-002', name:'ฟาร์มปลาทูน่าเลี้ยง ชลบุรี', province:'ชลบุรี', address:'หมู่ 7 ต.บ้านสวน', owner:'บริษัท โอเชียน ฟาร์ม จำกัด', aquaType:'ปลาทูน่า', status:'active' },
+    { id:112, code:'FARM-003', name:'ฟาร์มหอยนางรม สุราษฎร์ธานี', province:'สุราษฎร์ธานี', address:'หมู่ 2 ต.ท่าอุแท', owner:'นางมาลี ทะเลใส', aquaType:'หอยนางรม', status:'active' },
+    { id:113, code:'FARM-004', name:'ฟาร์มปลาทะเลเลี้ยง ภูเก็ต', province:'ภูเก็ต', address:'หมู่ 5 ต.ราไวย์', owner:'บริษัท ภูเก็ต ซี ฟาร์ม จำกัด', aquaType:'ปลาทะเล', status:'active' },
+    { id:114, code:'FARM-005', name:'ฟาร์มกุ้งก้ามกราม ราชบุรี', province:'ราชบุรี', address:'หมู่ 9 ต.บ้านค่าย', owner:'นายประสิทธิ์ น้ำจืด', aquaType:'กุ้งก้ามกราม', status:'active' }
+]);
+
+// ============================================================
+// RENDER FUNCTIONS
+// ============================================================
+function renderAll() {
+    renderFiscal(); renderFishyear();
+    renderUnit('unitpkg', 'unitpkgBody');
+    renderUnit('unitlab', 'unitlabBody');
+    renderLinkage();
+    renderFishzone(); renderFishsub();
+    renderTool();
+    renderCertCountry(); renderCertAgency();
+    renderPacking(); renderFarm();
+}
+
+function renderFiscal() {
+    document.getElementById('fiscalBody').innerHTML = ds['fiscal'].map((r,i) => `
+        <tr class="${r.status==='cancelled'?'table-secondary':''}">
+            <td class="text-center text-muted">${i+1}</td>
+            <td class="fw-semibold">${r.year}</td>
+            <td>${r.range}</td>
+            <td class="text-center">${currentBadge(r.isCurrent)}</td>
+            <td class="text-center">${statusBadge(r.status)}</td>
+            <td class="text-center" style="white-space:nowrap;">${rowActions('fiscal',r.id,r.status)}</td>
+        </tr>`).join('');
+}
+function renderFishyear() {
+    document.getElementById('fishyearBody').innerHTML = ds['fishyear'].map((r,i) => `
+        <tr class="${r.status==='cancelled'?'table-secondary':''}">
+            <td class="text-center text-muted">${i+1}</td>
+            <td class="fw-semibold">${r.year}</td>
+            <td>${r.range}</td>
+            <td class="text-center">${currentBadge(r.isCurrent)}</td>
+            <td class="text-center">${statusBadge(r.status)}</td>
+            <td class="text-center" style="white-space:nowrap;">${rowActions('fishyear',r.id,r.status)}</td>
+        </tr>`).join('');
+}
+function renderUnit(key, bodyId) {
+    document.getElementById(bodyId).innerHTML = (ds[key]||[]).map((r,i) => `
+        <tr class="${r.status==='cancelled'?'table-secondary':''}">
+            <td class="text-center text-muted">${i+1}</td>
+            <td><code>${r.code}</code></td>
+            <td>${r.nameTh}</td>
+            <td>${r.nameEn}</td>
+            <td class="text-center"><span class="badge bg-light text-dark border">${r.abbr}</span></td>
+            <td class="text-center">${statusBadge(r.status)}</td>
+            <td class="text-center" style="white-space:nowrap;">${rowActions(key,r.id,r.status)}</td>
+        </tr>`).join('');
+}
+function renderLinkage() {
+    document.getElementById('linkageBody').innerHTML = ds['linkage'].map((r,i) => `
+        <tr class="${r.status==='cancelled'?'table-secondary':''}">
+            <td class="text-center text-muted">${i+1}</td>
+            <td><code>${r.code}</code></td>
+            <td>${r.name}</td>
+            <td><small class="text-muted">${r.url}</small></td>
+            <td class="text-center"><span class="badge bg-info text-dark">${r.format}</span></td>
+            <td class="text-center">${statusBadge(r.status)}</td>
+            <td class="text-center" style="white-space:nowrap;">${rowActions('linkage',r.id,r.status)}</td>
+        </tr>`).join('');
+}
+function renderFishzone() {
+    document.getElementById('fishzoneBody').innerHTML = ds['fishzone'].map((r,i) => `
+        <tr class="${r.status==='cancelled'?'table-secondary':''}">
+            <td class="text-center text-muted">${i+1}</td>
+            <td><code>${r.code}</code></td>
+            <td>${r.nameTh}</td>
+            <td>${r.nameEn}</td>
+            <td class="text-center">${r.faoCode}</td>
+            <td class="text-center"><span class="badge bg-secondary">${r.type}</span></td>
+            <td class="text-center">${statusBadge(r.status)}</td>
+            <td class="text-center" style="white-space:nowrap;">${rowActions('fishzone',r.id,r.status)}</td>
+        </tr>`).join('');
+}
+function renderFishsub() {
+    document.getElementById('fishsubBody').innerHTML = ds['fishsub'].map((r,i) => `
+        <tr class="${r.status==='cancelled'?'table-secondary':''}">
+            <td class="text-center text-muted">${i+1}</td>
+            <td><code>${r.code}</code></td>
+            <td>${r.nameTh}</td>
+            <td>${r.nameEn}</td>
+            <td><small>${r.parent}</small></td>
+            <td class="text-center"><span class="badge bg-secondary">${r.type}</span></td>
+            <td class="text-center">${statusBadge(r.status)}</td>
+            <td class="text-center" style="white-space:nowrap;">${rowActions('fishsub',r.id,r.status)}</td>
+        </tr>`).join('');
+}
+function renderTool() {
+    document.getElementById('toolBody').innerHTML = ds['tool'].map((r,i) => `
+        <tr class="${r.status==='cancelled'?'table-secondary':''}">
+            <td class="text-center text-muted">${i+1}</td>
+            <td><code>${r.code}</code></td>
+            <td>${r.nameTh}</td>
+            <td>${r.nameEn}</td>
+            <td class="text-center"><code>${r.isscfg}</code></td>
+            <td class="text-center">${statusBadge(r.status)}</td>
+            <td class="text-center" style="white-space:nowrap;">${rowActions('tool',r.id,r.status)}</td>
+        </tr>`).join('');
+}
+function renderCertCountry() {
+    document.getElementById('certcountryBody').innerHTML = ds['certcountry'].map((r,i) => `
+        <tr class="${r.status==='cancelled'?'table-secondary':''}">
+            <td class="text-center text-muted">${i+1}</td>
+            <td class="text-center"><span class="badge bg-dark">${r.iso}</span></td>
+            <td>${r.nameTh}</td>
+            <td>${r.nameEn}</td>
+            <td class="text-center"><small>${r.certType}</small></td>
+            <td class="text-center">${statusBadge(r.status)}</td>
+            <td class="text-center" style="white-space:nowrap;">${rowActions('certcountry',r.id,r.status)}</td>
+        </tr>`).join('');
+}
+function renderCertAgency() {
+    document.getElementById('certagencyBody').innerHTML = ds['certagency'].map((r,i) => `
+        <tr class="${r.status==='cancelled'?'table-secondary':''}">
+            <td class="text-center text-muted">${i+1}</td>
+            <td><code>${r.code}</code></td>
+            <td>${r.name}</td>
+            <td class="text-center"><span class="badge bg-dark">${r.country}</span></td>
+            <td><small>${r.contact}</small></td>
+            <td class="text-center">${statusBadge(r.status)}</td>
+            <td class="text-center" style="white-space:nowrap;">${rowActions('certagency',r.id,r.status)}</td>
+        </tr>`).join('');
+}
+function renderPacking() {
+    document.getElementById('packingBody').innerHTML = ds['packing'].map((r,i) => `
+        <tr class="${r.status==='cancelled'?'table-secondary':''}">
+            <td class="text-center text-muted">${i+1}</td>
+            <td><code>${r.code}</code></td>
+            <td>${r.name}</td>
+            <td>${r.province}</td>
+            <td><small>${r.regNo}</small></td>
+            <td class="text-center">${statusBadge(r.status)}</td>
+            <td class="text-center" style="white-space:nowrap;">${rowActions('packing',r.id,r.status)}</td>
+        </tr>`).join('');
+}
+function renderFarm() {
+    document.getElementById('farmBody').innerHTML = ds['farm'].map((r,i) => `
+        <tr class="${r.status==='cancelled'?'table-secondary':''}">
+            <td class="text-center text-muted">${i+1}</td>
+            <td><code>${r.code}</code></td>
+            <td>${r.name}</td>
+            <td>${r.province}</td>
+            <td><small>${r.owner}</small></td>
+            <td class="text-center"><small>${r.aquaType}</small></td>
+            <td class="text-center">${statusBadge(r.status)}</td>
+            <td class="text-center" style="white-space:nowrap;">${rowActions('farm',r.id,r.status)}</td>
+        </tr>`).join('');
+}
+
+// ============================================================
+// SECTION RE-RENDER MAP
+// ============================================================
+const reRenderFn = {
+    fiscal: renderFiscal, fishyear: renderFishyear,
+    unitpkg: () => renderUnit('unitpkg','unitpkgBody'),
+    unitlab: () => renderUnit('unitlab','unitlabBody'),
+    linkage: renderLinkage,
+    fishzone: renderFishzone, fishsub: renderFishsub,
+    tool: renderTool,
+    certcountry: renderCertCountry, certagency: renderCertAgency,
+    packing: renderPacking, farm: renderFarm
+};
+
+// ============================================================
+// FORM TEMPLATES
+// ============================================================
+const formTpls = {
+    fiscal: (r) => `
+        <div class="row g-3">
+            <div class="col-md-3"><label class="form-label fw-semibold">ปี (พ.ศ.) <span class="text-danger">*</span></label>
+                <input class="form-control" id="f_year" value="${r.year||''}" required placeholder="เช่น 2569" /></div>
+            <div class="col-md-9"><label class="form-label fw-semibold">ช่วงระยะเวลา</label>
+                <input class="form-control" id="f_range" value="${r.range||''}" placeholder="เช่น 1 ต.ค. 2568 – 30 ก.ย. 2569" /></div>
+            <div class="col-md-4">
+                <div class="form-check form-switch mt-4">
+                    <input class="form-check-input" type="checkbox" id="f_isCurrent" ${r.isCurrent?'checked':''} />
+                    <label class="form-check-label" for="f_isCurrent">กำหนดเป็นปีปัจจุบัน</label>
+                </div>
+            </div>
+            <div class="col-md-4"><label class="form-label fw-semibold">สถานะ</label>
+                <select class="form-select" id="f_status"><option value="active" ${r.status!=='cancelled'?'selected':''}>ใช้งาน</option><option value="cancelled" ${r.status==='cancelled'?'selected':''}>ยกเลิก</option></select></div>
+        </div>`,
+    fishyear: (r) => formTpls.fiscal(r),
+    unitpkg: (r) => formTpls._unit(r),
+    unitlab: (r) => formTpls._unit(r),
+    _unit: (r) => `
+        <div class="row g-3">
+            <div class="col-md-3"><label class="form-label fw-semibold">รหัส <span class="text-danger">*</span></label>
+                <input class="form-control" id="f_code" value="${r.code||''}" required /></div>
+            <div class="col-md-5"><label class="form-label fw-semibold">ชื่อ (ไทย) <span class="text-danger">*</span></label>
+                <input class="form-control" id="f_nameTh" value="${r.nameTh||''}" required /></div>
+            <div class="col-md-4"><label class="form-label fw-semibold">ตัวย่อ</label>
+                <input class="form-control" id="f_abbr" value="${r.abbr||''}" /></div>
+            <div class="col-md-8"><label class="form-label fw-semibold">ชื่อ (อังกฤษ)</label>
+                <input class="form-control" id="f_nameEn" value="${r.nameEn||''}" /></div>
+            <div class="col-md-4"><label class="form-label fw-semibold">สถานะ</label>
+                <select class="form-select" id="f_status"><option value="active" ${r.status!=='cancelled'?'selected':''}>ใช้งาน</option><option value="cancelled" ${r.status==='cancelled'?'selected':''}>ยกเลิก</option></select></div>
+        </div>`,
+    linkage: (r) => `
+        <div class="row g-3">
+            <div class="col-md-4"><label class="form-label fw-semibold">รหัสหน่วยงาน <span class="text-danger">*</span></label>
+                <input class="form-control" id="f_code" value="${r.code||''}" required /></div>
+            <div class="col-md-8"><label class="form-label fw-semibold">ชื่อหน่วยงาน <span class="text-danger">*</span></label>
+                <input class="form-control" id="f_name" value="${r.name||''}" required /></div>
+            <div class="col-12"><label class="form-label fw-semibold">Endpoint URL <span class="text-danger">*</span></label>
+                <input class="form-control" id="f_url" value="${r.url||''}" required placeholder="https://..." /></div>
+            <div class="col-md-4"><label class="form-label fw-semibold">รูปแบบข้อมูล</label>
+                <select class="form-select" id="f_format">
+                    <option ${r.format==='JSON'?'selected':''}>JSON</option>
+                    <option ${r.format==='XML/SOAP'?'selected':''}>XML/SOAP</option>
+                    <option ${r.format==='REST'?'selected':''}>REST</option>
+                </select></div>
+            <div class="col-md-4"><label class="form-label fw-semibold">API Key (ถ้ามี)</label>
+                <input class="form-control" id="f_apikey" value="${r.apikey||''}" placeholder="(เข้ารหัสอัตโนมัติ)" /></div>
+            <div class="col-md-4"><label class="form-label fw-semibold">สถานะ</label>
+                <select class="form-select" id="f_status"><option value="active" ${r.status!=='cancelled'?'selected':''}>ใช้งาน</option><option value="cancelled" ${r.status==='cancelled'?'selected':''}>ยกเลิก</option></select></div>
+        </div>`,
+    fishzone: (r) => `
+        <div class="row g-3">
+            <div class="col-md-3"><label class="form-label fw-semibold">รหัส <span class="text-danger">*</span></label>
+                <input class="form-control" id="f_code" value="${r.code||''}" required /></div>
+            <div class="col-md-5"><label class="form-label fw-semibold">ชื่อ (ไทย) <span class="text-danger">*</span></label>
+                <input class="form-control" id="f_nameTh" value="${r.nameTh||''}" required /></div>
+            <div class="col-md-4"><label class="form-label fw-semibold">รหัส FAO</label>
+                <input class="form-control" id="f_faoCode" value="${r.faoCode||''}" /></div>
+            <div class="col-md-8"><label class="form-label fw-semibold">ชื่อ (อังกฤษ)</label>
+                <input class="form-control" id="f_nameEn" value="${r.nameEn||''}" /></div>
+            <div class="col-md-4"><label class="form-label fw-semibold">ประเภท</label>
+                <select class="form-select" id="f_type">
+                    <option ${r.type==='EEZ'?'selected':''}>EEZ</option>
+                    <option ${r.type==='FAO'?'selected':''}>FAO</option>
+                    <option ${r.type==='เพาะเลี้ยง'?'selected':''}>เพาะเลี้ยง</option>
+                </select></div>
+            <div class="col-md-4"><label class="form-label fw-semibold">สถานะ</label>
+                <select class="form-select" id="f_status"><option value="active" ${r.status!=='cancelled'?'selected':''}>ใช้งาน</option><option value="cancelled" ${r.status==='cancelled'?'selected':''}>ยกเลิก</option></select></div>
+        </div>`,
+    fishsub: (r) => `
+        <div class="row g-3">
+            <div class="col-md-3"><label class="form-label fw-semibold">รหัส <span class="text-danger">*</span></label>
+                <input class="form-control" id="f_code" value="${r.code||''}" required /></div>
+            <div class="col-md-9"><label class="form-label fw-semibold">แหล่งหลัก (Parent)</label>
+                <select class="form-select" id="f_parent">
+                    ${ds['fishzone'].map(z=>`<option value="${z.code}" ${r.parent===z.code?'selected':''}>${z.code} — ${z.nameTh}</option>`).join('')}
+                </select></div>
+            <div class="col-md-6"><label class="form-label fw-semibold">ชื่อ (ไทย) <span class="text-danger">*</span></label>
+                <input class="form-control" id="f_nameTh" value="${r.nameTh||''}" required /></div>
+            <div class="col-md-6"><label class="form-label fw-semibold">ชื่อ (อังกฤษ)</label>
+                <input class="form-control" id="f_nameEn" value="${r.nameEn||''}" /></div>
+            <div class="col-md-4"><label class="form-label fw-semibold">ประเภท</label>
+                <select class="form-select" id="f_type">
+                    <option ${r.type==='EEZ'?'selected':''}>EEZ</option>
+                    <option ${r.type==='FAO'?'selected':''}>FAO</option>
+                    <option ${r.type==='เพาะเลี้ยง'?'selected':''}>เพาะเลี้ยง</option>
+                </select></div>
+            <div class="col-md-4"><label class="form-label fw-semibold">สถานะ</label>
+                <select class="form-select" id="f_status"><option value="active" ${r.status!=='cancelled'?'selected':''}>ใช้งาน</option><option value="cancelled" ${r.status==='cancelled'?'selected':''}>ยกเลิก</option></select></div>
+        </div>`,
+    tool: (r) => `
+        <div class="row g-3">
+            <div class="col-md-3"><label class="form-label fw-semibold">รหัส <span class="text-danger">*</span></label>
+                <input class="form-control" id="f_code" value="${r.code||''}" required /></div>
+            <div class="col-md-6"><label class="form-label fw-semibold">ชื่อเครื่องมือ (ไทย) <span class="text-danger">*</span></label>
+                <input class="form-control" id="f_nameTh" value="${r.nameTh||''}" required /></div>
+            <div class="col-md-3"><label class="form-label fw-semibold">รหัส ISSCFG</label>
+                <input class="form-control" id="f_isscfg" value="${r.isscfg||''}" placeholder="เช่น 09.1" /></div>
+            <div class="col-md-6"><label class="form-label fw-semibold">ชื่อเครื่องมือ (อังกฤษ)</label>
+                <input class="form-control" id="f_nameEn" value="${r.nameEn||''}" /></div>
+            <div class="col-md-3"><label class="form-label fw-semibold">สถานะ</label>
+                <select class="form-select" id="f_status"><option value="active" ${r.status!=='cancelled'?'selected':''}>ใช้งาน</option><option value="cancelled" ${r.status==='cancelled'?'selected':''}>ยกเลิก</option></select></div>
+        </div>`,
+    certcountry: (r) => `
+        <div class="row g-3">
+            <div class="col-md-3"><label class="form-label fw-semibold">รหัส ISO <span class="text-danger">*</span></label>
+                <input class="form-control" id="f_iso" value="${r.iso||''}" required placeholder="เช่น EU, JP" /></div>
+            <div class="col-md-5"><label class="form-label fw-semibold">ชื่อประเทศ (ไทย) <span class="text-danger">*</span></label>
+                <input class="form-control" id="f_nameTh" value="${r.nameTh||''}" required /></div>
+            <div class="col-md-4"><label class="form-label fw-semibold">ประเภทการรับรอง</label>
+                <select class="form-select" id="f_certType">
+                    <option ${r.certType==='CATCH CERTIFICATE'?'selected':''}>CATCH CERTIFICATE</option>
+                    <option ${r.certType==='SIMP'?'selected':''}>SIMP</option>
+                    <option ${r.certType==='CCRF'?'selected':''}>CCRF</option>
+                </select></div>
+            <div class="col-md-9"><label class="form-label fw-semibold">ชื่อประเทศ (อังกฤษ)</label>
+                <input class="form-control" id="f_nameEn" value="${r.nameEn||''}" /></div>
+            <div class="col-md-3"><label class="form-label fw-semibold">สถานะ</label>
+                <select class="form-select" id="f_status"><option value="active" ${r.status!=='cancelled'?'selected':''}>ใช้งาน</option><option value="cancelled" ${r.status==='cancelled'?'selected':''}>ยกเลิก</option></select></div>
+        </div>`,
+    certagency: (r) => `
+        <div class="row g-3">
+            <div class="col-md-3"><label class="form-label fw-semibold">รหัสหน่วยงาน <span class="text-danger">*</span></label>
+                <input class="form-control" id="f_code" value="${r.code||''}" required /></div>
+            <div class="col-md-6"><label class="form-label fw-semibold">ชื่อหน่วยงาน <span class="text-danger">*</span></label>
+                <input class="form-control" id="f_name" value="${r.name||''}" required /></div>
+            <div class="col-md-3"><label class="form-label fw-semibold">ประเทศ</label>
+                <select class="form-select" id="f_country">
+                    ${ds['certcountry'].filter(c=>c.status==='active').map(c=>`<option value="${c.iso}" ${r.country===c.iso?'selected':''}>${c.iso} — ${c.nameTh}</option>`).join('')}
+                </select></div>
+            <div class="col-md-9"><label class="form-label fw-semibold">ข้อมูลติดต่อ</label>
+                <input class="form-control" id="f_contact" value="${r.contact||''}" /></div>
+            <div class="col-md-3"><label class="form-label fw-semibold">สถานะ</label>
+                <select class="form-select" id="f_status"><option value="active" ${r.status!=='cancelled'?'selected':''}>ใช้งาน</option><option value="cancelled" ${r.status==='cancelled'?'selected':''}>ยกเลิก</option></select></div>
+        </div>`,
+    packing: (r) => `
+        <div class="row g-3">
+            <div class="col-md-3"><label class="form-label fw-semibold">รหัส <span class="text-danger">*</span></label>
+                <input class="form-control" id="f_code" value="${r.code||''}" required /></div>
+            <div class="col-md-9"><label class="form-label fw-semibold">ชื่อสถานบรรจุ <span class="text-danger">*</span></label>
+                <input class="form-control" id="f_name" value="${r.name||''}" required /></div>
+            <div class="col-md-4"><label class="form-label fw-semibold">จังหวัด</label>
+                <input class="form-control" id="f_province" value="${r.province||''}" /></div>
+            <div class="col-md-8"><label class="form-label fw-semibold">ที่อยู่</label>
+                <input class="form-control" id="f_address" value="${r.address||''}" /></div>
+            <div class="col-md-4"><label class="form-label fw-semibold">เลขทะเบียน</label>
+                <input class="form-control" id="f_regNo" value="${r.regNo||''}" /></div>
+            <div class="col-md-4"><label class="form-label fw-semibold">สถานะ</label>
+                <select class="form-select" id="f_status"><option value="active" ${r.status!=='cancelled'?'selected':''}>ใช้งาน</option><option value="cancelled" ${r.status==='cancelled'?'selected':''}>ยกเลิก</option></select></div>
+        </div>`,
+    farm: (r) => `
+        <div class="row g-3">
+            <div class="col-md-3"><label class="form-label fw-semibold">รหัส <span class="text-danger">*</span></label>
+                <input class="form-control" id="f_code" value="${r.code||''}" required /></div>
+            <div class="col-md-9"><label class="form-label fw-semibold">ชื่อฟาร์ม <span class="text-danger">*</span></label>
+                <input class="form-control" id="f_name" value="${r.name||''}" required /></div>
+            <div class="col-md-4"><label class="form-label fw-semibold">จังหวัด</label>
+                <input class="form-control" id="f_province" value="${r.province||''}" /></div>
+            <div class="col-md-8"><label class="form-label fw-semibold">ที่อยู่</label>
+                <input class="form-control" id="f_address" value="${r.address||''}" /></div>
+            <div class="col-md-6"><label class="form-label fw-semibold">เจ้าของ/ผู้ดำเนินการ</label>
+                <input class="form-control" id="f_owner" value="${r.owner||''}" /></div>
+            <div class="col-md-3"><label class="form-label fw-semibold">ประเภทสัตว์น้ำ</label>
+                <input class="form-control" id="f_aquaType" value="${r.aquaType||''}" /></div>
+            <div class="col-md-3"><label class="form-label fw-semibold">สถานะ</label>
+                <select class="form-select" id="f_status"><option value="active" ${r.status!=='cancelled'?'selected':''}>ใช้งาน</option><option value="cancelled" ${r.status==='cancelled'?'selected':''}>ยกเลิก</option></select></div>
+        </div>`
+};
+
+const sectionTitles = {
+    fiscal: 'ปีงบประมาณ', fishyear: 'ปีประมง',
+    unitpkg: 'หน่วยนับขนาดบรรจุ', unitlab: 'หน่วยนับสำหรับการตรวจวิเคราะห์',
+    linkage: 'รายการเชื่อมโยงหน่วยงาน',
+    fishzone: 'แหล่งทำการประมงหลัก', fishsub: 'แหล่งทำการประมงย่อย',
+    tool: 'เครื่องมือทำการประมง',
+    certcountry: 'ประเทศที่รับรองออกใบรับรองจับสัตว์น้ำ',
+    certagency: 'หน่วยงานที่รับรองออกใบรับรองจับสัตว์น้ำ',
+    packing: 'สถานบรรจุสินค้า', farm: 'ฟาร์มสัตว์น้ำ'
+};
+
+// ============================================================
+// ADD / EDIT
+// ============================================================
+let _editSection = null, _editId = null;
+
+function openAdd(section) {
+    _editSection = section; _editId = null;
+    document.getElementById('modalEditTitle').textContent = 'เพิ่ม — ' + sectionTitles[section];
+    const tpl = formTpls[section] || formTpls['_unit'];
+    document.getElementById('modalEditBody').innerHTML = tpl({});
+    new bootstrap.Modal(document.getElementById('modalEdit')).show();
+}
+
+function openEdit(section, id) {
+    _editSection = section; _editId = id;
+    const r = ds[section].find(x => x.id === id) || {};
+    document.getElementById('modalEditTitle').textContent = 'แก้ไข — ' + sectionTitles[section];
+    const tpl = formTpls[section] || formTpls['_unit'];
+    document.getElementById('modalEditBody').innerHTML = tpl(r);
+    new bootstrap.Modal(document.getElementById('modalEdit')).show();
+}
+
+function getVal(id) { const el = document.getElementById(id); return el ? el.value : undefined; }
+function getChk(id) { const el = document.getElementById(id); return el ? el.checked : false; }
+
+const fieldMaps = {
+    fiscal:      r => { r.year=getVal('f_year'); r.range=getVal('f_range'); r.isCurrent=getChk('f_isCurrent'); r.status=getVal('f_status'); },
+    fishyear:    r => fieldMaps.fiscal(r),
+    unitpkg:     r => { r.code=getVal('f_code'); r.nameTh=getVal('f_nameTh'); r.nameEn=getVal('f_nameEn'); r.abbr=getVal('f_abbr'); r.status=getVal('f_status'); },
+    unitlab:     r => fieldMaps.unitpkg(r),
+    linkage:     r => { r.code=getVal('f_code'); r.name=getVal('f_name'); r.url=getVal('f_url'); r.format=getVal('f_format'); r.apikey=getVal('f_apikey'); r.status=getVal('f_status'); },
+    fishzone:    r => { r.code=getVal('f_code'); r.nameTh=getVal('f_nameTh'); r.nameEn=getVal('f_nameEn'); r.faoCode=getVal('f_faoCode'); r.type=getVal('f_type'); r.status=getVal('f_status'); },
+    fishsub:     r => { r.code=getVal('f_code'); r.nameTh=getVal('f_nameTh'); r.nameEn=getVal('f_nameEn'); r.parent=getVal('f_parent'); r.type=getVal('f_type'); r.status=getVal('f_status'); },
+    tool:        r => { r.code=getVal('f_code'); r.nameTh=getVal('f_nameTh'); r.nameEn=getVal('f_nameEn'); r.isscfg=getVal('f_isscfg'); r.status=getVal('f_status'); },
+    certcountry: r => { r.iso=getVal('f_iso'); r.nameTh=getVal('f_nameTh'); r.nameEn=getVal('f_nameEn'); r.certType=getVal('f_certType'); r.status=getVal('f_status'); },
+    certagency:  r => { r.code=getVal('f_code'); r.name=getVal('f_name'); r.country=getVal('f_country'); r.contact=getVal('f_contact'); r.status=getVal('f_status'); },
+    packing:     r => { r.code=getVal('f_code'); r.name=getVal('f_name'); r.province=getVal('f_province'); r.address=getVal('f_address'); r.regNo=getVal('f_regNo'); r.status=getVal('f_status'); },
+    farm:        r => { r.code=getVal('f_code'); r.name=getVal('f_name'); r.province=getVal('f_province'); r.address=getVal('f_address'); r.owner=getVal('f_owner'); r.aquaType=getVal('f_aquaType'); r.status=getVal('f_status'); }
+};
+
+function saveRecord() {
+    const section = _editSection;
+    const rec = _editId ? ds[section].find(x => x.id === _editId) : {};
+    fieldMaps[section](rec);
+    if (_editId) {
+        rec.history.push({ dt: nowStr(), action: 'แก้ไข', user: 'admin', note: '-' });
+    } else {
+        rec.id = ++nextId;
+        rec.history = [{ dt: nowStr(), action: 'เพิ่ม', user: 'admin', note: '-' }];
+        ds[section].push(rec);
+    }
+    bootstrap.Modal.getInstance(document.getElementById('modalEdit')).hide();
+    reRenderFn[section]();
+}
+
+// ============================================================
+// CANCEL
+// ============================================================
+function openCancelModal(section, id) {
+    const r = ds[section].find(x => x.id === id);
+    if (!r) return;
+    document.getElementById('cancelSection').value = section;
+    document.getElementById('cancelId').value = id;
+    const label = r.name || r.nameTh || r.year || r.code || id;
+    document.getElementById('cancelTargetName').innerHTML = `<strong>รายการ:</strong> ${label}`;
+    document.getElementById('cancelReason').value = '';
+    document.getElementById('cancelReason').classList.remove('is-invalid');
+    new bootstrap.Modal(document.getElementById('modalCancel')).show();
+}
+function confirmCancel() {
+    const reason = document.getElementById('cancelReason').value.trim();
+    if (!reason) { document.getElementById('cancelReason').classList.add('is-invalid'); return; }
+    document.getElementById('cancelReason').classList.remove('is-invalid');
+    const section = document.getElementById('cancelSection').value;
+    const id = parseInt(document.getElementById('cancelId').value);
+    const r = ds[section].find(x => x.id === id);
+    if (r) { r.status = 'cancelled'; r.history.push({ dt: nowStr(), action: 'ยกเลิก', user: 'admin', note: reason }); }
+    bootstrap.Modal.getInstance(document.getElementById('modalCancel')).hide();
+    reRenderFn[section]();
+}
+
+// ============================================================
+// HISTORY
+// ============================================================
+function openHistory(section, id) {
+    const r = (ds[section]||[]).find(x => x.id === id);
+    if (!r) return;
+    const tbody = document.getElementById('historyBody');
+    tbody.innerHTML = (r.history||[]).slice().reverse().map(h =>
+        `<tr><td class="text-nowrap">${h.dt}</td><td class="text-center"><span class="badge ${ACT_COLORS[h.action]||'bg-secondary'}">${h.action}</span></td><td>${h.user}</td><td>${h.note}</td></tr>`
+    ).join('') || '<tr><td colspan="4" class="text-center text-muted">ไม่มีประวัติ</td></tr>';
+    new bootstrap.Modal(document.getElementById('modalHistory')).show();
+}
+
+// ============================================================
+// INIT
+// ============================================================
+renderAll();
+</script>
+}

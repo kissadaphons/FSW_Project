@@ -256,6 +256,134 @@
             </div>
         </div>
 
+        <!-- ใบอนุญาตหลังตรวจปล่อยสินค้า -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="ri ri-file-certificate-line me-2"></i>ใบอนุญาตหลังตรวจปล่อยสินค้า</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted small mb-3">เลือกใบอนุญาตที่เกี่ยวข้องและระบุเลขที่ใบอนุญาต (ถ้ามี)</p>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-sm align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width:3%">#</th>
+                                <th style="width:5%">เลือก</th>
+                                <th>ใบอนุญาต / หนังสือรับรอง</th>
+                                <th style="width:15%">รหัส</th>
+                                <th style="width:25%">เลขที่ใบอนุญาต</th>
+                                <th style="width:15%">วันที่ออก</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="text-center text-muted">1</td>
+                                <td class="text-center">
+                                    <input class="form-check-input license-check" type="checkbox" id="lic1" />
+                                </td>
+                                <td><label for="lic1" class="mb-0">ใบอนุญาตนำสัตว์หรือซากสัตว์เข้าในราชอาณาจักร</label></td>
+                                <td><span class="badge bg-label-primary">ร.7</span></td>
+                                <td>
+                                    <input type="text" class="form-control form-control-sm license-no" placeholder="ระบุเลขที่" disabled />
+                                </td>
+                                <td>
+                                    <input type="text" class="form-control form-control-sm flatpickr-input license-date" placeholder="วว/ดด/ปปปป" disabled />
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-center text-muted">2</td>
+                                <td class="text-center">
+                                    <input class="form-check-input license-check" type="checkbox" id="lic2" />
+                                </td>
+                                <td><label for="lic2" class="mb-0">ใบอนุญาตให้นำเข้าสัตว์น้ำหรือผลิตภัณฑ์สัตว์น้ำ</label></td>
+                                <td><span class="badge bg-label-success">DOF2</span></td>
+                                <td>
+                                    <input type="text" class="form-control form-control-sm license-no" placeholder="ระบุเลขที่" disabled />
+                                </td>
+                                <td>
+                                    <input type="text" class="form-control form-control-sm flatpickr-input license-date" placeholder="วว/ดด/ปปปป" disabled />
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-center text-muted">3</td>
+                                <td class="text-center">
+                                    <input class="form-check-input license-check" type="checkbox" id="lic3" />
+                                </td>
+                                <td>
+                                    <label for="lic3" class="mb-0">ใบอนุญาตให้นำเข้าสัตว์น้ำ ตามมาตรา 65 แห่งพระราชกำหนดการประมง พ.ศ. 2558</label>
+                                </td>
+                                <td><span class="badge bg-label-success">DOF4</span></td>
+                                <td>
+                                    <input type="text" class="form-control form-control-sm license-no" placeholder="ระบุเลขที่" disabled />
+                                </td>
+                                <td>
+                                    <input type="text" class="form-control form-control-sm flatpickr-input license-date" placeholder="วว/ดด/ปปปป" disabled />
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-center text-muted">4</td>
+                                <td class="text-center">
+                                    <input class="form-check-input license-check" type="checkbox" id="lic4" />
+                                </td>
+                                <td>
+                                    <label for="lic4" class="mb-0">ใบอนุญาตให้นำผ่านสัตว์น้ำ ตามมาตรา 65 แห่งพระราชกำหนดการประมง พ.ศ. 2558</label>
+                                </td>
+                                <td><span class="badge bg-label-success">DOF 14</span></td>
+                                <td>
+                                    <input type="text" class="form-control form-control-sm license-no" placeholder="ระบุเลขที่" disabled />
+                                </td>
+                                <td>
+                                    <input type="text" class="form-control form-control-sm flatpickr-input license-date" placeholder="วว/ดด/ปปปป" disabled />
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-center text-muted">5</td>
+                                <td class="text-center">
+                                    <input class="form-check-input license-check" type="checkbox" id="lic5" />
+                                </td>
+                                <td><label for="lic5" class="mb-0">หนังสือกำกับสัตว์น้ำนำเข้า</label></td>
+                                <td><span class="badge bg-label-warning">IMD</span></td>
+                                <td>
+                                    <input type="text" class="form-control form-control-sm license-no" placeholder="ระบุเลขที่" disabled />
+                                </td>
+                                <td>
+                                    <input type="text" class="form-control form-control-sm flatpickr-input license-date" placeholder="วว/ดด/ปปปป" disabled />
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-center text-muted">6</td>
+                                <td class="text-center">
+                                    <input class="form-check-input license-check" type="checkbox" id="lic6" />
+                                </td>
+                                <td><label for="lic6" class="mb-0">หนังสือกำกับการซื้อขายสัตว์น้ำนำเข้า</label></td>
+                                <td><span class="badge bg-label-warning">IMPD</span></td>
+                                <td>
+                                    <input type="text" class="form-control form-control-sm license-no" placeholder="ระบุเลขที่" disabled />
+                                </td>
+                                <td>
+                                    <input type="text" class="form-control form-control-sm flatpickr-input license-date" placeholder="วว/ดด/ปปปป" disabled />
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-center text-muted">7</td>
+                                <td class="text-center">
+                                    <input class="form-check-input license-check" type="checkbox" id="lic7" />
+                                </td>
+                                <td><label for="lic7" class="mb-0">หนังสือรับรองการตรวจสอบอาหารสัตว์ส่งออกไปนอกราชอาณาจักร</label></td>
+                                <td><span class="badge bg-label-danger">สอ.6</span></td>
+                                <td>
+                                    <input type="text" class="form-control form-control-sm license-no" placeholder="ระบุเลขที่" disabled />
+                                </td>
+                                <td>
+                                    <input type="text" class="form-control form-control-sm flatpickr-input license-date" placeholder="วว/ดด/ปปปป" disabled />
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
         <!-- Action Buttons -->
         <div class="d-flex gap-2 justify-content-end mb-4">
             <a asp-controller="GoodsRelease" asp-action="Index" class="btn btn-outline-secondary">
@@ -308,6 +436,21 @@ document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.btn-remove-doc').forEach(function (btn) {
         btn.addEventListener('click', function () {
             if (document.querySelectorAll('.doc-row').length > 1) btn.closest('.doc-row').remove();
+        });
+    });
+
+    // Enable/disable license fields based on checkbox
+    document.querySelectorAll('.license-check').forEach(function (chk) {
+        chk.addEventListener('change', function () {
+            var row = this.closest('tr');
+            var noInput = row.querySelector('.license-no');
+            var dateInput = row.querySelector('.license-date');
+            noInput.disabled = !this.checked;
+            dateInput.disabled = !this.checked;
+            if (!this.checked) {
+                noInput.value = '';
+                dateInput.value = '';
+            }
         });
     });
 });

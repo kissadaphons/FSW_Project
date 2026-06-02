@@ -124,6 +124,12 @@
                     <i class="ri ri-printer-line me-1"></i>พิมพ์ สอ.6
                 </button>
             }
+            @if (req.Status == "released")
+            {
+                <a asp-controller="AnimalFeedExport" asp-action="Approve" class="btn btn-sm btn-success">
+                    <i class="ri ri-award-line me-1"></i>อนุมัติ / ออก สอ.6
+                </a>
+            }
             @if (req.Status == "notif_issued")
             {
                 <button type="button" class="btn btn-sm btn-outline-primary btn-open-notif">
@@ -531,6 +537,7 @@
 <style>
     .nav-tabs .nav-link { font-size: 0.82rem; }
     .tab-content.card { border-top: none; }
+    .tab-pane.fade:not(.show) { display: none !important; }
 </style>
 }
 
@@ -540,6 +547,16 @@ document.addEventListener('DOMContentLoaded', function () {
     if (window.bootstrap && bootstrap.Tooltip) {
         document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));
     }
+
+    // Scroll back to tabs only when user has scrolled past them
+    document.querySelectorAll('#so1Tabs button[data-bs-toggle="tab"]').forEach(function (btn) {
+        btn.addEventListener('show.bs.tab', function () {
+            const tabsEl = document.getElementById('so1Tabs');
+            if (tabsEl && tabsEl.getBoundingClientRect().top < 0) {
+                tabsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+    });
 
     document.querySelectorAll('.btn-print-so6').forEach(function (btn) {
         btn.addEventListener('click', function () { window.print(); });

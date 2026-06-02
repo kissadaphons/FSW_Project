@@ -1,0 +1,142 @@
+@{
+    ViewData["Title"] = "ติดตามหลังตรวจปล่อย / ปรับน้ำหนัก";
+
+    var certs = new[] {
+        new { CertNo="CERT-2568-05189", Company="หจก.สยามซีฟู้ด", Dest="สหรัฐ",
+              ExportQty=12000m, ReleaseQty=11850m, LoadDate="25/04/2568", ExportDate="26/04/2568",
+              ReleaseDate="26/04/2568", IssueDate="28/04/2568", Status="ปล่อยผ่าน" },
+        new { CertNo="CERT-2568-05201", Company="บมจ.ไทยฟิชเชอรี่", Dest="ญี่ปุ่น",
+              ExportQty=18000m, ReleaseQty=0m, LoadDate="28/04/2568", ExportDate="",
+              ReleaseDate="", IssueDate="28/04/2568", Status="รอตรวจปล่อย" },
+    };
+}
+
+@section VendorStyles { <link rel="stylesheet" href="~/vendor/libs/select2/select2.css" /><link rel="stylesheet" href="~/vendor/libs/flatpickr/flatpickr.css" /> }
+@section VendorScripts { <script src="~/vendor/libs/select2/select2.js"></script><script src="~/vendor/libs/flatpickr/flatpickr.js"></script> }
+
+<h4 class="mb-1 fw-bold"><i class="ri ri-truck-line me-2 text-info"></i>ติดตามหลังตรวจปล่อย / ปรับน้ำหนัก</h4>
+<p class="mb-1 text-muted small">ตรวจสถานะผ่านด่าน, ปรับน้ำหนักตามตรวจปล่อย, ตรวจ issue date</p>
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider:'>'; font-size:.75rem;">
+        <li class="breadcrumb-item"><a asp-controller="PSDeclaration" asp-action="OfficerDashboard" class="text-primary fw-semibold">Dashboard</a></li>
+        <li class="breadcrumb-item active text-secondary">Post-Release</li>
+    </ol>
+</nav>
+
+<div class="table-responsive mb-3">
+    <table class="table table-sm table-bordered align-middle">
+        <thead class="table-light">
+            <tr><th>เลขที่ใบรับรอง</th><th>บริษัท</th><th>ปลายทาง</th><th class="text-end">น้ำหนักใบรับรอง</th><th class="text-end">น้ำหนักตรวจปล่อย</th><th>วันที่โหลด</th><th>วันที่ส่งออก</th><th>วันที่ปล่อยผ่าน</th><th>Issue Date</th><th class="text-center">สถานะ</th><th class="text-center">จัดการ</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var c in certs) {
+                var diff = c.ReleaseQty > 0 ? c.ExportQty - c.ReleaseQty : 0;
+                <tr>
+                    <td class="fw-semibold small">@c.CertNo</td>
+                    <td class="small">@c.Company</td>
+                    <td class="small">@c.Dest</td>
+                    <td class="text-end">@c.ExportQty.ToString("N0")</td>
+                    <td class="text-end @(c.ReleaseQty > 0 && diff > 0 ? "text-warning fw-semibold" : "")">@(c.ReleaseQty > 0 ? c.ReleaseQty.ToString("N0") : "—")</td>
+                    <td class="small">@(string.IsNullOrEmpty(c.LoadDate) ? "—" : c.LoadDate)</td>
+                    <td class="small">@(string.IsNullOrEmpty(c.ExportDate) ? "—" : c.ExportDate)</td>
+                    <td class="small">@(string.IsNullOrEmpty(c.ReleaseDate) ? "—" : c.ReleaseDate)</td>
+                    <td class="small">@c.IssueDate</td>
+                    <td class="text-center"><span class="badge @(c.Status == "ปล่อยผ่าน" ? "bg-label-success" : "bg-label-warning")">@c.Status</span></td>
+                    <td class="text-center">
+                        @if (c.Status == "รอตรวจปล่อย") {
+                            <button class="btn btn-sm btn-icon btn-primary" onclick="openPostRelease('@c.CertNo', @c.ExportQty)"><i class="ri ri-edit-line"></i></button>
+                        } else {
+                            <button class="btn btn-sm btn-icon btn-outline-secondary" onclick="openPostRelease('@c.CertNo', @c.ExportQty)"><i class="ri ri-eye-line"></i></button>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="alert alert-info py-2 small">
+    <i class="ri ri-information-line me-1"></i>
+    <strong>กฎ Issue Date:</strong> วันออกใบรับรองต้องไม่หลังวันที่ส่งออกจริง — ถ้าน้ำหนักตรวจปล่อยต่างจากใบรับรองเกิน 5% ต้องแจ้งแก้ไข
+</div>
+
+<!-- Post Release modal -->
+<div class="modal fade" id="modalPostRelease" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header py-3"><h6 class="modal-title fw-bold" id="prTitle">บันทึกผลตรวจปล่อย</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">น้ำหนักในใบรับรอง (กก.)</label>
+                        <input class="form-control form-control-sm" id="prCertQty" readonly />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">น้ำหนักตรวจปล่อยจริง (กก.)</label>
+                        <input type="number" class="form-control form-control-sm" id="prReleaseQty" oninput="checkDiff()" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">ส่วนต่าง</label>
+                        <input class="form-control form-control-sm" id="prDiff" readonly />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">วันที่โหลดสินค้า</label>
+                        <input class="form-control form-control-sm flatpickr-date" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">วันที่ส่งออกจริง</label>
+                        <input class="form-control form-control-sm flatpickr-date" id="prExportDate" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">วันที่ตรวจปล่อย</label>
+                        <input class="form-control form-control-sm flatpickr-date" />
+                    </div>
+                    <div class="col-12" id="prAlert"></div>
+                </div>
+            </div>
+            <div class="modal-footer py-2">
+                <button class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">ปิด</button>
+                <button class="btn btn-sm btn-primary" onclick="savePr()"><i class="ri ri-save-line me-1"></i>บันทึก</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.jQuery && $.fn.select2) $('.select2').select2({ width: '100%' });
+    document.querySelectorAll('.flatpickr-date').forEach(el => flatpickr(el, { dateFormat: 'd/m/Y', allowInput: true }));
+});
+function openPostRelease(no, qty) {
+    document.getElementById('prTitle').textContent = 'บันทึกผลตรวจปล่อย: ' + no;
+    document.getElementById('prCertQty').value = qty;
+    document.getElementById('prReleaseQty').value = '';
+    document.getElementById('prDiff').value = '';
+    document.getElementById('prAlert').innerHTML = '';
+    new bootstrap.Modal(document.getElementById('modalPostRelease')).show();
+}
+function checkDiff() {
+    const cert = parseFloat(document.getElementById('prCertQty').value) || 0;
+    const rel = parseFloat(document.getElementById('prReleaseQty').value) || 0;
+    if (!rel) return;
+    const diff = cert - rel;
+    const pct = Math.abs(diff / cert * 100);
+    document.getElementById('prDiff').value = (diff >= 0 ? '-' : '+') + Math.abs(diff).toLocaleString() + ' กก. (' + pct.toFixed(1) + '%)';
+    const alertEl = document.getElementById('prAlert');
+    if (pct > 5) alertEl.innerHTML = '<div class="alert alert-warning py-1 small mt-1"><i class="ri ri-alert-fill me-1"></i>ส่วนต่างเกิน 5% — ต้องแจ้งแก้ไขใบรับรอง</div>';
+    else alertEl.innerHTML = '<div class="alert alert-success py-1 small mt-1"><i class="ri ri-checkbox-circle-line me-1"></i>ส่วนต่างอยู่ในเกณฑ์ปกติ</div>';
+}
+function savePr() {
+    bootstrap.Modal.getInstance(document.getElementById('modalPostRelease'))?.hide();
+    toast('บันทึกผลตรวจปล่อยเรียบร้อย', 'success');
+}
+function toast(msg, type) {
+    const el = document.createElement('div'); el.className = `alert alert-${type} position-fixed shadow`;
+    el.style.cssText = 'bottom:1.5rem;right:1.5rem;z-index:9999;min-width:260px;';
+    el.innerHTML = `<i class="ri ri-checkbox-circle-line me-2"></i>${msg}`;
+    document.body.appendChild(el); setTimeout(() => el.remove(), 3000);
+}
+</script>
+}

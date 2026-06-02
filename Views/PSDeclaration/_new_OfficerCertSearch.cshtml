@@ -1,0 +1,174 @@
+@{
+    ViewData["Title"] = "ค้นหาใบรับรอง / ตรวจสอบ QR (เจ้าหน้าที่)";
+
+    var certs = new[] {
+        new { CertNo="CERT-2568-05189", Company="หจก.สยามซีฟู้ด", CertType="PS", Dest="สหรัฐ",
+              QtyKg=11850m, IssueDate="28/04/2568", Status="ปล่อยผ่าน", Signer="นายวิชัย ลงนาม" },
+        new { CertNo="CERT-2568-04521", Company="บมจ.ไทยฟิชเชอรี่", CertType="PS", Dest="ญี่ปุ่น",
+              QtyKg=18000m, IssueDate="15/04/2568", Status="ลงนามแล้ว", Signer="นายวิชัย ลงนาม" },
+        new { CertNo="CERT-2568-03201", Company="บจ.อาหารทะเลสยาม", CertType="NMD", Dest="EU",
+              QtyKg=9000m, IssueDate="01/04/2568", Status="ยกเลิก", Signer="นางสาวพรทิพย์ อนุมัติ" },
+    };
+}
+
+@section VendorStyles { <link rel="stylesheet" href="~/vendor/libs/select2/select2.css" /><link rel="stylesheet" href="~/vendor/libs/flatpickr/flatpickr.css" /> }
+@section VendorScripts { <script src="~/vendor/libs/select2/select2.js"></script><script src="~/vendor/libs/flatpickr/flatpickr.js"></script> }
+
+<h4 class="mb-1 fw-bold"><i class="ri ri-search-line me-2 text-primary"></i>ค้นหาใบรับรอง / ตรวจสอบ QR (เจ้าหน้าที่)</h4>
+<p class="mb-1 text-muted small">ค้นหาย้อนหลัง, ตรวจสอบ QR Code, export ข้อมูลอ้างอิง</p>
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider:'>'; font-size:.75rem;">
+        <li class="breadcrumb-item"><a asp-controller="PSDeclaration" asp-action="OfficerDashboard" class="text-primary fw-semibold">Dashboard</a></li>
+        <li class="breadcrumb-item active text-secondary">ค้นหาใบรับรอง</li>
+    </ol>
+</nav>
+
+<div class="nav-align-top nav-tabs-shadow">
+    <ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabSearch"><i class="ri ri-search-line me-1"></i>ค้นหา</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabQR"><i class="ri ri-qr-code-line me-1"></i>ตรวจสอบ QR</button></li>
+    </ul>
+    <div class="tab-content">
+        <div id="tabSearch" class="tab-pane fade show active" role="tabpanel">
+            <div class="p-4">
+                <div class="row g-2 mb-3">
+                    <div class="col-md-3"><input class="form-control form-control-sm" id="filterNo" placeholder="เลขที่ใบรับรอง/บริษัท..." oninput="filterCerts()" /></div>
+                    <div class="col-md-2"><select class="form-select form-select-sm select2" id="filterType" onchange="filterCerts()"><option value="">ทุกประเภท</option><option>PS</option><option>NMD</option></select></div>
+                    <div class="col-md-2"><select class="form-select form-select-sm select2" id="filterStatus" onchange="filterCerts()"><option value="">ทุกสถานะ</option><option>ลงนามแล้ว</option><option>ปล่อยผ่าน</option><option>ยกเลิก</option></select></div>
+                    <div class="col-md-2"><input class="form-control form-control-sm flatpickr-date" placeholder="ตั้งแต่วันที่" /></div>
+                    <div class="col-md-2"><input class="form-control form-control-sm flatpickr-date" placeholder="ถึงวันที่" /></div>
+                    <div class="col-md-1"><button class="btn btn-sm btn-outline-success w-100" onclick="exportExcel()"><i class="ri ri-download-line"></i></button></div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered align-middle" id="certTable">
+                        <thead class="table-light"><tr><th>เลขที่ใบรับรอง</th><th>บริษัท</th><th>ประเภท</th><th>ปลายทาง</th><th class="text-end">น้ำหนัก (กก.)</th><th>วันออก</th><th>ผู้ลงนาม</th><th class="text-center">สถานะ</th><th class="text-center">รายละเอียด</th></tr></thead>
+                        <tbody>
+                            @foreach (var c in certs) {
+                                <tr>
+                                    <td class="fw-semibold small">@c.CertNo</td>
+                                    <td class="small">@c.Company</td>
+                                    <td class="text-center"><span class="badge bg-label-@(c.CertType == "PS" ? "primary" : "info")">@c.CertType</span></td>
+                                    <td class="small">@c.Dest</td>
+                                    <td class="text-end">@c.QtyKg.ToString("N0")</td>
+                                    <td class="small">@c.IssueDate</td>
+                                    <td class="small">@c.Signer</td>
+                                    <td class="text-center"><span class="badge @(c.Status == "ปล่อยผ่าน" ? "bg-success" : c.Status == "ยกเลิก" ? "bg-label-danger" : "bg-label-info")">@c.Status</span></td>
+                                    <td class="text-center"><button class="btn btn-sm btn-icon btn-primary" onclick="openDetail('@c.CertNo')"><i class="ri ri-eye-line"></i></button></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div id="tabQR" class="tab-pane fade" role="tabpanel">
+            <div class="p-4">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <h6 class="fw-semibold mb-3">สแกน QR Code</h6>
+                        <div class="border rounded d-flex align-items-center justify-content-center bg-secondary bg-opacity-10" style="height:200px;">
+                            <div class="text-center text-muted">
+                                <i class="ri ri-camera-line" style="font-size:3rem; opacity:.3;"></i>
+                                <div class="small mt-2">Camera Feed — Mock</div>
+                                <button class="btn btn-sm btn-primary mt-2" onclick="mockScan()"><i class="ri ri-qr-scan-line me-1"></i>จำลองการสแกน</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="fw-semibold mb-3">กรอกเลขที่ใบรับรอง</h6>
+                        <div class="input-group mb-3">
+                            <input class="form-control" id="qrInput" placeholder="CERT-XXXX-XXXXX" />
+                            <button class="btn btn-primary" onclick="searchQR()"><i class="ri ri-search-line me-1"></i>ค้นหา</button>
+                        </div>
+                        <div id="qrResult">
+                            <div class="text-muted small">ผลการตรวจสอบจะแสดงที่นี่</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal fade" id="modalDetail" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header py-3"><h6 class="modal-title fw-bold" id="dtTitle">รายละเอียดใบรับรอง</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <table class="table table-sm table-bordered mb-0">
+                            <tr><td class="text-muted small" style="width:40%">เลขที่ใบรับรอง</td><td class="fw-semibold small" id="dtNo">—</td></tr>
+                            <tr><td class="text-muted small">บริษัท</td><td class="small">บมจ.ไทยฟิชเชอรี่</td></tr>
+                            <tr><td class="text-muted small">ประเภท</td><td><span class="badge bg-label-primary">PS</span></td></tr>
+                            <tr><td class="text-muted small">ปลายทาง</td><td class="small">ญี่ปุ่น</td></tr>
+                            <tr><td class="text-muted small">น้ำหนัก</td><td class="small">18,000 กก.</td></tr>
+                            <tr><td class="text-muted small">วันออก</td><td class="small">15/04/2568</td></tr>
+                            <tr><td class="text-muted small">ผู้ลงนาม</td><td class="small">นายวิชัย ลงนาม</td></tr>
+                            <tr><td class="text-muted small">RMBS2</td><td class="small">RMBS2-2568-05201</td></tr>
+                        </table>
+                    </div>
+                    <div class="col-md-4 d-flex align-items-center justify-content-center">
+                        <div class="text-center p-3 border rounded bg-secondary bg-opacity-10">
+                            <i class="ri ri-qr-code-line" style="font-size:5rem; opacity:.4;"></i>
+                            <div class="small text-muted mt-1">QR Code — Mock</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer py-2">
+                <button class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">ปิด</button>
+                <button class="btn btn-sm btn-outline-primary" onclick="printCert()"><i class="ri ri-printer-line me-1"></i>พิมพ์</button>
+                <button class="btn btn-sm btn-outline-success" onclick="exportCert()"><i class="ri ri-download-line me-1"></i>Export</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.jQuery && $.fn.select2) $('.select2').select2({ width: '100%' });
+    document.querySelectorAll('.flatpickr-date').forEach(el => flatpickr(el, { dateFormat: 'd/m/Y', allowInput: true }));
+});
+function filterCerts() {
+    const text = document.getElementById('filterNo').value.toLowerCase();
+    const type = document.getElementById('filterType').value;
+    const status = document.getElementById('filterStatus').value;
+    document.querySelectorAll('#certTable tbody tr').forEach(r => {
+        const match = (!text || r.textContent.toLowerCase().includes(text))
+            && (!type || r.cells[2].textContent.trim() === type)
+            && (!status || r.cells[7].textContent.trim() === status);
+        r.style.display = match ? '' : 'none';
+    });
+}
+function openDetail(no) {
+    document.getElementById('dtNo').textContent = no;
+    document.getElementById('dtTitle').textContent = 'ใบรับรอง: ' + no;
+    new bootstrap.Modal(document.getElementById('modalDetail')).show();
+}
+function mockScan() { document.getElementById('qrInput').value = 'CERT-2568-04521'; searchQR(); }
+function searchQR() {
+    const val = document.getElementById('qrInput').value.trim();
+    if (!val) return;
+    document.getElementById('qrResult').innerHTML = `
+        <div class="alert alert-success py-2 small">
+            <div class="fw-semibold mb-1"><i class="ri ri-checkbox-circle-fill me-1"></i>ตรวจสอบแล้ว — ใบรับรองถูกต้อง</div>
+            <div>เลขที่: <strong>${val}</strong></div>
+            <div>บริษัท: บมจ.ไทยฟิชเชอรี่ | ประเภท: PS | ปลายทาง: ญี่ปุ่น</div>
+            <div>สถานะ: <span class="badge bg-label-info">ลงนามแล้ว</span></div>
+        </div>`;
+}
+function exportExcel() { toast('Export Excel เรียบร้อย', 'success'); }
+function printCert() { toast('พิมพ์ใบรับรอง', 'secondary'); }
+function exportCert() { toast('Export ข้อมูลอ้างอิง', 'info'); }
+function toast(msg, type) {
+    const el = document.createElement('div'); el.className = `alert alert-${type} position-fixed shadow`;
+    el.style.cssText = 'bottom:1.5rem;right:1.5rem;z-index:9999;min-width:260px;';
+    el.innerHTML = `<i class="ri ri-checkbox-circle-line me-2"></i>${msg}`;
+    document.body.appendChild(el); setTimeout(() => el.remove(), 3000);
+}
+</script>
+}

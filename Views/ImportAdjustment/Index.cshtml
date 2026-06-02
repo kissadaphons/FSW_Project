@@ -1,451 +1,324 @@
-@{
-    ViewData["Title"] = "รายการคำขอใบรับรอง";
+﻿@{
+    ViewData["Title"] = "ขอแจ้งปรับปรุงปริมาณและแหล่งที่มาของสัตว์น้ำในการส่งออก";
 
     var requests = new[]
     {
-        new
-        {
-            RowNo = 1,
-            CertificateKey = "declaration",
-            CertificateName = "ใบรับรองสัตว์น้ำไม่แปรรูป (Declaration)",
-            HealthCertificateNumber = "HC821B211413",
-            HsCode = "6014.04",
-            Country = "ฝรั่งเศส",
-            FisheryProducts = "TUNA FREEZE DRIED",
-            Establishment = "บริษัท อินโนเวชั่นส์ โซลูชั่น แอนด์ เซอร์วิส จำกัด",
-            DraftedAt = new DateTime(2026, 4, 18, 15, 14, 22),
-            StatusText = "ส่งคำขอแล้ว",
-            StatusClass = "bg-label-success",
-            SignatureStatusText = "ลงลายมือชื่อแล้ว",
-            SignatureStatusClass = "bg-label-success",
-            DetailUrl = Url.Action("CreateDeclaration", "PSDeclaration"),
-            AllowClone = true,
-            AllowEdit = false,
-            AllowCancel = true,
-            AllowSubmit = false,
-            AllowDelete = false
+        new {
+            Id = 1, RequestNo = "IA-6801-00001", LicenseNo = "EXP-6801-11001",
+            ExportMode = "ส่งออก", FishType = "TUNA FREEZE DRIED", HsCode = "0303.42",
+            OldWeight = 5000m, NewWeight = 4800m, WeightUnit = "กก.",
+            Source = "มหาสมุทรแปซิฟิก", Destination = "ฝรั่งเศส",
+            Operator = "บริษัท ซีฟู้ด เอ็กซ์พอร์ต จำกัด",
+            DraftedAt = new DateTime(2026, 4, 18, 10, 14, 0),
+            SubmittedAt = (DateTime?)new DateTime(2026, 4, 18, 11, 0, 0),
+            Status = "approved", StatusText = "อนุมัติแล้ว", StatusClass = "bg-label-success",
+            SignedAt = (DateTime?)new DateTime(2026, 4, 18, 10, 45, 0), SignedBy = "สมชาย ใจดี",
+            AllowEdit = false, AllowDelete = false, AllowSign = false, AllowSubmit = false, AllowCancel = false
         },
-        new
-        {
-            RowNo = 2,
-            CertificateKey = "processing",
-            CertificateName = "ใบรับรองการแปรรูปสัตว์น้ำ (Processing Statement)",
-            HealthCertificateNumber = "AC821B2171101",
-            HsCode = "6104.14",
-            Country = "อาร์เจนตินา",
-            FisheryProducts = "SLICE TUNA",
-            Establishment = "บริษัท อินโนเวชั่นส์ โซลูชั่น แอนด์ เซอร์วิส จำกัด",
-            DraftedAt = new DateTime(2026, 4, 20, 9, 32, 10),
-            StatusText = "ร่างคำขอ",
-            StatusClass = "bg-label-secondary",
-            SignatureStatusText = "ยังไม่ลง",
-            SignatureStatusClass = "bg-label-warning",
-            DetailUrl = Url.Action("CreateProcessing", "PSDeclaration"),
-            AllowClone = true,
-            AllowEdit = true,
-            AllowCancel = false,
-            AllowSubmit = true,
-            AllowDelete = true
+        new {
+            Id = 2, RequestNo = "IA-6801-00002", LicenseNo = "EXP-6801-11002",
+            ExportMode = "ส่งออก", FishType = "SLICE TUNA", HsCode = "1604.14",
+            OldWeight = 3000m, NewWeight = 2750m, WeightUnit = "กก.",
+            Source = "มหาสมุทรอินเดีย", Destination = "อาร์เจนตินา",
+            Operator = "บริษัท ซีฟู้ด เอ็กซ์พอร์ต จำกัด",
+            DraftedAt = new DateTime(2026, 4, 20, 9, 32, 0),
+            SubmittedAt = (DateTime?)null,
+            Status = "draft", StatusText = "ร่างคำขอ", StatusClass = "bg-label-secondary",
+            SignedAt = (DateTime?)null, SignedBy = "",
+            AllowEdit = true, AllowDelete = true, AllowSign = true, AllowSubmit = true, AllowCancel = false
         },
-        new
-        {
-            RowNo = 3,
-            CertificateKey = "declaration",
-            CertificateName = "ใบรับรองสัตว์น้ำไม่แปรรูป (Declaration)",
-            HealthCertificateNumber = "HC821B211414",
-            HsCode = "0303.42",
-            Country = "ญี่ปุ่น",
-            FisheryProducts = "FROZEN TUNA LOIN",
-            Establishment = "บริษัท อินโนเวชั่นส์ โซลูชั่น แอนด์ เซอร์วิส จำกัด",
+        new {
+            Id = 3, RequestNo = "IA-6801-00003", LicenseNo = "EXP-6801-11003",
+            ExportMode = "ส่งออก", FishType = "FROZEN TUNA LOIN", HsCode = "0303.89",
+            OldWeight = 8000m, NewWeight = 7800m, WeightUnit = "กก.",
+            Source = "เรือประมงไทย ทะเลอันดามัน", Destination = "ญี่ปุ่น",
+            Operator = "บริษัท ซีฟู้ด เอ็กซ์พอร์ต จำกัด",
             DraftedAt = new DateTime(2026, 4, 19, 10, 5, 0),
-            StatusText = "ส่งคำขอแล้ว",
-            StatusClass = "bg-label-success",
-            SignatureStatusText = "ลงลายมือชื่อแล้ว",
-            SignatureStatusClass = "bg-label-success",
-            DetailUrl = Url.Action("CreateDeclaration", "PSDeclaration"),
-            AllowClone = true,
-            AllowEdit = false,
-            AllowCancel = true,
-            AllowSubmit = false,
-            AllowDelete = false
+            SubmittedAt = (DateTime?)new DateTime(2026, 4, 19, 15, 0, 0),
+            Status = "review", StatusText = "รอแก้ไข (เจ้าหน้าที่)", StatusClass = "bg-label-warning",
+            SignedAt = (DateTime?)new DateTime(2026, 4, 19, 14, 30, 0), SignedBy = "วิชัย สมบูรณ์",
+            AllowEdit = true, AllowDelete = false, AllowSign = false, AllowSubmit = true, AllowCancel = true
         },
-        new
-        {
-            RowNo = 4,
-            CertificateKey = "processing",
-            CertificateName = "ใบรับรองการแปรรูปสัตว์น้ำ (Processing Statement)",
-            HealthCertificateNumber = "AC821B2171102",
-            HsCode = "1604.14",
-            Country = "สเปน",
-            FisheryProducts = "CANNED TUNA IN OIL",
-            Establishment = "บริษัท อินโนเวชั่นส์ โซลูชั่น แอนด์ เซอร์วิส จำกัด",
-            DraftedAt = new DateTime(2026, 4, 20, 11, 45, 30),
-            StatusText = "ร่างคำขอ",
-            StatusClass = "bg-label-secondary",
-            SignatureStatusText = "ยังไม่ลง",
-            SignatureStatusClass = "bg-label-warning",
-            DetailUrl = Url.Action("CreateProcessing", "PSDeclaration"),
-            AllowClone = true,
-            AllowEdit = true,
-            AllowCancel = false,
-            AllowSubmit = true,
-            AllowDelete = true
+        new {
+            Id = 4, RequestNo = "IA-6802-00004", LicenseNo = "EXP-6802-11010",
+            ExportMode = "ส่งออก", FishType = "CANNED TUNA IN OIL", HsCode = "1604.14",
+            OldWeight = 12000m, NewWeight = 11500m, WeightUnit = "กก.",
+            Source = "ฟาร์มสัตว์น้ำ จ.ระยอง", Destination = "สเปน",
+            Operator = "บริษัท ซีฟู้ด เอ็กซ์พอร์ต จำกัด",
+            DraftedAt = new DateTime(2026, 4, 20, 11, 45, 0),
+            SubmittedAt = (DateTime?)null,
+            Status = "draft", StatusText = "ร่างคำขอ", StatusClass = "bg-label-secondary",
+            SignedAt = (DateTime?)null, SignedBy = "",
+            AllowEdit = true, AllowDelete = true, AllowSign = true, AllowSubmit = true, AllowCancel = false
         },
-        new
-        {
-            RowNo = 5,
-            CertificateKey = "declaration",
-            CertificateName = "ใบรับรองสัตว์น้ำไม่แปรรูป (Declaration)",
-            HealthCertificateNumber = "HC821B211415",
-            HsCode = "0304.87",
-            Country = "สหรัฐอเมริกา",
-            FisheryProducts = "YELLOWFIN TUNA STEAK",
-            Establishment = "บริษัท อินโนเวชั่นส์ โซลูชั่น แอนด์ เซอร์วิส จำกัด",
-            DraftedAt = new DateTime(2026, 4, 21, 8, 20, 12),
-            StatusText = "ส่งคำขอแล้ว",
-            StatusClass = "bg-label-success",
-            SignatureStatusText = "ลงลายมือชื่อแล้ว",
-            SignatureStatusClass = "bg-label-success",
-            DetailUrl = Url.Action("CreateDeclaration", "PSDeclaration"),
-            AllowClone = true,
-            AllowEdit = false,
-            AllowCancel = true,
-            AllowSubmit = false,
-            AllowDelete = false
+        new {
+            Id = 5, RequestNo = "IA-6802-00005", LicenseNo = "EXP-6802-11015",
+            ExportMode = "ส่งออก", FishType = "YELLOWFIN TUNA STEAK", HsCode = "0304.87",
+            OldWeight = 6500m, NewWeight = 6200m, WeightUnit = "กก.",
+            Source = "มหาสมุทรแปซิฟิก", Destination = "สหรัฐอเมริกา",
+            Operator = "บริษัท ซีฟู้ด เอ็กซ์พอร์ต จำกัด",
+            DraftedAt = new DateTime(2026, 4, 21, 8, 20, 0),
+            SubmittedAt = (DateTime?)new DateTime(2026, 4, 21, 9, 0, 0),
+            Status = "submitted", StatusText = "ยื่นแล้ว (รออนุมัติ)", StatusClass = "bg-label-info",
+            SignedAt = (DateTime?)new DateTime(2026, 4, 21, 8, 55, 0), SignedBy = "นภา ดีงาม",
+            AllowEdit = false, AllowDelete = false, AllowSign = false, AllowSubmit = false, AllowCancel = true
         },
-        new
-        {
-            RowNo = 6,
-            CertificateKey = "processing",
-            CertificateName = "ใบรับรองการแปรรูปสัตว์น้ำ (Processing Statement)",
-            HealthCertificateNumber = "AC821B2171103",
-            HsCode = "1604.20",
-            Country = "อิตาลี",
-            FisheryProducts = "TUNA SALAD MIX",
-            Establishment = "บริษัท อินโนเวชั่นส์ โซลูชั่น แอนด์ เซอร์วิส จำกัด",
-            DraftedAt = new DateTime(2026, 4, 21, 13, 9, 47),
-            StatusText = "ร่างคำขอ",
-            StatusClass = "bg-label-secondary",
-            SignatureStatusText = "ยังไม่ลง",
-            SignatureStatusClass = "bg-label-warning",
-            DetailUrl = Url.Action("CreateProcessing", "PSDeclaration"),
-            AllowClone = true,
-            AllowEdit = true,
-            AllowCancel = false,
-            AllowSubmit = true,
-            AllowDelete = true
+        new {
+            Id = 6, RequestNo = "IA-6802-00006", LicenseNo = "EXP-6802-11020",
+            ExportMode = "ส่งออก", FishType = "TUNA SALAD MIX", HsCode = "1604.20",
+            OldWeight = 4200m, NewWeight = 3900m, WeightUnit = "กก.",
+            Source = "ฟาร์มสัตว์น้ำ จ.สมุทรสาคร", Destination = "อิตาลี",
+            Operator = "บริษัท ซีฟู้ด เอ็กซ์พอร์ต จำกัด",
+            DraftedAt = new DateTime(2026, 4, 21, 13, 9, 0),
+            SubmittedAt = (DateTime?)new DateTime(2026, 4, 22, 9, 0, 0),
+            Status = "rejected", StatusText = "ไม่อนุมัติ", StatusClass = "bg-label-danger",
+            SignedAt = (DateTime?)new DateTime(2026, 4, 21, 14, 0, 0), SignedBy = "ประสิทธิ์ มั่นใจ",
+            AllowEdit = true, AllowDelete = false, AllowSign = true, AllowSubmit = true, AllowCancel = false
         },
-        new
-        {
-            RowNo = 7,
-            CertificateKey = "declaration",
-            CertificateName = "ใบรับรองสัตว์น้ำไม่แปรรูป (Declaration)",
-            HealthCertificateNumber = "HC821B211416",
-            HsCode = "0303.89",
-            Country = "เกาหลีใต้",
-            FisheryProducts = "FROZEN SKIPJACK",
-            Establishment = "บริษัท อินโนเวชั่นส์ โซลูชั่น แอนด์ เซอร์วิส จำกัด",
-            DraftedAt = new DateTime(2026, 4, 22, 9, 55, 18),
-            StatusText = "ส่งคำขอแล้ว",
-            StatusClass = "bg-label-success",
-            SignatureStatusText = "ลงลายมือชื่อแล้ว",
-            SignatureStatusClass = "bg-label-success",
-            DetailUrl = Url.Action("CreateDeclaration", "PSDeclaration"),
-            AllowClone = true,
-            AllowEdit = false,
-            AllowCancel = true,
-            AllowSubmit = false,
-            AllowDelete = false
+        new {
+            Id = 7, RequestNo = "IA-6802-00007", LicenseNo = "EXP-6802-11025",
+            ExportMode = "ส่งออก", FishType = "FROZEN SKIPJACK", HsCode = "0303.89",
+            OldWeight = 9000m, NewWeight = 8700m, WeightUnit = "กก.",
+            Source = "มหาสมุทรอินเดีย", Destination = "เกาหลีใต้",
+            Operator = "บริษัท ซีฟู้ด เอ็กซ์พอร์ต จำกัด",
+            DraftedAt = new DateTime(2026, 4, 22, 9, 55, 0),
+            SubmittedAt = (DateTime?)null,
+            Status = "cancelled", StatusText = "ยกเลิก", StatusClass = "bg-label-dark",
+            SignedAt = (DateTime?)null, SignedBy = "",
+            AllowEdit = false, AllowDelete = false, AllowSign = false, AllowSubmit = false, AllowCancel = false
         },
-        new
-        {
-            RowNo = 8,
-            CertificateKey = "processing",
-            CertificateName = "ใบรับรองการแปรรูปสัตว์น้ำ (Processing Statement)",
-            HealthCertificateNumber = "AC821B2171104",
-            HsCode = "1604.19",
-            Country = "เยอรมนี",
-            FisheryProducts = "SMOKED TUNA FLAKES",
-            Establishment = "บริษัท อินโนเวชั่นส์ โซลูชั่น แอนด์ เซอร์วิส จำกัด",
-            DraftedAt = new DateTime(2026, 4, 22, 14, 30, 5),
-            StatusText = "ร่างคำขอ",
-            StatusClass = "bg-label-secondary",
-            SignatureStatusText = "ยังไม่ลง",
-            SignatureStatusClass = "bg-label-warning",
-            DetailUrl = Url.Action("CreateProcessing", "PSDeclaration"),
-            AllowClone = true,
-            AllowEdit = true,
-            AllowCancel = false,
-            AllowSubmit = true,
-            AllowDelete = true
-        },
-        new
-        {
-            RowNo = 9,
-            CertificateKey = "declaration",
-            CertificateName = "ใบรับรองสัตว์น้ำไม่แปรรูป (Declaration)",
-            HealthCertificateNumber = "HC821B211417",
-            HsCode = "0304.99",
-            Country = "แคนาดา",
-            FisheryProducts = "TUNA FILLET",
-            Establishment = "บริษัท อินโนเวชั่นส์ โซลูชั่น แอนด์ เซอร์วิส จำกัด",
-            DraftedAt = new DateTime(2026, 4, 23, 7, 42, 33),
-            StatusText = "ส่งคำขอแล้ว",
-            StatusClass = "bg-label-success",
-            SignatureStatusText = "ลงลายมือชื่อแล้ว",
-            SignatureStatusClass = "bg-label-success",
-            DetailUrl = Url.Action("CreateDeclaration", "PSDeclaration"),
-            AllowClone = true,
-            AllowEdit = false,
-            AllowCancel = true,
-            AllowSubmit = false,
-            AllowDelete = false
-        },
-        new
-        {
-            RowNo = 10,
-            CertificateKey = "processing",
-            CertificateName = "ใบรับรองการแปรรูปสัตว์น้ำ (Processing Statement)",
-            HealthCertificateNumber = "AC821B2171105",
-            HsCode = "1604.20",
-            Country = "เนเธอร์แลนด์",
-            FisheryProducts = "TUNA CHUNK IN BRINE",
-            Establishment = "บริษัท อินโนเวชั่นส์ โซลูชั่น แอนด์ เซอร์วิส จำกัด",
-            DraftedAt = new DateTime(2026, 4, 23, 15, 11, 26),
-            StatusText = "ร่างคำขอ",
-            StatusClass = "bg-label-secondary",
-            SignatureStatusText = "ยังไม่ลง",
-            SignatureStatusClass = "bg-label-warning",
-            DetailUrl = Url.Action("CreateProcessing", "PSDeclaration"),
-            AllowClone = true,
-            AllowEdit = true,
-            AllowCancel = false,
-            AllowSubmit = true,
-            AllowDelete = true
-        },
-        new
-        {
-            RowNo = 11,
-            CertificateKey = "declaration",
-            CertificateName = "ใบรับรองสัตว์น้ำไม่แปรรูป (Declaration)",
-            HealthCertificateNumber = "HC821B211418",
-            HsCode = "0303.43",
-            Country = "ออสเตรเลีย",
-            FisheryProducts = "WHOLE ROUND TUNA",
-            Establishment = "บริษัท อินโนเวชั่นส์ โซลูชั่น แอนด์ เซอร์วิส จำกัด",
-            DraftedAt = new DateTime(2026, 4, 24, 10, 0, 0),
-            StatusText = "ส่งคำขอแล้ว",
-            StatusClass = "bg-label-success",
-            SignatureStatusText = "ลงลายมือชื่อแล้ว",
-            SignatureStatusClass = "bg-label-success",
-            DetailUrl = Url.Action("CreateDeclaration", "PSDeclaration"),
-            AllowClone = true,
-            AllowEdit = false,
-            AllowCancel = true,
-            AllowSubmit = false,
-            AllowDelete = false
+        new {
+            Id = 8, RequestNo = "IA-6802-00008", LicenseNo = "EXP-6802-11030",
+            ExportMode = "ส่งออก", FishType = "SMOKED TUNA FLAKES", HsCode = "1604.19",
+            OldWeight = 2800m, NewWeight = 2650m, WeightUnit = "กก.",
+            Source = "เรือประมงไทย ทะเลอ่าวไทย", Destination = "เยอรมนี",
+            Operator = "บริษัท ซีฟู้ด เอ็กซ์พอร์ต จำกัด",
+            DraftedAt = new DateTime(2026, 4, 22, 14, 30, 0),
+            SubmittedAt = (DateTime?)null,
+            Status = "draft", StatusText = "ร่างคำขอ", StatusClass = "bg-label-secondary",
+            SignedAt = (DateTime?)null, SignedBy = "",
+            AllowEdit = true, AllowDelete = true, AllowSign = true, AllowSubmit = true, AllowCancel = false
         }
     };
 
-    var submittedCount = requests.Count(r => r.StatusText == "ส่งคำขอแล้ว");
-
-    var totalRequestCount = requests.Length;
-    var declarationCount = requests.Count(r => r.CertificateKey == "declaration");
-    var processingCount = requests.Count(r => r.CertificateKey == "processing");
+    var totalCount     = requests.Length;
+    var draftCount     = requests.Count(r => r.Status == "draft");
+    var submittedCount = requests.Count(r => r.Status == "submitted" || r.Status == "review");
+    var approvedCount  = requests.Count(r => r.Status == "approved");
 }
 
 @section VendorStyles {
-<link rel="stylesheet" href="~/vendor/libs/flatpickr/flatpickr.css" />
+    <link rel="stylesheet" href="~/vendor/libs/flatpickr/flatpickr.css" />
 }
 
 @section PageStyles {
 <style>
-    .request-table-compact {
-        font-size: 0.78rem;
-    }
-
-    .request-table-compact th,
-    .request-table-compact td {
-        padding: 0.45rem 0.5rem;
-        vertical-align: middle;
-        line-height: 1.3;
-    }
-
-    .request-table-compact th,
-    .request-table-compact td {
-        white-space: normal;
-        word-break: break-word;
-    }
-
-    .request-table-compact thead th {
-        white-space: normal;
-        word-break: keep-all;
-        overflow-wrap: normal;
-    }
-
-    .request-table-compact .badge {
-        font-size: 0.68rem;
-    }
-
-    .request-table-compact .btn.btn-sm {
-        --bs-btn-padding-y: 0.14rem;
-        --bs-btn-padding-x: 0.3rem;
-    }
-
-    .request-table-compact .btn-icon {
-        width: 1.65rem;
-        height: 1.65rem;
-    }
-
-    .request-table-compact .signature-indicator {
-        font-size: 0.68rem;
-    }
-
-    .request-table-compact .signature-indicator .badge {
-        width: 1.2rem;
-        height: 1.2rem;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 0;
-    }
-
-    .request-table-compact .signature-indicator i {
-        font-size: 0.72rem;
-    }
-
-    .filter-action-buttons .btn-square {
-        width: 48px;
-        height: 48px;
-        padding: 0;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-    }
+    .ia-table { font-size: 0.78rem; }
+    .ia-table th, .ia-table td { padding: 0.45rem 0.5rem; vertical-align: middle; }
+    .ia-table .btn-icon { width: 1.65rem; height: 1.65rem; }
+    .ia-table .badge { font-size: 0.68rem; }
+    .weight-diff-positive { color: #28a745; font-weight: 600; }
+    .weight-diff-negative { color: #dc3545; font-weight: 600; }
+    .sign-badge { font-size: 0.68rem; }
+    .sign-badge .badge { width: 1.2rem; height: 1.2rem; display:inline-flex; align-items:center; justify-content:center; padding:0; }
+    .filter-action-buttons .btn-square { width:48px; height:48px; padding:0; display:inline-flex; align-items:center; justify-content:center; }
 </style>
 }
 
 @section VendorScripts {
-<script src="~/vendor/libs/flatpickr/flatpickr.js"></script>
+    <script src="~/vendor/libs/flatpickr/flatpickr.js"></script>
 }
 
 @section PageScripts {
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        var fromInput = document.getElementById('filterDraftDateFrom');
-        var toInput = document.getElementById('filterDraftDateTo');
-
-        if (fromInput) {
-            flatpickr(fromInput, {
-                dateFormat: 'd/m/Y',
-                allowInput: true
-            });
-        }
-
-        if (toInput) {
-            flatpickr(toInput, {
-                dateFormat: 'd/m/Y',
-                allowInput: true
-            });
-        }
-
-        if (window.bootstrap && bootstrap.Tooltip) {
-            document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (element) {
-                new bootstrap.Tooltip(element);
-            });
-        }
-
-        function parseDateInput(value, endOfDay) {
-            if (!value) {
-                return null;
-            }
-
-            var parts = value.split('/');
-            if (parts.length !== 3) {
-                return null;
-            }
-
-            var day = parseInt(parts[0], 10);
-            var month = parseInt(parts[1], 10) - 1;
-            var year = parseInt(parts[2], 10);
-            var hours = endOfDay ? 23 : 0;
-            var minutes = endOfDay ? 59 : 0;
-            var seconds = endOfDay ? 59 : 0;
-            var parsed = new Date(year, month, day, hours, minutes, seconds);
-
-            return Number.isNaN(parsed.getTime()) ? null : parsed;
-        }
-
-        function filterRows() {
-            var certificate = (document.getElementById('filterCertificate').value || '').trim();
-            var fromDate = parseDateInput(document.getElementById('filterDraftDateFrom').value, false);
-            var toDate = parseDateInput(document.getElementById('filterDraftDateTo').value, true);
-            var rows = document.querySelectorAll('#requestTableBody tr[data-certificate]');
-            var visibleCount = 0;
-
-            rows.forEach(function (row) {
-                var rowCertificate = row.dataset.certificate || '';
-                var rowDraftDate = new Date(row.dataset.draftDate || '');
-                var certificateMatch = !certificate || rowCertificate === certificate;
-                var fromMatch = !fromDate || rowDraftDate >= fromDate;
-                var toMatch = !toDate || rowDraftDate <= toDate;
-                var isVisible = certificateMatch && fromMatch && toMatch;
-
-                row.classList.toggle('d-none', !isVisible);
-                if (isVisible) {
-                    visibleCount += 1;
-                }
-            });
-
-            document.getElementById('requestTableEmpty').classList.toggle('d-none', visibleCount !== 0);
-        }
-
-        document.getElementById('btnSearchRequests').addEventListener('click', filterRows);
-        document.getElementById('filterCertificate').addEventListener('change', filterRows);
-        document.getElementById('filterDraftDateFrom').addEventListener('change', filterRows);
-        document.getElementById('filterDraftDateTo').addEventListener('change', filterRows);
-        document.querySelectorAll('#filterCertificate, #filterDraftDateFrom, #filterDraftDateTo').forEach(function (element) {
-            element.addEventListener('keydown', function (event) {
-                if (event.key === 'Enter') {
-                    event.preventDefault();
-                    filterRows();
-                }
-            });
-        });
-        document.getElementById('btnResetRequests').addEventListener('click', function () {
-            document.getElementById('filterCertificate').value = '';
-            document.getElementById('filterDraftDateFrom').value = '';
-            document.getElementById('filterDraftDateTo').value = '';
-            filterRows();
-        });
+document.addEventListener('DOMContentLoaded', function () {
+    // Flatpickr
+    ['filterDateFrom','filterDateTo'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) flatpickr(el, { dateFormat: 'd/m/Y', allowInput: true });
     });
+
+    // Tooltips
+    if (window.bootstrap && bootstrap.Tooltip) {
+        document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function(el) { new bootstrap.Tooltip(el); });
+    }
+
+    function parseDateInput(value, endOfDay) {
+        if (!value) return null;
+        var p = value.split('/');
+        if (p.length !== 3) return null;
+        var d = new Date(+p[2], +p[1]-1, +p[0], endOfDay ? 23 : 0, endOfDay ? 59 : 0, endOfDay ? 59 : 0);
+        return isNaN(d.getTime()) ? null : d;
+    }
+
+    function filterRows() {
+        var status  = (document.getElementById('filterStatus').value || '').trim();
+        var keyword = (document.getElementById('filterKeyword').value || '').toLowerCase().trim();
+        var from    = parseDateInput(document.getElementById('filterDateFrom').value, false);
+        var to      = parseDateInput(document.getElementById('filterDateTo').value, true);
+        var rows    = document.querySelectorAll('#iaTableBody tr[data-id]');
+        var visible = 0;
+        rows.forEach(function(row) {
+            var rowStatus  = row.dataset.status || '';
+            var rowText    = (row.dataset.search || '').toLowerCase();
+            var rowDate    = new Date(row.dataset.date || '');
+            var ok = (!status  || rowStatus === status) &&
+                     (!keyword || rowText.includes(keyword)) &&
+                     (!from    || rowDate >= from) &&
+                     (!to      || rowDate <= to);
+            row.classList.toggle('d-none', !ok);
+            if (ok) visible++;
+        });
+        document.getElementById('iaTableEmpty').classList.toggle('d-none', visible !== 0);
+    }
+
+    document.getElementById('btnSearch').addEventListener('click', filterRows);
+    document.getElementById('btnReset').addEventListener('click', function() {
+        ['filterStatus','filterKeyword','filterDateFrom','filterDateTo'].forEach(function(id){ document.getElementById(id).value=''; });
+        filterRows();
+    });
+    ['filterStatus','filterDateFrom','filterDateTo'].forEach(function(id){ document.getElementById(id).addEventListener('change', filterRows); });
+    document.getElementById('filterKeyword').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); filterRows(); } });
+
+    // Sign modal
+    document.getElementById('btnConfirmSign').addEventListener('click', function() {
+        var id = this.dataset.id;
+        var row = document.querySelector('#iaTableBody tr[data-id="'+id+'"]');
+        if (row) {
+            var badge = row.querySelector('.status-badge');
+            if (badge) { badge.className = 'badge rounded-pill bg-label-primary status-badge'; badge.textContent = 'ลงนามแล้ว'; }
+        }
+        bootstrap.Modal.getInstance(document.getElementById('signModal')).hide();
+        showToast('ลงลายมือชื่ออิเล็กทรอนิกส์เรียบร้อยแล้ว', 'success');
+    });
+
+    // Cancel modal
+    document.getElementById('btnConfirmCancel').addEventListener('click', function() {
+        var id = this.dataset.id;
+        var row = document.querySelector('#iaTableBody tr[data-id="'+id+'"]');
+        if (row) {
+            var badge = row.querySelector('.status-badge');
+            if (badge) { badge.className = 'badge rounded-pill bg-label-dark status-badge'; badge.textContent = 'ยกเลิก'; }
+        }
+        bootstrap.Modal.getInstance(document.getElementById('cancelModal')).hide();
+        showToast('ยกเลิกคำขอเรียบร้อยแล้ว', 'info');
+    });
+
+    // Delete modal
+    document.getElementById('btnConfirmDelete').addEventListener('click', function() {
+        var id = this.dataset.id;
+        var row = document.querySelector('#iaTableBody tr[data-id="'+id+'"]');
+        if (row) row.remove();
+        bootstrap.Modal.getInstance(document.getElementById('deleteModal')).hide();
+        showToast('ลบคำขอเรียบร้อยแล้ว', 'danger');
+    });
+});
+
+function openSignModal(id, reqNo) {
+    document.getElementById('signModalReqNo').textContent = reqNo;
+    document.getElementById('btnConfirmSign').dataset.id = id;
+    new bootstrap.Modal(document.getElementById('signModal')).show();
+}
+
+function openCancelModal(id, reqNo) {
+    document.getElementById('cancelModalReqNo').textContent = reqNo;
+    document.getElementById('btnConfirmCancel').dataset.id = id;
+    document.getElementById('cancelReason').value = '';
+    new bootstrap.Modal(document.getElementById('cancelModal')).show();
+}
+
+function openDeleteModal(id, reqNo) {
+    document.getElementById('deleteModalReqNo').textContent = reqNo;
+    document.getElementById('btnConfirmDelete').dataset.id = id;
+    new bootstrap.Modal(document.getElementById('deleteModal')).show();
+}
+
+function openHistoryModal(id, reqNo) {
+    document.getElementById('historyModalReqNo').textContent = reqNo;
+    const histories = {
+        1: [
+            { action:'สร้างร่าง',       user:'สมชาย ใจดี',     date:'18/04/2569 10:14', note:'สร้างคำขอแจ้งปรับปรุง' },
+            { action:'ลงลายมือชื่อ',    user:'สมชาย ใจดี',     date:'18/04/2569 10:45', note:'' },
+            { action:'ยื่นคำขอ',        user:'สมชาย ใจดี',     date:'18/04/2569 11:00', note:'' },
+            { action:'อนุมัติ',         user:'เจ้าหน้าที่กปน.',date:'20/04/2569 09:00', note:'อนุมัติตามเอกสารครบถ้วน' }
+        ],
+        2: [{ action:'สร้างร่าง', user:'วิชัย สมบูรณ์', date:'20/04/2569 09:32', note:'บันทึกร่างคำขอ' }],
+        3: [
+            { action:'สร้างร่าง',    user:'วิชัย สมบูรณ์',    date:'19/04/2569 10:05', note:'' },
+            { action:'ลงลายมือชื่อ', user:'วิชัย สมบูรณ์',    date:'19/04/2569 14:30', note:'' },
+            { action:'ยื่นคำขอ',     user:'วิชัย สมบูรณ์',    date:'19/04/2569 15:00', note:'' },
+            { action:'ส่งกลับแก้ไข', user:'เจ้าหน้าที่กปน.', date:'21/04/2569 10:00', note:'เอกสารประกอบไม่ครบ กรุณาแนบใบอนุญาตนำเข้าต้นทาง' }
+        ],
+        4: [{ action:'สร้างร่าง', user:'นภา ดีงาม', date:'20/04/2569 11:45', note:'' }],
+        5: [
+            { action:'สร้างร่าง',    user:'นภา ดีงาม', date:'21/04/2569 08:20', note:'' },
+            { action:'ลงลายมือชื่อ', user:'นภา ดีงาม', date:'21/04/2569 08:55', note:'' },
+            { action:'ยื่นคำขอ',     user:'นภา ดีงาม', date:'21/04/2569 09:00', note:'รอเจ้าหน้าที่พิจารณา' }
+        ],
+        6: [
+            { action:'สร้างร่าง',    user:'ประสิทธิ์ มั่นใจ', date:'21/04/2569 13:09', note:'' },
+            { action:'ลงลายมือชื่อ', user:'ประสิทธิ์ มั่นใจ', date:'21/04/2569 14:00', note:'' },
+            { action:'ยื่นคำขอ',     user:'ประสิทธิ์ มั่นใจ', date:'22/04/2569 09:00', note:'' },
+            { action:'ไม่อนุมัติ',   user:'เจ้าหน้าที่กปน.', date:'23/04/2569 15:00', note:'แหล่งที่มาของสัตว์น้ำไม่ถูกต้อง กรุณายื่นใหม่' }
+        ],
+        7: [
+            { action:'สร้างร่าง', user:'สมศรี รักดี', date:'22/04/2569 09:55', note:'' },
+            { action:'ยกเลิก',    user:'สมศรี รักดี', date:'22/04/2569 10:30', note:'ยกเลิกโดยผู้ประกอบการ' }
+        ],
+        8: [{ action:'สร้างร่าง', user:'ชัยวัฒน์ ดีมาก', date:'22/04/2569 14:30', note:'' }]
+    };
+    const actionBadge = {
+        'สร้างร่าง':'bg-secondary','ลงลายมือชื่อ':'bg-primary','ยื่นคำขอ':'bg-info text-dark',
+        'อนุมัติ':'bg-success','ส่งกลับแก้ไข':'bg-warning','ยื่นคำขอหลังแก้ไข':'bg-primary',
+        'ไม่อนุมัติ':'bg-danger','ยกเลิก':'bg-dark'
+    };
+    const list = histories[id] || [];
+    document.getElementById('historyBody').innerHTML = list.map((h, i) => `<tr>
+        <td class="text-center">${i+1}</td>
+        <td><span class="badge ${actionBadge[h.action]||'bg-secondary'}" style="font-size:0.68rem;">${h.action}</span></td>
+        <td>${h.user}</td>
+        <td class="text-center">${h.date}</td>
+        <td>${h.note||'-'}</td>
+    </tr>`).join('');
+    new bootstrap.Modal(document.getElementById('historyModal')).show();
+}
+
+function showToast(msg, type) {
+    var el = document.createElement('div');
+    el.className = 'alert alert-' + type + ' position-fixed bottom-0 end-0 m-3 shadow';
+    el.style.cssText = 'z-index:9999;min-width:260px;';
+    el.innerHTML = '<i class="ri ri-checkbox-circle-line me-2"></i>' + msg;
+    document.body.appendChild(el);
+    setTimeout(function(){ el.remove(); }, 2500);
+}
 </script>
 }
 
-@* ************** Content ************** *@
-<h4 class="mb-1">ขอใบรับรอง PS/Declaration</h4>
-<p class="mb-1">รายการคำร้องแจ้งความประสงค์ใบรับรองการแปรรูปสัตว์น้ำและใบรับรองที่เกี่ยวข้อง</p>
+@* ====== Content ====== *@
+<h4 class="mb-1">ขอแจ้งปรับปรุงปริมาณและแหล่งที่มาของสัตว์น้ำในการส่งออก</h4>
+<p class="mb-1 text-muted small">รายการคำขอแจ้งปรับปรุงปริมาณและแหล่งที่มาของสัตว์น้ำในกระบวนงานส่งออก (1.6)</p>
 
 <!-- Breadcrumb -->
 <nav aria-label="breadcrumb" class="mb-6">
     <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider: '>'; font-size: 0.75rem;">
         <li class="breadcrumb-item">
-            <a href="@Url.Action("Index", "PSDeclaration")" class="text-primary fw-semibold">ขอใบรับรอง PS/Declaration</a>
+            <a href="@Url.Action("Index", "ImportAdjustment")" class="text-primary fw-semibold">แจ้งปรับปรุงปริมาณและแหล่งที่มา</a>
         </li>
     </ol>
 </nav>
 
+<!-- Summary Cards -->
 <div class="row mb-6 g-6">
     <div class="col-sm-6 col-xl-3">
         <div class="card">
             <div class="card-body">
                 <div class="d-flex align-items-center justify-content-between">
-                    <div class="content-left">
-                        <h5 id="summaryCard1Value" class="mb-1">@totalRequestCount</h5>
-                        <small id="summaryCard1Label">คำขอทั้งหมด</small>
+                    <div>
+                        <h5 class="mb-1">@totalCount</h5>
+                        <small>คำขอทั้งหมด</small>
                     </div>
-                    <span id="summaryCard1Badge" class="badge bg-label-primary rounded-circle p-2">
-                        <i id="summaryCard1Icon" class="icon-base ri ri-list-check-3 icon-24px"></i>
+                    <span class="badge bg-label-primary rounded-circle p-2">
+                        <i class="icon-base ri ri-list-check-3 icon-24px"></i>
                     </span>
                 </div>
             </div>
@@ -455,12 +328,12 @@
         <div class="card">
             <div class="card-body">
                 <div class="d-flex align-items-center justify-content-between">
-                    <div class="content-left">
-                        <h5 id="summaryCard2Value" class="mb-1">@processingCount</h5>
-                        <small id="summaryCard2Label">ใบรับรองการแปรรูปสัตว์น้ำ</small>
+                    <div>
+                        <h5 class="mb-1">@draftCount</h5>
+                        <small>ร่างคำขอ</small>
                     </div>
-                    <span id="summaryCard2Badge" class="badge bg-label-warning rounded-circle p-2">
-                        <i id="summaryCard2Icon" class="icon-base ri ri-settings-3-line icon-24px"></i>
+                    <span class="badge bg-label-secondary rounded-circle p-2">
+                        <i class="icon-base ri ri-draft-line icon-24px"></i>
                     </span>
                 </div>
             </div>
@@ -470,12 +343,12 @@
         <div class="card">
             <div class="card-body">
                 <div class="d-flex align-items-center justify-content-between">
-                    <div class="content-left">
-                        <h5 id="summaryCard3Value" class="mb-1">@declarationCount</h5>
-                        <small id="summaryCard3Label">ใบรับรองสัตว์น้ำไม่แปรรูป</small>
+                    <div>
+                        <h5 class="mb-1">@submittedCount</h5>
+                        <small>ยื่นแล้ว / รออนุมัติ</small>
                     </div>
-                    <span id="summaryCard3Badge" class="badge bg-label-info rounded-circle p-2">
-                        <i id="summaryCard3Icon" class="icon-base ri ri-leaf-line icon-24px"></i>
+                    <span class="badge bg-label-info rounded-circle p-2">
+                        <i class="icon-base ri ri-send-plane-line icon-24px"></i>
                     </span>
                 </div>
             </div>
@@ -485,12 +358,12 @@
         <div class="card">
             <div class="card-body">
                 <div class="d-flex align-items-center justify-content-between">
-                    <div class="content-left">
-                        <h5 id="summaryCard4Value" class="mb-1">@submittedCount</h5>
-                        <small id="summaryCard4Label">คำขอที่ยื่นแล้ว</small>
+                    <div>
+                        <h5 class="mb-1">@approvedCount</h5>
+                        <small>อนุมัติแล้ว</small>
                     </div>
-                    <span id="summaryCard4Badge" class="badge bg-label-success rounded-circle p-2">
-                        <i id="summaryCard4Icon" class="icon-base ri ri-check-double-line icon-24px"></i>
+                    <span class="badge bg-label-success rounded-circle p-2">
+                        <i class="icon-base ri ri-check-double-line icon-24px"></i>
                     </span>
                 </div>
             </div>
@@ -498,37 +371,44 @@
     </div>
 </div>
 
+<!-- Filter -->
 <div class="card mb-4">
-    <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-3">
-        <div>
-            <h5 class="card-title mb-1">ค้นหารายการคำขอใบรับรอง</h5>
-            <p class="text-muted small mb-0">ค้นหาตามใบรับรองและช่วงวันที่ร่างคำขอ</p>
-        </div>
+    <div class="card-header">
+        <h5 class="card-title mb-1">ค้นหาคำขอแจ้งปรับปรุง</h5>
+        <p class="text-muted small mb-0">ค้นหาตามสถานะ เลขที่คำขอ ใบอนุญาต ชนิดสัตว์น้ำ และช่วงวันที่</p>
     </div>
     <div class="card-body">
         <div class="row g-3 align-items-end">
-            <div class="col-md-4 col-lg-3">
-                <label for="filterCertificate" class="form-label">ใบรับรอง</label>
-                <select id="filterCertificate" class="form-select">
+            <div class="col-md-3 col-lg-2">
+                <label class="form-label">สถานะ</label>
+                <select id="filterStatus" class="form-select">
                     <option value="">ทั้งหมด</option>
-                    <option value="declaration">ใบรับรองสัตว์น้ำไม่แปรรูป (Declaration)</option>
-                    <option value="processing">ใบรับรองการแปรรูปสัตว์น้ำ (Processing Statement)</option>
+                    <option value="draft">ร่างคำขอ</option>
+                    <option value="submitted">ยื่นแล้ว (รออนุมัติ)</option>
+                    <option value="review">รอแก้ไข</option>
+                    <option value="approved">อนุมัติแล้ว</option>
+                    <option value="rejected">ไม่อนุมัติ</option>
+                    <option value="cancelled">ยกเลิก</option>
                 </select>
             </div>
-            <div class="col-md-3 col-lg-3">
-                <label for="filterDraftDateFrom" class="form-label">วันที่ร่างคำขอ</label>
-                <input type="text" id="filterDraftDateFrom" class="form-control" placeholder="วว/ดด/ปปปป" />
+            <div class="col-md-4 col-lg-3">
+                <label class="form-label">ค้นหา (เลขที่คำขอ / ใบอนุญาต / สัตว์น้ำ)</label>
+                <input type="text" id="filterKeyword" class="form-control" placeholder="พิมพ์เพื่อค้นหา..." />
             </div>
-            <div class="col-md-3 col-lg-3">
-                <label for="filterDraftDateTo" class="form-label">ถึงวันที่</label>
-                <input type="text" id="filterDraftDateTo" class="form-control" placeholder="วว/ดด/ปปปป" />
+            <div class="col-md-3 col-lg-2">
+                <label class="form-label">วันที่ร่างคำขอ (จาก)</label>
+                <input type="text" id="filterDateFrom" class="form-control" placeholder="วว/ดด/ปปปป" />
+            </div>
+            <div class="col-md-3 col-lg-2">
+                <label class="form-label">ถึง</label>
+                <input type="text" id="filterDateTo" class="form-control" placeholder="วว/ดด/ปปปป" />
             </div>
             <div class="col-md-2 col-lg-3">
                 <div class="d-flex gap-2 filter-action-buttons">
-                    <button type="button" id="btnSearchRequests" class="btn btn-outline-primary btn-square" title="ค้นหา">
+                    <button type="button" id="btnSearch" class="btn btn-outline-primary btn-square" title="ค้นหา">
                         <i class="ri ri-search-line"></i>
                     </button>
-                    <button type="button" id="btnResetRequests" class="btn btn-outline-secondary btn-square">
+                    <button type="button" id="btnReset" class="btn btn-outline-secondary btn-square" title="ล้าง">
                         <i class="ri ri-refresh-line"></i>
                     </button>
                 </div>
@@ -537,99 +417,143 @@
     </div>
 </div>
 
+<!-- Table -->
 <div class="card">
     <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
         <div>
-            <h5 class="card-title mb-1">รายการคำขอใบรับรอง</h5>
-            <p class="text-muted small mb-0">แสดงข้อมูลตามใบรับรอง เลข Health Certificate และสถานะคำขอ</p>
+            <h5 class="card-title mb-1">รายการคำขอแจ้งปรับปรุงปริมาณและแหล่งที่มา</h5>
+            <p class="text-muted small mb-0">แสดงข้อมูลปริมาณเดิม / ใหม่ ชนิดสัตว์น้ำ แหล่งที่มา และสถานะ</p>
         </div>
-        <div class="d-flex align-items-center gap-2">
-            <a href="@Url.Action("SelectType", "PSDeclaration")" class="btn btn-primary btn-sm">
-                <i class="ri ri-add-line me-1"></i> สร้างคำขอ
-            </a>
-        </div>
+        <a href="@Url.Action("CreateImportAdjustment", "ImportAdjustment")" class="btn btn-primary btn-sm">
+            <i class="ri ri-add-line me-1"></i>สร้างคำขอใหม่
+        </a>
     </div>
     <div class="table-responsive p-1">
-        <table class="table table-bordered align-middle mb-0 request-table-compact">
-            <thead class="text-center">
+        <table class="table table-bordered align-middle mb-0 ia-table">
+            <thead class="text-center table-light">
                 <tr>
-                    <th style="width: 56px;">#</th>
-                    <th>ใบรับรอง</th>
-                    <th>Health Certificate Number</th>
-                    <th>HS Code</th>
-                    <th>Country</th>
-                    <th>Fishery Products</th>
-                    <th>ผู้ประกอบการโรงงาน</th>
-                    <th>วันที่ร่างคำขอ</th>
+                    <th style="width:50px;">#</th>
+                    <th>เลขที่คำขอ / ใบอนุญาต</th>
+                    <th>ชนิดสัตว์น้ำ / HS Code</th>
+                    <th>น้ำหนักเดิม</th>
+                    <th>น้ำหนักใหม่</th>
+                    <th>แหล่งที่มา</th>
+                    <th>ปลายทาง</th>
+                    <th>วันที่ร่าง</th>
                     <th>สถานะ</th>
-                    <th></th>
+                    <th>จัดการ</th>
                 </tr>
             </thead>
-            <tbody id="requestTableBody">
-                @foreach (var request in requests)
+            <tbody id="iaTableBody">
+                @foreach (var r in requests)
                 {
-                    <tr data-certificate="@request.CertificateKey" data-draft-date="@request.DraftedAt.ToString("yyyy-MM-ddTHH:mm:ss")">
-                        <td class="text-center text-muted">@request.RowNo</td>
+                    var diff = r.NewWeight - r.OldWeight;
+                    var diffClass = diff < 0 ? "weight-diff-negative" : "weight-diff-positive";
+                    var diffSign  = diff >= 0 ? "+" : "";
+                    <tr data-id="@r.Id"
+                        data-status="@r.Status"
+                        data-date="@r.DraftedAt.ToString("yyyy-MM-ddTHH:mm:ss")"
+                        data-search="@(r.RequestNo + " " + r.LicenseNo + " " + r.FishType + " " + r.Source + " " + r.Destination + " " + r.Operator)">
+                        <td class="text-center text-muted">@r.Id</td>
                         <td>
-                            <a href="@request.DetailUrl" class="fw-semibold text-primary d-inline-block">@request.CertificateName</a>
-                            <div class="signature-indicator d-flex align-items-center gap-1 mt-1 text-muted">
-                                @if (request.SignatureStatusText == "ลงลายมือชื่อแล้ว")
-                                {
-                                    <span class="badge rounded-circle bg-label-success">
-                                        <i class="ri ri-check-line"></i>
-                                    </span>
-                                    <span>ลงลายมือชื่ออิเล็กทรอนิกส์</span>
-                                }
-                                else
-                                {
-                                    <span class="badge rounded-circle bg-label-danger">
-                                        <i class="ri ri-close-line"></i>
-                                    </span>
-                                    <span>ไม่ได้ลงลายมือชื่ออิเล็กทรอนิกส์</span>
-                                }
-                            </div>
+                            <a href="@Url.Action("CreateImportAdjustment","ImportAdjustment")" class="fw-semibold text-primary">@r.RequestNo</a>
+                            <div class="text-muted" style="font-size:0.72rem;">@r.LicenseNo</div>
+                            @if (!string.IsNullOrEmpty(r.SignedBy))
+                            {
+                                <div class="sign-badge d-flex align-items-center gap-1 mt-1 text-muted">
+                                    <span class="badge rounded-circle bg-label-success"><i class="ri ri-check-line"></i></span>
+                                    <span>ลงนาม: @r.SignedBy</span>
+                                </div>
+                            }
+                            else if (r.AllowSign)
+                            {
+                                <div class="sign-badge d-flex align-items-center gap-1 mt-1 text-muted">
+                                    <span class="badge rounded-circle bg-label-danger"><i class="ri ri-close-line"></i></span>
+                                    <span>ยังไม่ได้ลงนาม</span>
+                                </div>
+                            }
                         </td>
-                        <td>@request.HealthCertificateNumber</td>
-                        <td class="text-center">@request.HsCode</td>
-                        <td>@request.Country</td>
-                        <td>@request.FisheryProducts</td>
-                        <td>@request.Establishment</td>
-                        <td>@request.DraftedAt.ToString("dd/MM/yyyy HH:mm:ss")</td>
+                        <td>
+                            <div>@r.FishType</div>
+                            <small class="text-muted">@r.HsCode</small>
+                        </td>
+                        <td class="text-end">@r.OldWeight.ToString("N0") @r.WeightUnit</td>
+                        <td class="text-end">
+                            <div>@r.NewWeight.ToString("N0") @r.WeightUnit</div>
+                            <small class="@diffClass">(@diffSign@diff.ToString("N0"))</small>
+                        </td>
+                        <td>
+                            <div>@r.Source</div>
+                        </td>
+                        <td>@r.Destination</td>
+                        <td class="text-center">@r.DraftedAt.ToString("dd/MM/yyyy")<br/><small class="text-muted">@r.DraftedAt.ToString("HH:mm")</small></td>
                         <td class="text-center">
-                            <span class="badge rounded-pill @request.StatusClass">@request.StatusText</span>
+                            <span class="badge rounded-pill @r.StatusClass status-badge">@r.StatusText</span>
+                            @if (r.SubmittedAt.HasValue)
+                            {
+                                <div class="text-muted mt-1" style="font-size:0.68rem;">ยื่น: @r.SubmittedAt.Value.ToString("dd/MM/yyyy HH:mm")</div>
+                            }
                         </td>
                         <td>
                             <div class="d-flex flex-wrap gap-1 justify-content-center">
-                                <a href="@request.DetailUrl" class="btn btn-sm btn-icon btn-outline-info" title="รายละเอียดข้อมูล" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="รายละเอียดข้อมูล">
+                                <!-- ดูรายละเอียด -->
+                                <a href="@Url.Action("CreateImportAdjustment","ImportAdjustment")"
+                                   class="btn btn-sm btn-icon btn-outline-info"
+                                   data-bs-toggle="tooltip" title="รายละเอียด">
                                     <i class="ri ri-eye-line text-info"></i>
                                 </a>
-                                @if (request.AllowClone)
+                                <!-- ประวัติ -->
+                                <button type="button"
+                                        class="btn btn-sm btn-icon btn-outline-secondary"
+                                        onclick="openHistoryModal(@r.Id, '@r.RequestNo')"
+                                        data-bs-toggle="tooltip" title="ประวัติ">
+                                    <i class="ri ri-history-line"></i>
+                                </button>
+                                @if (r.AllowEdit)
                                 {
-                                    <a href="@request.DetailUrl" class="btn btn-sm btn-icon btn-outline-secondary" title="บันทึกเป็นคำขอใหม่" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="บันทึกเป็นคำขอใหม่">
-                                        <i class="ri ri-file-copy-line text-secondary"></i>
-                                    </a>
-                                }
-                                @if (request.AllowEdit)
-                                {
-                                    <a href="@request.DetailUrl" class="btn btn-sm btn-icon btn-outline-warning" title="แก้ไขคำขอ" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="แก้ไขคำขอ">
+                                    <!-- แก้ไข -->
+                                    <a href="@Url.Action("CreateImportAdjustment","ImportAdjustment")"
+                                       class="btn btn-sm btn-icon btn-outline-warning"
+                                       data-bs-toggle="tooltip" title="แก้ไข">
                                         <i class="ri ri-pencil-line text-warning"></i>
                                     </a>
                                 }
-                                @if (request.AllowCancel)
+                                @if (r.AllowSign)
                                 {
-                                    <button type="button" class="btn btn-sm btn-icon btn-outline-dark" title="ยกเลิกคำขอ" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="ยกเลิกคำขอ">
-                                        <i class="ri ri-close-circle-line text-dark"></i>
+                                    <!-- ลงลายมือชื่อ -->
+                                    <button type="button"
+                                            class="btn btn-sm btn-icon btn-outline-primary"
+                                            onclick="openSignModal(@r.Id, '@r.RequestNo')"
+                                            data-bs-toggle="tooltip" title="ลงลายมือชื่ออิเล็กทรอนิกส์">
+                                        <i class="ri ri-pen-nib-line text-primary"></i>
                                     </button>
                                 }
-                                @if (request.AllowSubmit)
+                                @if (r.AllowSubmit)
                                 {
-                                    <button type="button" class="btn btn-sm btn-icon btn-outline-success" title="ส่งคำขอ" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="ส่งคำขอ">
+                                    <!-- ยื่น -->
+                                    <button type="button"
+                                            class="btn btn-sm btn-icon btn-outline-success"
+                                            data-bs-toggle="tooltip" title="ยื่นคำขอ">
                                         <i class="ri ri-send-plane-line text-success"></i>
                                     </button>
                                 }
-                                @if (request.AllowDelete)
+                                @if (r.AllowCancel)
                                 {
-                                    <button type="button" class="btn btn-sm btn-icon btn-outline-danger" title="ลบคำขอ" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="ลบคำขอ">
+                                    <!-- ยกเลิก -->
+                                    <button type="button"
+                                            class="btn btn-sm btn-icon btn-outline-dark"
+                                            onclick="openCancelModal(@r.Id, '@r.RequestNo')"
+                                            data-bs-toggle="tooltip" title="ยกเลิกคำขอ">
+                                        <i class="ri ri-close-circle-line"></i>
+                                    </button>
+                                }
+                                @if (r.AllowDelete)
+                                {
+                                    <!-- ลบ -->
+                                    <button type="button"
+                                            class="btn btn-sm btn-icon btn-outline-danger"
+                                            onclick="openDeleteModal(@r.Id, '@r.RequestNo')"
+                                            data-bs-toggle="tooltip" title="ลบคำขอ">
                                         <i class="ri ri-delete-bin-line text-danger"></i>
                                     </button>
                                 }
@@ -637,10 +561,110 @@
                         </td>
                     </tr>
                 }
-                <tr id="requestTableEmpty" class="d-none">
+                <tr id="iaTableEmpty" class="d-none">
                     <td colspan="10" class="text-center text-muted py-4">ไม่พบข้อมูลตามเงื่อนไขที่ค้นหา</td>
                 </tr>
             </tbody>
         </table>
+    </div>
+</div>
+
+<!-- Sign Modal -->
+<div class="modal fade" id="signModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header border-bottom-0">
+                <h6 class="modal-title text-primary"><i class="ri ri-pen-nib-line me-1"></i>ลงลายมือชื่ออิเล็กทรอนิกส์</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body pt-1">
+                <p class="mb-2 small">คำขอ <strong id="signModalReqNo"></strong></p>
+                <div class="border rounded p-3 text-center bg-light mb-2">
+                    <i class="ri ri-pen-nib-line fs-1 text-primary"></i>
+                    <p class="mb-0 small mt-1">ลงลายมือชื่ออิเล็กทรอนิกส์<br/><span class="text-muted">ผ่านระบบ Digital Signature</span></p>
+                </div>
+                <small class="text-muted">การลงลายมือชื่อถือเป็นการยืนยันความถูกต้องของข้อมูล</small>
+            </div>
+            <div class="modal-footer pt-0">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btnConfirmSign">
+                    <i class="ri ri-check-line me-1"></i>ยืนยันลงนาม
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Cancel Modal -->
+<div class="modal fade" id="cancelModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header border-bottom-0">
+                <h6 class="modal-title text-warning"><i class="ri ri-close-circle-line me-1"></i>ยืนยันการยกเลิกคำขอ</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body pt-1">
+                <p class="mb-2 small">ต้องการยกเลิกคำขอ <strong id="cancelModalReqNo"></strong> ใช่หรือไม่?</p>
+                <label class="form-label form-label-sm">เหตุผลการยกเลิก</label>
+                <textarea class="form-control form-control-sm" id="cancelReason" rows="2" placeholder="ระบุเหตุผล..."></textarea>
+            </div>
+            <div class="modal-footer pt-0">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">ปิด</button>
+                <button type="button" class="btn btn-warning btn-sm" id="btnConfirmCancel">
+                    <i class="ri ri-close-circle-line me-1"></i>ยกเลิกคำขอ
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header border-bottom-0">
+                <h6 class="modal-title text-danger"><i class="ri ri-delete-bin-line me-1"></i>ยืนยันการลบคำขอ</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body pt-1">
+                <p class="mb-1 small">ต้องการลบคำขอ <strong id="deleteModalReqNo"></strong> ใช่หรือไม่?</p>
+                <small class="text-muted">การลบจะไม่สามารถกู้คืนได้</small>
+            </div>
+            <div class="modal-footer pt-0">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-danger btn-sm" id="btnConfirmDelete">
+                    <i class="ri ri-delete-bin-line me-1"></i>ลบ
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- History Modal -->
+<div class="modal fade" id="historyModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h6 class="modal-title"><i class="ri ri-history-line me-1"></i>ประวัติการดำเนินการ — <span id="historyModalReqNo" class="text-primary"></span></h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <table class="table table-sm table-bordered" style="font-size:0.83rem;">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="text-center" style="width:40px;">#</th>
+                            <th style="width:140px;">การดำเนินการ</th>
+                            <th>ผู้ดำเนินการ</th>
+                            <th class="text-center" style="width:140px;">วันที่/เวลา</th>
+                            <th>หมายเหตุ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyBody"></tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">ปิด</button>
+            </div>
+        </div>
     </div>
 </div>

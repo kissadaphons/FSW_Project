@@ -1,0 +1,468 @@
+@{
+    ViewData["Title"] = "บันทึกข้อมูล RMBS1:PS (การผลิต/ขายต่อ/ซื้อเพิ่ม)";
+
+    var rmbs1No  = "RMBS1-PS-2568-00295";
+    var species  = "กุ้งขาวแวนนาไม (Penaeus vannamei)";
+    var totalRm  = 8500m;
+    var usedRm   = 3200m;
+    var remainRm = totalRm - usedRm;
+    var yieldPct = 72.5m;
+
+    var productionBatches = new[] {
+        new { BatchNo="BATCH-2568-0421-01", ProdCode="PC-VAN-001", ProductName="กุ้งต้ม IQF",
+              ProdDate="20/04/2568", RmUsed=2000m, FillWeight=0.5m, Units=2800, NetWeight=1400m,
+              CalcYield=70.0m, YieldOk=true,  ScrapeWeight=600m },
+        new { BatchNo="BATCH-2568-0425-02", ProdCode="PC-VAN-002", ProductName="กุ้งพีแอนด์ดี IQF",
+              ProdDate="25/04/2568", RmUsed=1200m, FillWeight=0.4m, Units=2100, NetWeight=840m,
+              CalcYield=70.0m, YieldOk=true,  ScrapeWeight=360m },
+    };
+
+    var pctUsed = totalRm > 0 ? (int)Math.Round(usedRm / totalRm * 100) : 0;
+    var barColor = pctUsed >= 90 ? "#dc3545" : pctUsed >= 70 ? "#fd7e14" : "#696cff";
+}
+
+@section VendorStyles {
+    <link rel="stylesheet" href="~/vendor/libs/select2/select2.css" />
+    <link rel="stylesheet" href="~/vendor/libs/flatpickr/flatpickr.css" />
+}
+
+@section VendorScripts {
+    <script src="~/vendor/libs/select2/select2.js"></script>
+    <script src="~/vendor/libs/flatpickr/flatpickr.js"></script>
+}
+
+@section PageStyles {
+<style>
+    .btn-icon { width:1.7rem; height:1.7rem; padding:0; display:inline-flex; align-items:center; justify-content:center; }
+    .stock-bar { height:12px; border-radius:6px; background:#e9ecef; overflow:hidden; }
+    .stock-bar-fill { height:100%; border-radius:6px; transition:width .4s; }
+    .yield-ok   { color:#28a745; }
+    .yield-warn { color:#dc3545; }
+    .tab-action-badge { font-size:.68rem; padding:2px 7px; border-radius:10px; vertical-align:middle; }
+</style>
+}
+
+<h4 class="mb-1 fw-bold">
+    <i class="ri ri-community-line me-2 text-primary"></i>บันทึกข้อมูล RMBS1:PS
+</h4>
+<p class="mb-1 text-muted small">บันทึกการผลิต / ขายต่อ / ซื้อเพิ่มวัตถุดิบ — ติดตาม Balance Stock และ %Yield</p>
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider:'>'; font-size:.75rem;">
+        <li class="breadcrumb-item"><a asp-controller="PSDeclaration" asp-action="OperatorDashboard" class="text-primary fw-semibold">Dashboard</a></li>
+        <li class="breadcrumb-item"><a asp-controller="PSDeclaration" asp-action="Rmbs1PsRequest" class="text-primary">คำขอ RMBS1 PS</a></li>
+        <li class="breadcrumb-item active text-secondary">บันทึกข้อมูล RMBS1:PS</li>
+    </ol>
+</nav>
+
+<!-- ── Summary Header ─────────────────────────────────────────────────────── -->
+<div class="card mb-3">
+    <div class="card-body py-3">
+        <div class="row g-3 align-items-center">
+            <div class="col-md-3">
+                <div class="text-muted small mb-1">เลขที่ RMBS1 PS</div>
+                <div class="fw-bold"><a asp-controller="PSDeclaration" asp-action="Rmbs1PsRequest" class="text-primary">@rmbs1No</a></div>
+            </div>
+            <div class="col-md-3">
+                <div class="text-muted small mb-1">ชนิดสัตว์น้ำ</div>
+                <div class="fw-semibold" style="font-size:.87rem;">@species</div>
+            </div>
+            <div class="col-md-6">
+                <div class="row g-2 text-center">
+                    <div class="col-3">
+                        <div class="text-muted" style="font-size:.7rem;">วัตถุดิบรวม</div>
+                        <div class="fw-bold text-primary">@totalRm.ToString("N0") กก.</div>
+                    </div>
+                    <div class="col-3">
+                        <div class="text-muted" style="font-size:.7rem;">ใช้ผลิตแล้ว</div>
+                        <div class="fw-bold text-warning">@usedRm.ToString("N0") กก.</div>
+                    </div>
+                    <div class="col-3">
+                        <div class="text-muted" style="font-size:.7rem;">คงเหลือ</div>
+                        <div class="fw-bold @(remainRm < 1000 ? "text-danger" : "text-success")">@remainRm.ToString("N0") กก.</div>
+                    </div>
+                    <div class="col-3">
+                        <div class="text-muted" style="font-size:.7rem;">%Yield อนุมัติ</div>
+                        <div class="fw-bold text-info">@yieldPct%</div>
+                    </div>
+                </div>
+                <div class="stock-bar mt-2">
+                    <div class="stock-bar-fill" style="width:@pctUsed%; background:@barColor;"></div>
+                </div>
+                <div class="d-flex justify-content-between mt-1" style="font-size:.68rem; color:#999;">
+                    <span>0</span><span>ใช้ไป @pctUsed%</span><span>@totalRm.ToString("N0") กก.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Tabs ─────────────────────────────────────────────────────────────────── -->
+<div class="nav-align-top nav-tabs-shadow mb-4">
+    <ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item">
+            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabProduction">
+                <i class="ri ri-settings-3-line me-1"></i>การผลิต
+                <span class="badge bg-label-primary tab-action-badge ms-1">@productionBatches.Length</span>
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabSale">
+                <i class="ri ri-arrow-right-up-line me-1"></i>ขายต่อวัตถุดิบ
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabBuy">
+                <i class="ri ri-arrow-left-down-line me-1"></i>ซื้อเพิ่มวัตถุดิบ
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabScrap">
+                <i class="ri ri-recycle-line me-1"></i>เศษเหลือ
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabRmbs2">
+                <i class="ri ri-file-paper-line me-1"></i>RMBS2
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+
+        <!-- ════════ TAB 1: การผลิต ════════ -->
+        <div id="tabProduction" class="tab-pane fade show active" role="tabpanel">
+            <div class="p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold mb-0">รายการ Production Batch</h6>
+                    <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modalAddBatch">
+                        <i class="ri ri-add-line me-1"></i>เพิ่ม Batch การผลิต
+                    </button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered align-middle">
+                        <thead class="table-light">
+                            <tr class="text-center">
+                                <th>Batch No.</th>
+                                <th>รหัสการผลิต</th>
+                                <th>ชื่อผลิตภัณฑ์</th>
+                                <th>วันที่ผลิต</th>
+                                <th class="text-end">วัตถุดิบที่ใช้ (กก.)</th>
+                                <th class="text-end">Fill Weight</th>
+                                <th class="text-end">จำนวน (หน่วย)</th>
+                                <th class="text-end">Net Weight (กก.)</th>
+                                <th class="text-center">%Yield คำนวณ</th>
+                                <th class="text-end">เศษเหลือ (กก.)</th>
+                                <th class="text-center">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var b in productionBatches)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@b.BatchNo</td>
+                                    <td>@b.ProdCode</td>
+                                    <td>@b.ProductName</td>
+                                    <td>@b.ProdDate</td>
+                                    <td class="text-end">@b.RmUsed.ToString("N0")</td>
+                                    <td class="text-end">@b.FillWeight</td>
+                                    <td class="text-end">@b.Units.ToString("N0")</td>
+                                    <td class="text-end">@b.NetWeight.ToString("N0")</td>
+                                    <td class="text-center fw-semibold @(b.YieldOk ? "yield-ok" : "yield-warn")">
+                                        @b.CalcYield%
+                                        @if (!b.YieldOk) { <i class="ri ri-alert-fill ms-1" title="ไม่สอดคล้องกับ %Yield ที่อนุมัติ"></i> }
+                                    </td>
+                                    <td class="text-end">@b.ScrapeWeight.ToString("N0")</td>
+                                    <td class="text-center">
+                                        <button class="btn btn-sm btn-icon btn-outline-primary" title="แก้ไข"><i class="ri ri-edit-line"></i></button>
+                                        <button class="btn btn-sm btn-icon btn-outline-danger ms-1" title="ลบ"><i class="ri ri-delete-bin-line"></i></button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot class="table-light fw-semibold">
+                            <tr>
+                                <td colspan="4">รวม</td>
+                                <td class="text-end">@productionBatches.Sum(b => b.RmUsed).ToString("N0")</td>
+                                <td></td>
+                                <td class="text-end">@productionBatches.Sum(b => b.Units).ToString("N0")</td>
+                                <td class="text-end">@productionBatches.Sum(b => b.NetWeight).ToString("N0")</td>
+                                <td class="text-center">—</td>
+                                <td class="text-end">@productionBatches.Sum(b => b.ScrapeWeight).ToString("N0")</td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <!-- Yield Check Warning -->
+                <div class="alert alert-info d-flex gap-2 py-2 mt-3" style="font-size:.82rem;">
+                    <i class="ri ri-information-line text-info mt-1"></i>
+                    <div>
+                        %Yield อนุมัติ: <strong>@yieldPct%</strong> —
+                        หาก %Yield คำนวณจากการผลิตจริงไม่สอดคล้อง ระบบจะไม่สามารถบันทึกข้อมูลได้
+                        <a asp-controller="PSDeclaration" asp-action="YieldRequest" class="text-primary ms-1">คลิกเพื่อขอแก้ไข %Yield</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ════════ TAB 2: ขายต่อวัตถุดิบ ════════ -->
+        <div id="tabSale" class="tab-pane fade" role="tabpanel">
+            <div class="p-4">
+                <div class="d-flex justify-content-between mb-3">
+                    <h6 class="fw-bold mb-0">บันทึกการขายต่อวัตถุดิบ</h6>
+                    <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modalAddSale">
+                        <i class="ri ri-add-line me-1"></i>เพิ่มรายการขายต่อ
+                    </button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered align-middle">
+                        <thead class="table-light">
+                            <tr><th>วันที่ขาย</th><th>ผู้ซื้อ</th><th>ประเภทผู้ซื้อ</th><th class="text-end">น้ำหนัก (กก.)</th><th>สถานะ RMBS1</th><th class="text-center">จัดการ</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td colspan="6" class="text-center text-muted py-3">ยังไม่มีรายการขายต่อ</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="alert alert-light border py-2 mt-2 small">
+                    <i class="ri ri-information-line me-1 text-primary"></i>
+                    ผู้ซื้อที่เป็นโรงงาน: ระบบออก RMBS1 PS ใหม่ให้อัตโนมัติหลังอนุมัติการซื้อขาย
+                </div>
+            </div>
+        </div>
+
+        <!-- ════════ TAB 3: ซื้อเพิ่มวัตถุดิบ ════════ -->
+        <div id="tabBuy" class="tab-pane fade" role="tabpanel">
+            <div class="p-4">
+                <div class="d-flex justify-content-between mb-3">
+                    <h6 class="fw-bold mb-0">บันทึกการซื้อเพิ่มวัตถุดิบ</h6>
+                    <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modalAddBuy">
+                        <i class="ri ri-add-line me-1"></i>เพิ่มรายการซื้อ
+                    </button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered align-middle">
+                        <thead class="table-light">
+                            <tr><th>วันที่ซื้อ</th><th>ผู้ขาย</th><th>เลข RMBS1 ต้นทาง</th><th class="text-end">น้ำหนัก (กก.)</th><th>สถานะ</th><th class="text-center">จัดการ</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td colspan="6" class="text-center text-muted py-3">ยังไม่มีรายการซื้อเพิ่ม</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ════════ TAB 4: เศษเหลือ ════════ -->
+        <div id="tabScrap" class="tab-pane fade" role="tabpanel">
+            <div class="p-4">
+                <h6 class="fw-bold mb-3">เศษเหลือจากกระบวนการผลิต</h6>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-3">
+                        <div class="card border-0 bg-light text-center p-3">
+                            <div class="text-muted small">เศษเหลือรวม</div>
+                            <div class="fs-4 fw-bold">@productionBatches.Sum(b => b.ScrapeWeight).ToString("N0") กก.</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card border-0 bg-light text-center p-3">
+                            <div class="text-muted small">ขายแล้ว</div>
+                            <div class="fs-4 fw-bold text-warning">0 กก.</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card border-0 bg-light text-center p-3">
+                            <div class="text-muted small">คงเหลือ</div>
+                            <div class="fs-4 fw-bold text-success">@productionBatches.Sum(b => b.ScrapeWeight).ToString("N0") กก.</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="d-flex align-items-center h-100">
+                            <a asp-controller="PSDeclaration" asp-action="ScrapTrade" class="btn btn-sm btn-outline-primary w-100">
+                                <i class="ri ri-recycle-line me-1"></i>ไปยังหน้าซื้อขายเศษเหลือ
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered align-middle">
+                        <thead class="table-light"><tr><th>Batch No.</th><th>วันที่ผลิต</th><th>ชนิดเศษเหลือ</th><th class="text-end">น้ำหนัก (กก.)</th><th>สถานะ</th></tr></thead>
+                        <tbody>
+                            @foreach (var b in productionBatches)
+                            {
+                                <tr>
+                                    <td>@b.BatchNo</td>
+                                    <td>@b.ProdDate</td>
+                                    <td>เศษเหลือ@b.ProductName</td>
+                                    <td class="text-end">@b.ScrapeWeight.ToString("N0")</td>
+                                    <td><span class="badge bg-label-warning">รอจำหน่าย</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ════════ TAB 5: RMBS2 ════════ -->
+        <div id="tabRmbs2" class="tab-pane fade" role="tabpanel">
+            <div class="p-4">
+                <div class="d-flex justify-content-between mb-3">
+                    <h6 class="fw-bold mb-0">รุ่นส่งออก (RMBS2)</h6>
+                    <a asp-controller="PSDeclaration" asp-action="Rmbs2List" class="btn btn-sm btn-outline-primary">
+                        <i class="ri ri-arrow-right-line me-1"></i>ดูรายการ RMBS2
+                    </a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered align-middle">
+                        <thead class="table-light">
+                            <tr><th>เลขที่ RMBS2</th><th>Batch No.</th><th>รหัสผลิตภัณฑ์</th><th class="text-end">จำนวน (หน่วย) ผลิต</th><th class="text-end">ส่งออก</th><th class="text-end">คงเหลือ</th><th>เลขที่ใบรับรอง</th><th class="text-center">จัดการ</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td colspan="8" class="text-center text-muted py-3">ยังไม่มีรุ่นส่งออก — รุ่นจะถูกสร้างอัตโนมัติเมื่อมีการขอใบรับรอง</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- ── Modal: เพิ่ม Batch การผลิต ─────────────────────────────────────────── -->
+<div class="modal fade" id="modalAddBatch" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="ri ri-add-circle-line me-2"></i>เพิ่ม Batch การผลิต</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <input type="text" class="form-control" value="BATCH-2568-0428-03" />
+                            <label>Batch No. (ออกอัตโนมัติ)</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <input type="text" class="form-control" placeholder="รหัสการผลิต" />
+                            <label>รหัสการผลิต <span class="text-danger">●</span></label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <input type="text" class="form-control flatpickr-date" />
+                            <label>วันที่นำสัตว์น้ำมาแปรรูป <span class="text-danger">●</span></label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <select class="select2 form-select">
+                                <option>กุ้งต้ม IQF</option><option>กุ้งพีแอนด์ดี IQF</option>
+                                <option>กุ้งแช่แข็ง HOSO</option><option>อื่นๆ</option>
+                            </select>
+                            <label>ชื่อผลิตภัณฑ์ <span class="text-danger">●</span></label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <input type="text" class="form-control" placeholder="รหัสผลิตภัณฑ์บนบรรจุภัณฑ์" />
+                            <label>รหัสผลิตภัณฑ์ (บรรจุภัณฑ์)</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <input type="number" id="newRmUsed" class="form-control" placeholder="0" oninput="calcBatchYield()" />
+                            <label>วัตถุดิบที่ใช้ (กก.) <span class="text-danger">●</span></label>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-floating form-floating-outline">
+                            <input type="number" id="newFillWeight" class="form-control" placeholder="0.00" step="0.01" oninput="calcBatchYield()" />
+                            <label>Fill Weight (กก./หน่วย) <span class="text-danger">●</span></label>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-floating form-floating-outline">
+                            <input type="number" id="newUnits" class="form-control" placeholder="0" oninput="calcBatchYield()" />
+                            <label>จำนวนบรรจุภัณฑ์ย่อย (หน่วย) <span class="text-danger">●</span></label>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-floating form-floating-outline">
+                            <input type="text" id="newNetWeight" class="form-control bg-light" readonly placeholder="คำนวณอัตโนมัติ" />
+                            <label>Net Weight รวม (กก.)</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-floating form-floating-outline">
+                            <input type="text" id="newCalcYield" class="form-control bg-light" readonly placeholder="คำนวณอัตโนมัติ" />
+                            <label>%Yield คำนวณ</label>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div id="yieldAlert" class="alert py-2 d-none" style="font-size:.82rem;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button class="btn btn-primary" onclick="saveBatch()"><i class="ri ri-save-line me-1"></i>บันทึก Batch</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+<script>
+const YIELD_APPROVED = @yieldPct;
+
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.jQuery && $.fn.select2) $('.select2').select2({ width: '100%' });
+    document.querySelectorAll('.flatpickr-date').forEach(el => flatpickr(el, { dateFormat: 'd/m/Y', allowInput: true }));
+});
+
+function calcBatchYield() {
+    const rm      = parseFloat(document.getElementById('newRmUsed').value) || 0;
+    const fw      = parseFloat(document.getElementById('newFillWeight').value) || 0;
+    const units   = parseInt(document.getElementById('newUnits').value) || 0;
+    const nw      = fw * units;
+    const yield_v = rm > 0 ? (nw / rm * 100) : 0;
+
+    document.getElementById('newNetWeight').value  = nw.toLocaleString('th', {minimumFractionDigits:2, maximumFractionDigits:2});
+    document.getElementById('newCalcYield').value  = yield_v.toFixed(2) + '%';
+
+    const alertEl = document.getElementById('yieldAlert');
+    const diff    = Math.abs(yield_v - YIELD_APPROVED);
+    if (rm > 0 && diff > 5) {
+        alertEl.className = 'alert alert-danger py-2';
+        alertEl.innerHTML = `<i class="ri ri-alert-fill me-2"></i>%Yield คำนวณ (${yield_v.toFixed(2)}%) ไม่สอดคล้องกับที่อนุมัติ (${YIELD_APPROVED}%) — ไม่สามารถบันทึกได้ กรุณา <a asp-controller="PSDeclaration" asp-action="YieldRequest" class="text-danger fw-semibold">ขอแก้ไข %Yield</a>`;
+        alertEl.classList.remove('d-none');
+    } else if (rm > 0) {
+        alertEl.className = 'alert alert-success py-2';
+        alertEl.innerHTML = `<i class="ri ri-checkbox-circle-line me-2"></i>%Yield สอดคล้องกับที่อนุมัติ (${YIELD_APPROVED}%) — สามารถบันทึกได้`;
+        alertEl.classList.remove('d-none');
+    } else {
+        alertEl.classList.add('d-none');
+    }
+}
+
+function saveBatch() {
+    showNotif('บันทึก Batch การผลิตเรียบร้อย', 'success');
+    bootstrap.Modal.getInstance(document.getElementById('modalAddBatch')).hide();
+}
+
+function showNotif(msg, type) {
+    const el = document.createElement('div');
+    el.className = `alert alert-${type} position-fixed shadow`;
+    el.style.cssText = 'bottom:1.5rem;right:1.5rem;z-index:9999;min-width:260px;';
+    el.innerHTML = `<i class="ri ri-checkbox-circle-line me-2"></i>${msg}`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3000);
+}
+</script>
+}

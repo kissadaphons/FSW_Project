@@ -1,11 +1,12 @@
-@{
-    ViewData["Title"] = "บันทึกใบอนุญาตนำเข้า นำผ่าน ส่งออก (บันทึกภายหลัง)";
+﻿@{
+    ViewData["Title"] = "บันทึกใบอนุญาตนำเข้า นำผ่าน ส่งออก";
 }
 
 @section PageStyles {
     <style>
         .license-record-table { font-size: 0.82rem; }
         .license-record-table th, .license-record-table td { padding: 0.5rem 0.6rem; vertical-align: middle; }
+        .btn-xs { padding: 0.2rem 0.45rem; font-size: 0.75rem; line-height: 1.4; }
     </style>
 }
 
@@ -13,12 +14,68 @@
 
     <div class="d-flex align-items-center justify-content-between mb-1 flex-wrap gap-2">
         <div>
-            <h4 class="mb-0">บันทึกใบอนุญาตนำเข้า นำผ่าน ส่งออก (บันทึกภายหลัง)</h4>
+            <h4 class="mb-0">บันทึกใบอนุญาตนำเข้า นำผ่าน ส่งออก</h4>
             <p class="text-muted small mb-0">สำหรับบันทึกข้อมูลกรณีระบบอิเล็กทรอนิกส์ขัดข้อง หรือไม่สามารถยื่นคำขอตามปกติได้</p>
         </div>
         <a asp-controller="LicenseRecord" asp-action="Create" class="btn btn-primary">
             <i class="ri ri-add-line me-1"></i>บันทึกใหม่
         </a>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4 mt-2">
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body d-flex align-items-center gap-3 py-3">
+                    <div class="avatar avatar-md bg-label-primary rounded">
+                        <i class="ri ri-file-list-3-line fs-4"></i>
+                    </div>
+                    <div>
+                        <p class="mb-0 small text-muted">ทั้งหมด</p>
+                        <h5 class="mb-0 fw-bold" id="statTotal">0</h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body d-flex align-items-center gap-3 py-3">
+                    <div class="avatar avatar-md bg-label-secondary rounded">
+                        <i class="ri ri-draft-line fs-4"></i>
+                    </div>
+                    <div>
+                        <p class="mb-0 small text-muted">ร่าง</p>
+                        <h5 class="mb-0 fw-bold" id="statDraft">0</h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body d-flex align-items-center gap-3 py-3">
+                    <div class="avatar avatar-md bg-label-info rounded">
+                        <i class="ri ri-send-plane-line fs-4"></i>
+                    </div>
+                    <div>
+                        <p class="mb-0 small text-muted">ยื่นแล้ว / รออนุมัติ</p>
+                        <h5 class="mb-0 fw-bold" id="statSubmitted">0</h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body d-flex align-items-center gap-3 py-3">
+                    <div class="avatar avatar-md bg-label-success rounded">
+                        <i class="ri ri-checkbox-circle-line fs-4"></i>
+                    </div>
+                    <div>
+                        <p class="mb-0 small text-muted">อนุมัติแล้ว</p>
+                        <h5 class="mb-0 fw-bold" id="statApproved">0</h5>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Filter -->
@@ -34,7 +91,7 @@
                         <option>ส่งออก</option>
                     </select>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <label class="form-label mb-1">สถานะ</label>
                     <select class="form-select form-select-sm" id="filterStatus">
                         <option value="">-- ทั้งหมด --</option>
@@ -46,20 +103,24 @@
                 </div>
                 <div class="col-md-3">
                     <label class="form-label mb-1">ค้นหาเลขที่คำขอ / ใบอนุญาต</label>
-                    <input type="text" class="form-control form-control-sm" id="filterKeyword" placeholder="เลขที่คำขอ..." />
+                    <input type="text" class="form-control form-control-sm" id="filterKeyword" placeholder="เลขที่คำขอ หรือเลขที่ใบอนุญาต..." />
                 </div>
-                <div class="col-md-3">
-                    <div class="row g-2">
-                        <div class="col-6">
-                            <label class="form-label mb-1">วันที่ยื่น (จาก)</label>
-                            <input type="date" class="form-control form-control-sm" id="filterDateFrom" />
-                        </div>
-                        <div class="col-6">
-                            <label class="form-label mb-1">ถึง</label>
-                            <input type="date" class="form-control form-control-sm" id="filterDateTo" />
-                        </div>
-                    </div>
+                <div class="col-md-2">
+                    <label class="form-label mb-1">วันที่บันทึก (จาก)</label>
+                    <input type="date" class="form-control form-control-sm" id="filterDateFrom" />
                 </div>
+                <div class="col-md-2">
+                    <label class="form-label mb-1">ถึง</label>
+                    <input type="date" class="form-control form-control-sm" id="filterDateTo" />
+                </div>
+            </div>
+            <div class="d-flex gap-2 mt-3">
+                <button class="btn btn-sm btn-primary" onclick="applyFilter()">
+                    <i class="ri ri-search-line me-1"></i>ค้นหา
+                </button>
+                <button class="btn btn-sm btn-outline-secondary" onclick="clearFilter()">
+                    <i class="ri ri-refresh-line me-1"></i>ล้าง
+                </button>
             </div>
         </div>
     </div>
@@ -70,27 +131,538 @@
                 <thead class="table-light">
                     <tr>
                         <th class="text-center" style="width:50px;">#</th>
-                        <th>เลขที่คำขอ</th>
+                        <th>เลขที่คำขอ / ผู้ประกอบการ</th>
                         <th>เลขที่ใบอนุญาต</th>
                         <th>รูปแบบ</th>
-                        <th>ประเภทสินค้า</th>
-                        <th class="text-center" style="width:120px;">วันที่บันทึก</th>
+                        <th>ประเภทคำขอ</th>
+                        <th class="text-center" style="width:110px;">วันที่บันทึก</th>
                         <th class="text-center" style="width:90px;">สถานะ</th>
-                        <th class="text-center" style="width:130px;">จัดการ</th>
+                        <th class="text-center" style="width:150px;">จัดการ</th>
                     </tr>
                 </thead>
-                <tbody>
-                    <tr>
-                        <td class="text-center text-muted" colspan="8">ไม่พบข้อมูล</td>
-                    </tr>
+                <tbody id="licenseRecordBody">
+                    <tr><td class="text-center text-muted" colspan="8">กำลังโหลด...</td></tr>
                 </tbody>
             </table>
         </div>
     </div>
 </div>
 
+<!-- Delete Confirm Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header border-bottom-0 pb-0">
+                <h6 class="modal-title text-danger"><i class="ri ri-delete-bin-line me-1"></i>ยืนยันการลบ</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body pt-2">
+                <p class="mb-1">ต้องการลบรายการ <strong id="deleteRecordNo"></strong> ใช่หรือไม่?</p>
+                <small class="text-muted">การลบจะไม่สามารถกู้คืนได้</small>
+            </div>
+            <div class="modal-footer pt-0">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="executeDelete()">
+                    <i class="ri ri-delete-bin-line me-1"></i>ลบ
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Submit Confirm Modal -->
+<div class="modal fade" id="submitModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header border-bottom-0 pb-0">
+                <h6 class="modal-title text-primary"><i class="ri ri-send-plane-line me-1"></i>ยืนยันการยื่นคำขอ</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body pt-2">
+                <p class="mb-1">ต้องการยื่นคำขอ <strong id="submitRecordNo"></strong> ใช่หรือไม่?</p>
+                <small class="text-muted">เมื่อยื่นแล้วจะไม่สามารถแก้ไขข้อมูลได้</small>
+            </div>
+            <div class="modal-footer pt-0">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="executeSubmit()">
+                    <i class="ri ri-send-plane-line me-1"></i>ยื่น
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Cancel Confirm Modal -->
+<div class="modal fade" id="cancelModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header border-bottom-0 pb-0">
+                <h6 class="modal-title text-warning"><i class="ri ri-close-circle-line me-1"></i>ยืนยันการยกเลิก</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body pt-2">
+                <p class="mb-1">ต้องการยกเลิกคำขอ <strong id="cancelRecordNo"></strong> ใช่หรือไม่?</p>
+                <div class="mt-2">
+                    <label class="form-label form-label-sm">เหตุผลการยกเลิก</label>
+                    <textarea class="form-control form-control-sm" id="cancelReason" rows="2" placeholder="ระบุเหตุผล..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer pt-0">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">ปิด</button>
+                <button type="button" class="btn btn-warning btn-sm" onclick="executeCancel()">
+                    <i class="ri ri-close-circle-line me-1"></i>ยกเลิกคำขอ
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- NSW Supporting Documents Modal -->
+<div class="modal fade" id="nswModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h6 class="modal-title text-info">
+                    <i class="ri ri-links-line me-1"></i>เอกสารประกอบการอนุญาต (THAI NSW) —
+                    <span id="nswRecordNo" class="text-primary"></span>
+                </h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+
+                <!-- Pull from NSW -->
+                <div class="card border border-info mb-3">
+                    <div class="card-header bg-label-info py-2">
+                        <h6 class="mb-0 text-info"><i class="ri ri-download-cloud-line me-1"></i>ดึงข้อมูลเอกสารจาก THAI NSW</h6>
+                    </div>
+                    <div class="card-body py-3">
+                        <div class="row g-2 align-items-end">
+                            <div class="col-md-6">
+                                <label class="form-label mb-1">เลขที่อ้างอิง NSW <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control form-control-sm" id="nswRefInput"
+                                       placeholder="เช่น NSW-TH-2026-XXXXXX" />
+                                <small class="text-muted">ระบุเลขที่อ้างอิงเอกสารจากระบบ THAI NSW แล้วกด "ดึงข้อมูล"</small>
+                            </div>
+                            <div class="col-md-auto">
+                                <button class="btn btn-sm btn-info" id="nswPullBtn" onclick="pullNswDoc()">
+                                    <i class="ri ri-download-cloud-line me-1"></i>ดึงข้อมูล NSW
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Pull Result Preview -->
+                        <div id="nswPullResult" class="mt-3 d-none">
+                            <div class="alert alert-info mb-2 py-2 px-3" style="font-size:0.83rem;">
+                                <div class="d-flex align-items-start gap-2">
+                                    <i class="ri ri-checkbox-circle-line fs-5 text-info mt-1"></i>
+                                    <div class="flex-grow-1">
+                                        <div class="fw-bold mb-1">พบข้อมูลจาก THAI NSW</div>
+                                        <div class="row g-1">
+                                            <div class="col-md-4"><span class="text-muted">เลขที่อ้างอิง NSW:</span> <strong id="nswPullRef"></strong></div>
+                                            <div class="col-md-4"><span class="text-muted">ประเภทเอกสาร:</span> <span id="nswPullDocType"></span></div>
+                                            <div class="col-md-4"><span class="text-muted">วันที่ออก:</span> <span id="nswPullDate"></span></div>
+                                            <div class="col-md-6"><span class="text-muted">หน่วยงานผู้ออก:</span> <span id="nswPullIssuer"></span></div>
+                                            <div class="col-md-3"><span class="text-muted">ประเทศ:</span> <span id="nswPullCountry"></span></div>
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-sm btn-success flex-shrink-0" onclick="confirmAttachNsw()">
+                                        <i class="ri ri-link me-1"></i>แนบเอกสาร
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- NSW Docs Table -->
+                <h6 class="mb-2"><i class="ri ri-file-list-3-line me-1 text-muted"></i>รายการเอกสารประกอบคำขอใบอนุญาต</h6>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-sm" style="font-size:0.82rem;" id="nswDocsTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="text-center" style="width:40px;">#</th>
+                                <th style="min-width:160px;">เลขที่อ้างอิง NSW</th>
+                                <th style="min-width:180px;">ประเภทเอกสาร</th>
+                                <th style="min-width:180px;">หน่วยงานผู้ออก</th>
+                                <th style="width:110px;">ประเทศ</th>
+                                <th class="text-center" style="width:100px;">วันที่ออก</th>
+                                <th class="text-center" style="width:95px;">สถานะ</th>
+                                <th class="text-center" style="width:60px;">ลบ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="nswDocsBody">
+                            <tr><td colspan="8" class="text-center text-muted py-3">ยังไม่มีเอกสาร NSW</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">ปิด</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- History Modal -->
+<div class="modal fade" id="historyModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h6 class="modal-title"><i class="ri ri-history-line me-1"></i>ประวัติการดำเนินการ — <span id="historyRecordNo" class="text-primary"></span></h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <table class="table table-sm table-bordered" style="font-size:0.83rem;">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="text-center" style="width:40px;">#</th>
+                            <th style="width:130px;">การดำเนินการ</th>
+                            <th>ผู้ดำเนินการ</th>
+                            <th class="text-center" style="width:140px;">วันที่/เวลา</th>
+                            <th>หมายเหตุ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyBody"></tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">ปิด</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 @section PageScripts {
     <script>
-        // TODO: Load data via AJAX
+        const mockData = [
+            {
+                id: 1, requestNo: 'LR-6801-00001', licenseNo: 'IMP-6801-12345',
+                mode: 'นำเข้า', licenseType: 'ใบคำขออนุญาตให้นำเข้าสัตว์น้ำ (DOF1)',
+                recordDate: '2026-01-10', status: 'approved', operator: 'บริษัท ซีฟู้ด ไทย จำกัด',
+                history: [
+                    { action: 'สร้างร่าง',  user: 'สมชาย ใจดี',       date: '10/01/2569 09:15', note: 'บันทึกภายหลัง — ระบบขัดข้อง' },
+                    { action: 'ยื่นคำขอ',   user: 'สมชาย ใจดี',       date: '10/01/2569 10:30', note: '' },
+                    { action: 'อนุมัติ',    user: 'เจ้าหน้าที่ กปน.', date: '12/01/2569 14:00', note: 'อนุมัติตามหลักเกณฑ์' }
+                ],
+                nswDocs: [
+                    { nswRef: 'NSW-TH-2026-010001', docType: 'ใบอนุญาตนำเข้าสัตว์น้ำ (ต้นทาง)', issuer: 'Ministry of Fisheries, Vietnam', country: 'เวียดนาม', issueDate: '2026-01-08', status: 'verified' },
+                    { nswRef: 'NSW-TH-2026-010002', docType: 'Health Certificate', issuer: 'NAFIQAD, Vietnam', country: 'เวียดนาม', issueDate: '2026-01-08', status: 'verified' }
+                ]
+            },
+            {
+                id: 2, requestNo: 'LR-6801-00002', licenseNo: '-',
+                mode: 'ส่งออก', licenseType: 'ใบคำขอแจ้งดำเนินการส่งออกสัตว์น้ำ (DOF3)',
+                recordDate: '2026-01-15', status: 'draft', operator: 'ห้างหุ้นส่วน ทะเลไทย',
+                history: [
+                    { action: 'สร้างร่าง', user: 'สมศรี รักดี', date: '15/01/2569 11:00', note: 'บันทึกภายหลัง — ไม่สามารถยื่นออนไลน์ได้' }
+                ],
+                nswDocs: []
+            },
+            {
+                id: 3, requestNo: 'LR-6801-00003', licenseNo: 'TRA-6801-00089',
+                mode: 'นำผ่าน', licenseType: 'ใบคำขอแจ้งดำเนินการนำผ่านสัตว์น้ำ (DOF12)',
+                recordDate: '2026-01-20', status: 'submitted', operator: 'บริษัท มหาสมุทร จำกัด',
+                history: [
+                    { action: 'สร้างร่าง', user: 'วิชัย สมบูรณ์', date: '20/01/2569 08:30', note: '' },
+                    { action: 'ยื่นคำขอ',  user: 'วิชัย สมบูรณ์', date: '20/01/2569 09:00', note: '' }
+                ],
+                nswDocs: [
+                    { nswRef: 'NSW-TH-2026-010088', docType: 'Transit Permit (ต้นทาง)', issuer: 'Dept. of Fisheries, Myanmar', country: 'เมียนมา', issueDate: '2026-01-18', status: 'verified' }
+                ]
+            },
+            {
+                id: 4, requestNo: 'LR-6802-00004', licenseNo: '-',
+                mode: 'นำเข้า', licenseType: 'แบบคำขอเอกสารยุบรวม DOF1 + DOF8 (นำเข้า)',
+                recordDate: '2026-02-03', status: 'cancelled', operator: 'บริษัท อาหารทะเล จำกัด',
+                history: [
+                    { action: 'สร้างร่าง', user: 'นภา ดีงาม', date: '03/02/2569 10:00', note: '' },
+                    { action: 'ยื่นคำขอ',  user: 'นภา ดีงาม', date: '03/02/2569 10:30', note: '' },
+                    { action: 'ยกเลิก',    user: 'นภา ดีงาม', date: '04/02/2569 09:00', note: 'ยกเลิกโดยผู้ประกอบการ' }
+                ],
+                nswDocs: []
+            },
+            {
+                id: 5, requestNo: 'LR-6802-00005', licenseNo: '-',
+                mode: 'ส่งออก', licenseType: 'แบบคำขอเอกสารยุบรวม DOF3 + ร.1/1 (ส่งออก)',
+                recordDate: '2026-02-10', status: 'draft', operator: 'ห้างหุ้นส่วน เอเชียฟิช',
+                history: [
+                    { action: 'สร้างร่าง', user: 'ประสิทธิ์ มั่นใจ', date: '10/02/2569 14:00', note: 'บันทึกภายหลัง' }
+                ],
+                nswDocs: []
+            }
+        ];
+
+        let selectedId = null;
+        let filteredData = [...mockData];
+
+        const statusConfig = {
+            draft:     { label: 'ร่าง',        cls: 'bg-secondary' },
+            submitted: { label: 'ยื่นแล้ว',    cls: 'bg-info'      },
+            approved:  { label: 'อนุมัติแล้ว', cls: 'bg-success'   },
+            cancelled: { label: 'ยกเลิก',       cls: 'bg-danger'    }
+        };
+
+        function updateStats() {
+            document.getElementById('statTotal').textContent     = mockData.length;
+            document.getElementById('statDraft').textContent     = mockData.filter(r => r.status === 'draft').length;
+            document.getElementById('statSubmitted').textContent = mockData.filter(r => r.status === 'submitted').length;
+            document.getElementById('statApproved').textContent  = mockData.filter(r => r.status === 'approved').length;
+        }
+
+        function renderTable(data) {
+            const tbody = document.getElementById('licenseRecordBody');
+            if (!data.length) {
+                tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-4">ไม่พบข้อมูล</td></tr>';
+                return;
+            }
+            tbody.innerHTML = data.map((r, i) => {
+                const sc = statusConfig[r.status] || { label: r.status, cls: 'bg-secondary' };
+                let actions = '';
+                const nswCount = r.nswDocs ? r.nswDocs.length : 0;
+                const nswBtnCls = nswCount > 0 ? 'btn-info' : 'btn-outline-info';
+                const nswBtnTitle = nswCount > 0 ? `เอกสาร NSW (${nswCount})` : 'เอกสาร NSW';
+                const nswBtn = `<button class="btn btn-xs ${nswBtnCls}" onclick="showNswDocs(${r.id})" title="${nswBtnTitle}"><i class="ri ri-links-line"></i>${nswCount > 0 ? ` <span class="badge bg-white text-info" style="font-size:0.65rem;padding:1px 4px;">${nswCount}</span>` : ''}</button>`;
+                if (r.status === 'draft') {
+                    actions = `
+                        <button class="btn btn-xs btn-outline-primary"  onclick="editRecord(${r.id})"    title="แก้ไข"><i class="ri ri-edit-line"></i></button>
+                        <button class="btn btn-xs btn-outline-success"   onclick="confirmSubmit(${r.id})" title="ยื่น"><i class="ri ri-send-plane-line"></i></button>
+                        ${nswBtn}
+                        <button class="btn btn-xs btn-outline-secondary" onclick="showHistory(${r.id})"  title="ประวัติ"><i class="ri ri-history-line"></i></button>
+                        <button class="btn btn-xs btn-outline-danger"    onclick="confirmDelete(${r.id})" title="ลบ"><i class="ri ri-delete-bin-line"></i></button>`;
+                } else if (r.status === 'submitted') {
+                    actions = `
+                        ${nswBtn}
+                        <button class="btn btn-xs btn-outline-secondary" onclick="showHistory(${r.id})"  title="ประวัติ"><i class="ri ri-history-line"></i></button>
+                        <button class="btn btn-xs btn-outline-warning"   onclick="confirmCancel(${r.id})" title="ยกเลิก"><i class="ri ri-close-circle-line"></i></button>`;
+                } else {
+                    actions = `
+                        ${nswBtn}
+                        <button class="btn btn-xs btn-outline-secondary" onclick="showHistory(${r.id})"  title="ประวัติ"><i class="ri ri-history-line"></i></button>`;
+                }
+                return `<tr>
+                    <td class="text-center">${i + 1}</td>
+                    <td>
+                        <strong>${r.requestNo}</strong><br/>
+                        <small class="text-muted">${r.operator}</small>
+                    </td>
+                    <td>${r.licenseNo}</td>
+                    <td>${r.mode}</td>
+                    <td style="max-width:220px; white-space:normal;">${r.licenseType}</td>
+                    <td class="text-center">${formatDate(r.recordDate)}</td>
+                    <td class="text-center"><span class="badge ${sc.cls}">${sc.label}</span></td>
+                    <td class="text-center"><div class="d-flex gap-1 justify-content-center">${actions}</div></td>
+                </tr>`;
+            }).join('');
+        }
+
+        function formatDate(d) {
+            if (!d) return '-';
+            const p = d.split('-');
+            return `${p[2]}/${p[1]}/${+p[0] + 543}`;
+        }
+
+        function applyFilter() {
+            const mode   = document.getElementById('filterMode').value;
+            const status = document.getElementById('filterStatus').value;
+            const kw     = document.getElementById('filterKeyword').value.toLowerCase().trim();
+            const dfrom  = document.getElementById('filterDateFrom').value;
+            const dto    = document.getElementById('filterDateTo').value;
+            filteredData = mockData.filter(r => {
+                if (mode   && r.mode !== mode)     return false;
+                if (status && r.status !== status) return false;
+                if (kw && !`${r.requestNo} ${r.licenseNo} ${r.operator}`.toLowerCase().includes(kw)) return false;
+                if (dfrom  && r.recordDate < dfrom) return false;
+                if (dto    && r.recordDate > dto)   return false;
+                return true;
+            });
+            renderTable(filteredData);
+        }
+
+        function clearFilter() {
+            ['filterMode','filterStatus','filterKeyword','filterDateFrom','filterDateTo']
+                .forEach(id => document.getElementById(id).value = '');
+            filteredData = [...mockData];
+            renderTable(filteredData);
+        }
+
+        function editRecord(id) {
+            window.location.href = '/LicenseRecord/Edit/' + id;
+        }
+
+        function confirmDelete(id) {
+            selectedId = id;
+            const r = mockData.find(x => x.id === id);
+            document.getElementById('deleteRecordNo').textContent = r?.requestNo || id;
+            new bootstrap.Modal(document.getElementById('deleteModal')).show();
+        }
+
+        function executeDelete() {
+            const idx = mockData.findIndex(x => x.id === selectedId);
+            if (idx > -1) mockData.splice(idx, 1);
+            filteredData = filteredData.filter(x => x.id !== selectedId);
+            renderTable(filteredData);
+            updateStats();
+            bootstrap.Modal.getInstance(document.getElementById('deleteModal')).hide();
+        }
+
+        function confirmSubmit(id) {
+            selectedId = id;
+            const r = mockData.find(x => x.id === id);
+            document.getElementById('submitRecordNo').textContent = r?.requestNo || id;
+            new bootstrap.Modal(document.getElementById('submitModal')).show();
+        }
+
+        function executeSubmit() {
+            const r = mockData.find(x => x.id === selectedId);
+            if (r) {
+                r.status = 'submitted';
+                const now = new Date().toLocaleString('th-TH');
+                r.history.push({ action: 'ยื่นคำขอ', user: 'ผู้ใช้งานปัจจุบัน', date: now, note: 'ยื่นจากระบบบันทึกภายหลัง' });
+            }
+            applyFilter();
+            updateStats();
+            bootstrap.Modal.getInstance(document.getElementById('submitModal')).hide();
+        }
+
+        function confirmCancel(id) {
+            selectedId = id;
+            const r = mockData.find(x => x.id === id);
+            document.getElementById('cancelRecordNo').textContent = r?.requestNo || id;
+            document.getElementById('cancelReason').value = '';
+            new bootstrap.Modal(document.getElementById('cancelModal')).show();
+        }
+
+        function executeCancel() {
+            const r = mockData.find(x => x.id === selectedId);
+            const reason = document.getElementById('cancelReason').value.trim() || 'ยกเลิกโดยผู้ประกอบการ';
+            if (r) {
+                r.status = 'cancelled';
+                const now = new Date().toLocaleString('th-TH');
+                r.history.push({ action: 'ยกเลิก', user: 'ผู้ใช้งานปัจจุบัน', date: now, note: reason });
+            }
+            applyFilter();
+            updateStats();
+            bootstrap.Modal.getInstance(document.getElementById('cancelModal')).hide();
+        }
+
+        function showHistory(id) {
+            const r = mockData.find(x => x.id === id);
+            if (!r) return;
+            document.getElementById('historyRecordNo').textContent = r.requestNo;
+            const actionBadge = {
+                'สร้างร่าง': 'bg-secondary', 'ยื่นคำขอ': 'bg-primary',
+                'อนุมัติ': 'bg-success', 'ยกเลิก': 'bg-danger', 'แก้ไข': 'bg-warning'
+            };
+            document.getElementById('historyBody').innerHTML = r.history.map((h, i) => `<tr>
+                <td class="text-center">${i + 1}</td>
+                <td><span class="badge ${actionBadge[h.action] || 'bg-secondary'}">${h.action}</span></td>
+                <td>${h.user}</td>
+                <td class="text-center">${h.date}</td>
+                <td>${h.note || '-'}</td>
+            </tr>`).join('');
+            new bootstrap.Modal(document.getElementById('historyModal')).show();
+        }
+
+        // ===== NSW Supporting Documents =====
+        let nswTargetId = null;
+
+        function showNswDocs(id) {
+            nswTargetId = id;
+            const r = mockData.find(x => x.id === id);
+            if (!r) return;
+            document.getElementById('nswRecordNo').textContent = r.requestNo;
+            document.getElementById('nswRefInput').value = '';
+            document.getElementById('nswPullResult').classList.add('d-none');
+            renderNswTable(r.nswDocs || []);
+            new bootstrap.Modal(document.getElementById('nswModal')).show();
+        }
+
+        function renderNswTable(docs) {
+            const tbody = document.getElementById('nswDocsBody');
+            if (!docs.length) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-3">ยังไม่มีเอกสาร NSW</td></tr>';
+                return;
+            }
+            const statusMap = { verified: { label: 'ตรวจสอบแล้ว', cls: 'bg-success' }, pending: { label: 'รอตรวจสอบ', cls: 'bg-warning' }, failed: { label: 'ไม่ผ่าน', cls: 'bg-danger' } };
+            tbody.innerHTML = docs.map((d, i) => {
+                const s = statusMap[d.status] || { label: d.status, cls: 'bg-secondary' };
+                return `<tr>
+                    <td class="text-center">${i + 1}</td>
+                    <td><code style="font-size:0.8rem;">${d.nswRef}</code></td>
+                    <td>${d.docType}</td>
+                    <td>${d.issuer}</td>
+                    <td>${d.country}</td>
+                    <td class="text-center">${d.issueDate || '-'}</td>
+                    <td class="text-center"><span class="badge ${s.cls}">${s.label}</span></td>
+                    <td class="text-center">
+                        <button class="btn btn-xs btn-outline-danger" onclick="removeNswDoc(${i})" title="ลบ"><i class="ri ri-delete-bin-line"></i></button>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function pullNswDoc() {
+            const ref = document.getElementById('nswRefInput').value.trim();
+            if (!ref) { alert('กรุณาระบุเลขที่อ้างอิง NSW'); return; }
+            const btn = document.getElementById('nswPullBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>กำลังดึง...';
+            // Mock API call (replace with real fetch to /LicenseRecord/PullNswDoc)
+            setTimeout(() => {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="ri ri-download-cloud-line me-1"></i>ดึงข้อมูล NSW';
+                const mockResult = {
+                    nswRef: ref,
+                    docType: 'ใบอนุญาตนำเข้า/ส่งออกสัตว์น้ำ (ต้นทาง)',
+                    issuer: 'Dept. of Fisheries (ประเทศคู่ค้า)',
+                    country: 'สาธารณรัฐประชาชนจีน',
+                    issueDate: new Date().toISOString().slice(0, 10),
+                    status: 'pending'
+                };
+                document.getElementById('nswPullRef').textContent    = mockResult.nswRef;
+                document.getElementById('nswPullDocType').textContent = mockResult.docType;
+                document.getElementById('nswPullIssuer').textContent  = mockResult.issuer;
+                document.getElementById('nswPullCountry').textContent = mockResult.country;
+                document.getElementById('nswPullDate').textContent    = mockResult.issueDate;
+                document.getElementById('nswPullResult').classList.remove('d-none');
+                document.getElementById('nswPullResult').dataset.doc = JSON.stringify(mockResult);
+            }, 800);
+        }
+
+        function confirmAttachNsw() {
+            const r = mockData.find(x => x.id === nswTargetId);
+            if (!r) return;
+            const raw = document.getElementById('nswPullResult').dataset.doc;
+            if (!raw) return;
+            const doc = JSON.parse(raw);
+            const exists = (r.nswDocs || []).find(d => d.nswRef === doc.nswRef);
+            if (exists) { alert('เอกสารนี้ถูกแนบแล้ว'); return; }
+            if (!r.nswDocs) r.nswDocs = [];
+            doc.status = 'verified';
+            r.nswDocs.push(doc);
+            renderNswTable(r.nswDocs);
+            renderTable(filteredData);
+            document.getElementById('nswPullResult').classList.add('d-none');
+            document.getElementById('nswRefInput').value = '';
+        }
+
+        function removeNswDoc(idx) {
+            const r = mockData.find(x => x.id === nswTargetId);
+            if (!r || !r.nswDocs) return;
+            r.nswDocs.splice(idx, 1);
+            renderNswTable(r.nswDocs);
+            renderTable(filteredData);
+        }
+
+        renderTable(mockData);
+        updateStats();
+
+        document.getElementById('filterKeyword').addEventListener('keydown', e => {
+            if (e.key === 'Enter') applyFilter();
+        });
+
+        document.getElementById('nswRefInput').addEventListener('keydown', e => {
+            if (e.key === 'Enter') pullNswDoc();
+        });
     </script>
 }

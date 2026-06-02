@@ -1,0 +1,112 @@
+@{
+    ViewData["Title"] = "คำขอใบรับรองทดแทน";
+}
+
+@section VendorStyles { <link rel="stylesheet" href="~/vendor/libs/select2/select2.css" /><link rel="stylesheet" href="~/vendor/libs/flatpickr/flatpickr.css" /> }
+@section VendorScripts { <script src="~/vendor/libs/select2/select2.js"></script><script src="~/vendor/libs/flatpickr/flatpickr.js"></script> }
+
+@section PageStyles {
+<style>
+    .upload-zone { border:2px dashed #696cff; border-radius:8px; cursor:pointer; }
+    .upload-zone:hover { background:#f0f0ff; }
+</style>
+}
+
+<h4 class="mb-1 fw-bold"><i class="ri ri-file-copy-line me-2 text-primary"></i>คำขอใบรับรองทดแทนฉบับเก่า</h4>
+<p class="mb-1 text-muted small">ยื่นคำขอออกใบรับรองใหม่แทนฉบับเดิมที่สูญหาย/ชำรุด/ถูกยกเลิก</p>
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider:'>'; font-size:.75rem;">
+        <li class="breadcrumb-item"><a asp-controller="PSDeclaration" asp-action="OperatorDashboard" class="text-primary fw-semibold">Dashboard</a></li>
+        <li class="breadcrumb-item"><a asp-controller="PSDeclaration" asp-action="CertificateSearch" class="text-primary">ใบรับรอง</a></li>
+        <li class="breadcrumb-item active text-secondary">ขอออกใบแทน</li>
+    </ol>
+</nav>
+
+<div class="nav-align-top nav-tabs-shadow">
+    <ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabList2"><i class="ri ri-list-check me-1"></i>รายการคำขอ</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabNew2"><i class="ri ri-add-circle-line me-1"></i>ยื่นคำขอใหม่</button></li>
+    </ul>
+    <div class="tab-content">
+        <div id="tabList2" class="tab-pane fade show active" role="tabpanel">
+            <div class="p-4">
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered align-middle">
+                        <thead class="table-light"><tr><th>เลขที่คำขอ</th><th>ใบรับรองเดิม</th><th>เหตุผล</th><th>วันที่ยื่น</th><th class="text-center">สถานะ</th><th>ใบรับรองใหม่</th></tr></thead>
+                        <tbody>
+                            <tr><td colspan="6" class="text-center text-muted py-3">ยังไม่มีคำขอออกใบแทน</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div id="tabNew2" class="tab-pane fade" role="tabpanel">
+            <div class="p-4">
+                <h6 class="fw-bold mb-3">ฟอร์มขอออกใบรับรองทดแทน</h6>
+                <div class="row g-3">
+                    <div class="col-md-5">
+                        <div class="form-floating form-floating-outline">
+                            <select class="select2 form-select"><option>-- เลือกใบรับรองที่ต้องการทดแทน --</option><option>CERT-2568-04521</option><option>CERT-2568-03201</option></select>
+                            <label>ใบรับรองที่ต้องการทดแทน <span class="text-danger">●</span></label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <select class="select2 form-select" id="reissueReason">
+                                <option value="">-- เหตุผล --</option>
+                                <option>สูญหาย</option><option>ชำรุด/เสียหาย</option><option>ข้อมูลผิดพลาด</option><option>ต้องการฉบับใหม่สำหรับการส่งออกเพิ่มเติม</option>
+                            </select>
+                            <label>เหตุผล <span class="text-danger">●</span></label>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-floating form-floating-outline">
+                            <input type="text" class="form-control flatpickr-date" />
+                            <label>วันที่ยื่น</label>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-floating form-floating-outline">
+                            <textarea class="form-control" style="height:70px;" placeholder="รายละเอียดเพิ่มเติม"></textarea>
+                            <label>รายละเอียด</label>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold small">หลักฐานประกอบ (เช่น บันทึกแจ้งความกรณีสูญหาย)</label>
+                        <div class="upload-zone text-center py-3" onclick="document.getElementById('reissueFiles').click()">
+                            <i class="ri ri-upload-cloud-2-line" style="font-size:1.5rem; color:#696cff;"></i>
+                            <div class="small mt-1">คลิกอัพโหลด</div>
+                            <input type="file" id="reissueFiles" class="d-none" multiple />
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="alert alert-warning py-2 small">
+                            <i class="ri ri-alert-line me-1"></i>
+                            ใบรับรองฉบับเดิมจะถูกยกเลิกทันทีเมื่อออกใบทดแทน — ใบทดแทนจะมีเลขที่ใหม่ แต่ข้อมูลคงเดิม
+                        </div>
+                    </div>
+                    <div class="col-12 d-flex gap-2">
+                        <button class="btn btn-outline-secondary"><i class="ri ri-close-line me-1"></i>ยกเลิก</button>
+                        <button class="btn btn-primary" onclick="submitReissue()"><i class="ri ri-send-plane-line me-1"></i>ยื่นคำขอออกใบแทน</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.jQuery && $.fn.select2) $('.select2').select2({ width: '100%' });
+    document.querySelectorAll('.flatpickr-date').forEach(el => flatpickr(el, { dateFormat: 'd/m/Y', allowInput: true }));
+});
+function submitReissue() {
+    const el = document.createElement('div'); el.className = 'alert alert-success position-fixed shadow';
+    el.style.cssText = 'bottom:1.5rem;right:1.5rem;z-index:9999;min-width:260px;';
+    el.innerHTML = '<i class="ri ri-checkbox-circle-line me-2"></i>ยื่นคำขอออกใบทดแทนเรียบร้อย';
+    document.body.appendChild(el); setTimeout(() => el.remove(), 3000);
+}
+</script>
+}

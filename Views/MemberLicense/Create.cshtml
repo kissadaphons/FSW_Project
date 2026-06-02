@@ -111,9 +111,15 @@
 
     <!-- Card 3: ข้อมูลสินค้า -->
     <div class="card mb-4">
-        <div class="card-header d-flex align-items-center gap-2">
-            <i class="ri ri-inbox-line text-primary fs-5"></i>
-            <h5 class="mb-0">ข้อมูลสินค้า</h5>
+        <div class="card-header d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-2">
+                <i class="ri ri-inbox-line text-primary fs-5"></i>
+                <h5 class="mb-0">ข้อมูลสินค้า</h5>
+            </div>
+            <!-- นำข้อมูลสินค้าจากเอกสารประกอบ (req 1.1.16) -->
+            <button type="button" class="btn btn-outline-info btn-sm" onclick="importGoodsFromDoc()">
+                <i class="ri ri-magic-line me-1"></i>นำข้อมูลจากเอกสารประกอบ
+            </button>
         </div>
         <div class="card-body">
             <div class="row g-3">
@@ -213,6 +219,121 @@
         </div>
     </div>
 
+    <!-- Card 3b: สินค้าส่งคืน / Return Goods (req 1.1.18-19) - แสดงเฉพาะนำเข้า -->
+    <div class="card mb-4" id="returnGoodsCard" style="display:none;">
+        <div class="card-header d-flex align-items-center gap-2">
+            <i class="ri ri-arrow-go-back-line text-warning fs-5"></i>
+            <h5 class="mb-0">รายละเอียดสินค้าส่งคืน (Return Goods)</h5>
+            <span class="badge bg-label-warning ms-auto">เฉพาะกรณีนำเข้าสินค้าส่งคืน</span>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-12">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="chkReturnGoods" onchange="toggleReturnDetails()" />
+                        <label class="form-check-label fw-semibold" for="chkReturnGoods">คำขอนี้เป็นการนำเข้าสินค้าส่งคืน</label>
+                    </div>
+                </div>
+                <div id="returnDetailsSection" style="display:none;">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="form-floating form-floating-outline">
+                                <input type="text" id="origExportLicNo" class="form-control" placeholder="เลขที่ใบอนุญาตส่งออกเดิม" />
+                                <label for="origExportLicNo">เลขที่ใบอนุญาตส่งออกเดิม <span class="text-danger">*</span></label>
+                            </div>
+                        </div>
+                        <div class="col-md-2 d-flex align-items-center">
+                            <button type="button" class="btn btn-outline-primary btn-sm" onclick="verifyExportLicense()">
+                                <i class="ri ri-search-line me-1"></i>ตรวจสอบ
+                            </button>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-floating form-floating-outline">
+                                <input type="text" id="origExportDate" class="form-control flatpickr-date" placeholder="วันที่ส่งออก" />
+                                <label for="origExportDate">วันที่ส่งออกเดิม</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-floating form-floating-outline">
+                                <input type="text" id="returnDestCountry" class="form-control" placeholder="ประเทศ" />
+                                <label for="returnDestCountry">ประเทศที่ส่งออกเดิม</label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-floating form-floating-outline">
+                                <textarea id="returnReason" class="form-control" style="height:70px" placeholder="เหตุผลส่งคืน"></textarea>
+                                <label for="returnReason">วัตถุประสงค์ / เหตุผลส่งคืน <span class="text-danger">*</span></label>
+                            </div>
+                        </div>
+                        <!-- แสดงข้อมูลจากใบอนุญาตส่งออกเดิม (req 1.1.18) -->
+                        <div class="col-12" id="origExportDataPanel" style="display:none;">
+                            <div class="border rounded p-3 bg-label-info">
+                                <div class="small fw-semibold mb-2"><i class="ri ri-link-m me-1 text-info"></i>ข้อมูลจากใบอนุญาตส่งออกเดิม</div>
+                                <div class="row g-2 small">
+                                    <div class="col-md-3"><span class="text-muted">เลขที่ใบอนุญาตส่งออก:</span> <span class="fw-semibold">EXP-2025-00890</span></div>
+                                    <div class="col-md-3"><span class="text-muted">สินค้า:</span> FROZEN SQUID 0307.43.10</div>
+                                    <div class="col-md-3"><span class="text-muted">ประเทศปลายทาง:</span> ญี่ปุ่น</div>
+                                    <div class="col-md-3"><span class="text-muted">ปริมาณส่งออกเดิม:</span> 15,000 กก.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 3c: ตรวจสอบเอกสารแหล่งที่มาสัตว์น้ำ (req 1.1.26 ส่งออก) -->
+    <div class="card mb-4" id="exportSourceDocCard" style="display:none;">
+        <div class="card-header d-flex align-items-center gap-2">
+            <i class="ri ri-file-search-line text-success fs-5"></i>
+            <h5 class="mb-0">เอกสารแหล่งที่มาสัตว์น้ำ (req 1.1.26)</h5>
+            <span class="badge bg-label-success ms-auto">เฉพาะกรณีส่งออก</span>
+        </div>
+        <div class="card-body">
+            <div class="alert alert-info py-2 small mb-3">
+                <i class="ri ri-information-line me-1"></i>
+                ระบบจะดึงข้อมูลเอกสารประกอบการแจ้งแหล่งที่มาของสัตว์น้ำมาตรวจสอบและแสดงในคำขออนุญาตอัตโนมัติ
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered mb-0" id="sourceDocTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ประเภทเอกสารแหล่งที่มา</th>
+                            <th>เลขที่เอกสาร</th>
+                            <th>วันที่ออก</th>
+                            <th class="text-center">สถานะตรวจสอบ</th>
+                            <th>แนบไฟล์</th>
+                            <th class="text-center">ลบ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <select class="form-select form-select-sm">
+                                    <option selected>เอกสารกำกับการทำประมง (หนังสือพิสูจน์)</option>
+                                    <option>ใบสำคัญรับซื้อสินค้า (Purchase Note)</option>
+                                    <option>Catch Certificate</option>
+                                    <option>อื่นๆ</option>
+                                </select>
+                            </td>
+                            <td><input type="text" class="form-control form-control-sm" placeholder="เลขที่" /></td>
+                            <td><input type="text" class="form-control form-control-sm flatpickr-date" placeholder="วันที่" /></td>
+                            <td class="text-center"><span class="badge bg-label-secondary">รอตรวจสอบ</span></td>
+                            <td><input type="file" class="form-control form-control-sm" /></td>
+                            <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('tr').remove()"><i class="ri ri-delete-bin-line"></i></button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="mt-2">
+                <button type="button" class="btn btn-outline-success btn-sm" onclick="addSourceDocRow()">
+                    <i class="ri ri-add-line me-1"></i>เพิ่มเอกสารแหล่งที่มา
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Card 4: ข้อมูลการขนส่ง -->
     <div class="card mb-4">
         <div class="card-header d-flex align-items-center gap-2">
@@ -223,13 +344,18 @@
             <div class="row g-3">
                 <div class="col-md-3">
                     <div class="form-floating form-floating-outline">
-                        <select id="transportMode" class="form-select">
-                            <option>เรือบรรทุกตู้คอนเทนเนอร์</option>
-                            <option>เรือประมง</option>
-                            <option>อากาศยาน</option>
-                            <option>รถยนต์</option>
+                        <select id="transportMode" class="form-select" onchange="onTransportModeChange()">
+                            <option value="">-- เลือกรูปแบบการขนส่ง --</option>
+                            <option value="container">สินค้าคอนเทนเนอร์</option>
+                            <option value="truck">สินค้าทางรถ</option>
+                            <option value="air">สินค้าทางเครื่องบิน</option>
+                            <option value="postal">สินค้าไปรษณีย์</option>
+                            <option value="rail">สินค้าทางราง</option>
+                            <option value="thai_vessel_thai">เรือประมงชักธงไทย (ขนสัตว์น้ำไทย)</option>
+                            <option value="foreign_vessel">เรือประมงต่างประเทศ</option>
+                            <option value="thai_vessel_foreign">เรือประมงชักธงไทย (ขนสัตว์น้ำต่างประเทศ)</option>
                         </select>
-                        <label for="transportMode">ช่องทางการขนส่ง <span class="text-danger">*</span></label>
+                        <label for="transportMode">รูปแบบการขนส่ง <span class="text-danger">*</span></label>
                     </div>
                 </div>
                 <div class="col-md-3">
@@ -261,6 +387,53 @@
                     <div class="form-floating form-floating-outline">
                         <input type="text" id="piNo" class="form-control" placeholder="PI No." />
                         <label for="piNo">เลขที่ PI (เชื่อมโยงระบบ FVEECS)</label>
+                    </div>
+                </div>
+
+                <!-- รูปแบบการตรวจสอบสินค้า (req 6.4.5.2–6.4.5.4) -->
+                <div class="col-md-5" id="inspectionTypeRow" style="display:none;">
+                    <div class="form-floating form-floating-outline">
+                        <select id="inspectionType" class="form-select">
+                            <option value="">-- เลือก --</option>
+                        </select>
+                        <label for="inspectionType">รูปแบบการตรวจสอบสินค้า <span class="text-danger">*</span></label>
+                    </div>
+                </div>
+                <div class="col-md-7 d-flex align-items-center" id="inspectionTypeBadgeRow" style="display:none;">
+                    <div class="alert alert-info py-2 mb-0 w-100 small">
+                        <i class="ri ri-information-line me-1"></i>
+                        <span id="inspectionTypeHint"></span>
+                    </div>
+                </div>
+
+                <!-- ขออนุญาตเกินกว่าที่ใบกำกับสินค้ากำหนด (req 6.4.5.2 ข้อ 3-4) -->
+                <div class="col-12" id="exceedInvoiceSection" style="display:none;">
+                    <div class="border rounded p-3 bg-label-primary">
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            <i class="ri ri-percent-line text-primary fs-5"></i>
+                            <strong class="small">การขออนุญาตเกินกว่าที่ใบกำกับสินค้ากำหนด (req 6.4.5.2 ข้อ 3–4)</strong>
+                        </div>
+                        <div class="row g-3 align-items-center">
+                            <div class="col-md-4">
+                                <div class="form-check form-switch mt-1">
+                                    <input class="form-check-input" type="checkbox" id="chkExceedInvoice" onchange="onExceedInvoiceChange()" />
+                                    <label class="form-check-label fw-semibold" for="chkExceedInvoice">
+                                        ขออนุญาตเกินกว่าที่ใบกำกับสินค้ากำหนด
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-3" id="exceedRatioRow" style="display:none;">
+                                <div class="form-floating form-floating-outline">
+                                    <input type="number" id="exceedRatio" class="form-control" placeholder="เช่น 10"
+                                           min="0" max="999.99" step="0.01" />
+                                    <label for="exceedRatio">อัตราส่วนปริมาณที่ขออนุญาต (%) <span class="text-danger">*</span></label>
+                                </div>
+                            </div>
+                            <div class="col-md-5 small text-muted" id="exceedRatioHint" style="display:none;">
+                                ระบุอัตราส่วน % ของปริมาณที่ขออนุญาตเกินกว่าที่ระบุในใบกำกับสินค้า<br>
+                                เช่น ระบุ <strong>10</strong> หมายถึงขออนุญาตได้เกินกว่าปริมาณในใบกำกับไม่เกิน 10%
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -409,6 +582,112 @@
     flatpickr('#expectedDate', { dateFormat: 'd/m/Y', locale: 'th' });
     $('.select2').select2({ placeholder: '-- เลือก --', allowClear: true });
 
+    // ========== req 6.4.5.2–6.4.5.4: transport-mode / inspection-type logic ==========
+
+    // Modes that route to "แจ้งตรวจสินค้า"
+    var NOTIFY_MODES = ['container', 'truck', 'air', 'postal', 'rail', 'thai_vessel_thai'];
+    // Modes that route to "ควบคุมการขนถ่ายสัตว์น้ำ" on import (2 sub-types)
+    var UNLOADING_IMPORT_MODES = ['foreign_vessel', 'thai_vessel_foreign'];
+    // Modes that route to "ควบคุมการขนถ่าย" on transit (single type)
+    var UNLOADING_TRANSIT_MODES = ['foreign_vessel', 'thai_vessel_thai', 'thai_vessel_foreign'];
+    // Modes eligible for exceed-invoice permission (import only, req 6.4.5.2 ข้อ 3)
+    var EXCEED_ELIGIBLE_MODES = ['foreign_vessel', 'thai_vessel_foreign', 'container'];
+
+    var INSP_OPTIONS = {
+        notify:            'แจ้งตรวจสินค้า',
+        unloading_dest:    'ควบคุมการขนถ่ายสัตว์น้ำ — นำไปคัดแยกที่ปลายทาง',
+        unloading_dock:    'ควบคุมการขนถ่ายสัตว์น้ำ — นำไปคัดแยกที่ท่าเทียบเรือ',
+        unloading_transit: 'ควบคุมการขนถ่าย'
+    };
+
+    var INSP_HINTS = {
+        notify:            'รูปแบบนี้ดำเนินการผ่าน <strong>แจ้งตรวจสินค้า</strong>',
+        unloading_dest:    'รูปแบบนี้ดำเนินการโดย <strong>ควบคุมการขนถ่ายสัตว์น้ำแบบนำไปคัดแยกที่ปลายทาง</strong>',
+        unloading_dock:    'รูปแบบนี้ดำเนินการโดย <strong>ควบคุมการขนถ่ายสัตว์น้ำแบบนำไปคัดแยกที่ท่าเทียบเรือ</strong>',
+        unloading_transit: 'รูปแบบนี้ดำเนินการโดย <strong>ควบคุมการขนถ่าย</strong>'
+    };
+
+    function setInspectionOptions(keys) {
+        var sel = document.getElementById('inspectionType');
+        sel.innerHTML = '<option value="">-- เลือก --</option>';
+        keys.forEach(function (k) {
+            var o = document.createElement('option');
+            o.value = k; o.text = INSP_OPTIONS[k];
+            sel.appendChild(o);
+        });
+        if (keys.length === 1) { sel.value = keys[0]; }
+        updateInspectionHint();
+    }
+
+    function updateInspectionHint() {
+        var val  = document.getElementById('inspectionType').value;
+        var hint = document.getElementById('inspectionTypeHint');
+        var row  = document.getElementById('inspectionTypeBadgeRow');
+        if (val && INSP_HINTS[val]) {
+            hint.innerHTML = INSP_HINTS[val];
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    }
+
+    document.getElementById('inspectionType').addEventListener('change', updateInspectionHint);
+
+    function onTransportModeChange() {
+        var opType = document.getElementById('operationType').value;
+        var mode   = document.getElementById('transportMode').value;
+        var inspRow     = document.getElementById('inspectionTypeRow');
+        var exceedSec   = document.getElementById('exceedInvoiceSection');
+
+        // reset
+        inspRow.style.display   = 'none';
+        exceedSec.style.display = 'none';
+        document.getElementById('inspectionTypeBadgeRow').style.display = 'none';
+        document.getElementById('chkExceedInvoice').checked = false;
+        onExceedInvoiceChange();
+
+        if (!mode || !opType) return;
+
+        if (opType === 'import') {
+            inspRow.style.display = '';
+            if (NOTIFY_MODES.includes(mode)) {
+                // req 6.4.5.2 (1): แจ้งตรวจสินค้า (auto-selected, read-only)
+                setInspectionOptions(['notify']);
+            } else if (UNLOADING_IMPORT_MODES.includes(mode)) {
+                // req 6.4.5.2 (2): ควบคุมการขนถ่ายสัตว์น้ำ 2 รูปแบบ
+                setInspectionOptions(['unloading_dest', 'unloading_dock']);
+            }
+            // req 6.4.5.2 (3-4): ขออนุญาตเกินกว่าใบกำกับสินค้า
+            if (EXCEED_ELIGIBLE_MODES.includes(mode)) {
+                exceedSec.style.display = '';
+            }
+        } else if (opType === 'transit') {
+            inspRow.style.display = '';
+            if (UNLOADING_TRANSIT_MODES.includes(mode)) {
+                // req 6.4.5.3 (1): ควบคุมการขนถ่าย (auto-selected)
+                setInspectionOptions(['unloading_transit']);
+            } else if (NOTIFY_MODES.filter(function (m) { return m !== 'thai_vessel_thai'; }).includes(mode)) {
+                // req 6.4.5.3 (2): แจ้งตรวจสินค้า (auto-selected)
+                setInspectionOptions(['notify']);
+            }
+        } else if (opType === 'export') {
+            // req 6.4.5.4 (1): ทุกรูปแบบ → แจ้งตรวจสินค้า
+            inspRow.style.display = '';
+            setInspectionOptions(['notify']);
+        }
+    }
+
+    function onExceedInvoiceChange() {
+        var chk      = document.getElementById('chkExceedInvoice').checked;
+        var ratioRow = document.getElementById('exceedRatioRow');
+        var ratioHint = document.getElementById('exceedRatioHint');
+        ratioRow.style.display  = chk ? '' : 'none';
+        ratioHint.style.display = chk ? '' : 'none';
+        if (!chk) { document.getElementById('exceedRatio').value = ''; }
+    }
+
+    // =====================================================================
+
     function addDocRow() {
         var html = '<tr><td><select class="form-select form-select-sm"><option>EU Catch Certificate</option><option>Health Certificate</option><option>Invoice</option><option>Bill of Lading</option><option>ATIGA e-Form D</option><option>อื่นๆ</option></select></td><td><input type="text" class="form-control form-control-sm" placeholder="เลขที่เอกสาร"/></td><td><input type="text" class="form-control form-control-sm" placeholder="ประเทศ / หน่วยงาน"/></td><td class="text-center"><span class="badge bg-label-secondary">รอเชื่อมโยง</span></td><td><input type="file" class="form-control form-control-sm"/></td><td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger" onclick="removeDocRow(this)"><i class="ri ri-delete-bin-line"></i></button></td></tr>';
         document.querySelector('#docTable tbody').insertAdjacentHTML('beforeend', html);
@@ -416,7 +695,40 @@
     function removeDocRow(btn) { btn.closest('tr').remove(); }
 
     function toggleOperationType() {
-        // แสดง/ซ่อน field ตามรูปแบบพิธีการ ถ้าจำเป็น
+        var type = document.getElementById('operationType').value;
+        // แสดง/ซ่อน Return Goods card (req 1.1.18-19) - เฉพาะนำเข้า
+        document.getElementById('returnGoodsCard').style.display = (type === 'import') ? '' : 'none';
+        // แสดง/ซ่อน Export Source Doc card (req 1.1.26) - เฉพาะส่งออก
+        document.getElementById('exportSourceDocCard').style.display = (type === 'export') ? '' : 'none';
+        // รีเซ็ต transport mode เพื่อให้ผู้ใช้เลือกใหม่ตามพิธีการที่เปลี่ยน
+        document.getElementById('transportMode').value = '';
+        onTransportModeChange();
+    }
+
+    function toggleReturnDetails() {
+        var chk = document.getElementById('chkReturnGoods').checked;
+        document.getElementById('returnDetailsSection').style.display = chk ? '' : 'none';
+    }
+
+    function verifyExportLicense() {
+        var licNo = document.getElementById('origExportLicNo').value.trim();
+        if (!licNo) { alert('กรุณาระบุเลขที่ใบอนุญาตส่งออกเดิม'); return; }
+        // Mock: แสดงข้อมูลจากระบบ (req 1.1.18)
+        document.getElementById('origExportDataPanel').style.display = '';
+    }
+
+    // req 1.1.16 — นำข้อมูลสินค้าจากเอกสารประกอบ
+    function importGoodsFromDoc() {
+        // Mock populate
+        document.getElementById('goodsName').value = 'FROZEN SQUID';
+        document.getElementById('hsCode').value = '0307.43.10';
+        document.getElementById('qty').value = '15000';
+        alert('นำข้อมูลสินค้าจากเอกสารประกอบสำเร็จ — กรุณาตรวจสอบและแก้ไขหากจำเป็น');
+    }
+
+    function addSourceDocRow() {
+        var html = '<tr><td><select class="form-select form-select-sm"><option>\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\u0e01\u0e33\u0e01\u0e31\u0e1a\u0e01\u0e32\u0e23\u0e17\u0e33\u0e1b\u0e23\u0e30\u0e21\u0e07</option><option>\u0e43\u0e1a\u0e2a\u0e33\u0e04\u0e31\u0e0d\u0e23\u0e31\u0e1a\u0e0b\u0e37\u0e49\u0e2d</option><option>Catch Certificate</option><option>\u0e2d\u0e37\u0e48\u0e19\u0e46</option></select></td><td><input type="text" class="form-control form-control-sm" placeholder="\u0e40\u0e25\u0e02\u0e17\u0e35\u0e48"/></td><td><input type="text" class="form-control form-control-sm flatpickr-date" placeholder="\u0e27\u0e31\u0e19\u0e17\u0e35\u0e48"/></td><td class="text-center"><span class="badge bg-label-secondary">\u0e23\u0e2d\u0e15\u0e23\u0e27\u0e08\u0e2a\u0e2d\u0e1a</span></td><td><input type="file" class="form-control form-control-sm"/></td><td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest(\'tr\').remove()"><i class="ri ri-delete-bin-line"></i></button></td></tr>';
+        document.querySelector('#sourceDocTable tbody').insertAdjacentHTML('beforeend', html);
     }
 
     function previewPDF() {

@@ -1,0 +1,374 @@
+﻿@{
+    ViewData["Title"] = "Dashboard ผู้ประกอบการ";
+
+    // ── Mock: สรุปงานค้าง ──────────────────────────────────────────────────
+    var pendingRmbs1NoPs = 3;
+    var pendingRmbs1Ps   = 2;
+    var pendingYield     = 1;
+    var pendingCert      = 4;
+    var pendingReturn    = 2;
+    var nearExportCount  = 5;   // ใบรับรองใกล้วันส่งออก (ภายใน 7 วัน)
+    var alertAmendCount  = 1;   // รอแก้ไขตามที่เจ้าหน้าที่แจ้ง
+
+    // ── Mock: งานค้างล่าสุด ─────────────────────────────────────────────────
+    var pendingItems = new[]
+    {
+        new { Type="RMBS1 NoPS", DocNo="RMBS1-NOPS-2568-00312", Subject="กุ้งขาวแวนนาไม 8,500 กก.", DueDate="30/04/2568", Status="รอพิจารณา", StatusClass="bg-label-warning" },
+        new { Type="RMBS1 NoPS", DocNo="RMBS1-NOPS-2568-00310", Subject="ปลาทูน่า 12,000 กก.",      DueDate="02/05/2568", Status="รอพิจารณา", StatusClass="bg-label-warning" },
+        new { Type="RMBS1 PS",   DocNo="RMBS1-PS-2568-00288",   Subject="กุ้งกุลาดำ 5,200 กก.",    DueDate="28/04/2568", Status="แจ้งแก้ไข", StatusClass="bg-label-danger"  },
+        new { Type="RMBS1 PS",   DocNo="RMBS1-PS-2568-00285",   Subject="ปลาหมึก 3,000 กก.",       DueDate="05/05/2568", Status="รอพิจารณา", StatusClass="bg-label-warning" },
+        new { Type="%Yield",     DocNo="YIELD-2568-00045",      Subject="กุ้งขาวแวนนาไม Yield 62%", DueDate="01/05/2568", Status="รอพิจารณา", StatusClass="bg-label-warning" },
+        new { Type="ใบรับรอง",   DocNo="CERT-2568-01823",       Subject="PS ส่งออก EU — 4,200 กก.", DueDate="29/04/2568", Status="แจ้งแก้ไข", StatusClass="bg-label-danger"  },
+    };
+
+    // ── Mock: ใบรับรองใกล้วันส่งออก ─────────────────────────────────────────
+    var nearExport = new[]
+    {
+        new { CertNo="CERT-2568-01901", Country="EU",  Species="กุ้งขาวแวนนาไม", Weight=4200m, ExportDate="28/04/2568", DaysLeft=1,  StatusClass="bg-label-danger"  },
+        new { CertNo="CERT-2568-01898", Country="JP",  Species="ปลาทูน่าแล่",    Weight=3100m, ExportDate="29/04/2568", DaysLeft=2,  StatusClass="bg-label-danger"  },
+        new { CertNo="CERT-2568-01880", Country="USA", Species="กุ้งกุลาดำ",      Weight=2800m, ExportDate="01/05/2568", DaysLeft=4,  StatusClass="bg-label-warning" },
+        new { CertNo="CERT-2568-01871", Country="EU",  Species="ปลาหมึกกล้วย",   Weight=1500m, ExportDate="03/05/2568", DaysLeft=6,  StatusClass="bg-label-warning" },
+        new { CertNo="CERT-2568-01860", Country="AU",  Species="กุ้งขาวแวนนาไม", Weight=5000m, ExportDate="04/05/2568", DaysLeft=7,  StatusClass="bg-label-success" },
+    };
+
+    // ── Mock: Stock Balance Summary ──────────────────────────────────────────
+    var stockItems = new[]
+    {
+        new { Species="กุ้งขาวแวนนาไม", RmTotal=45000m, RmUsed=31200m, RmRemain=13800m, QuotaRemain=12500m },
+        new { Species="ปลาทูน่า",       RmTotal=28000m, RmUsed=22000m, RmRemain=6000m,  QuotaRemain=5800m  },
+        new { Species="กุ้งกุลาดำ",     RmTotal=15000m, RmUsed=9500m,  RmRemain=5500m,  QuotaRemain=5200m  },
+        new { Species="ปลาหมึกกล้วย",   RmTotal=8000m,  RmUsed=5800m,  RmRemain=2200m,  QuotaRemain=2000m  },
+    };
+}
+
+@section PageStyles {
+<style>
+    .quick-action-card { cursor:pointer; transition:transform .15s, box-shadow .15s; }
+    .quick-action-card:hover { transform:translateY(-3px); box-shadow:0 6px 20px rgba(0,0,0,.12); }
+    .badge-days-1 { background:#dc3545!important; }
+    .badge-days-3 { background:#fd7e14!important; }
+    .badge-days-7 { background:#ffc107!important; color:#000!important; }
+</style>
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <!-- Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+        <div>
+            <h4 class="fw-bold mb-1">
+                <i class="ri-dashboard-line me-2 text-primary"></i>Dashboard ผู้ประกอบการ
+            </h4>
+            <div class="text-muted" style="font-size:0.83rem;">
+                <i class="ri-building-line me-1"></i>บริษัท ซีฟู้ด เอ็กซ์พอร์ต จำกัด (มหาชน)
+                &nbsp;|&nbsp; <i class="ri-calendar-line me-1"></i>27 เมษายน 2569
+            </div>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a asp-controller="PSDeclaration" asp-action="Rmbs1NoPsRequest" class="btn btn-sm btn-primary">
+                <i class="ri-add-line me-1"></i>ยื่น RMBS1 NoPS
+            </a>
+            <a asp-controller="PSDeclaration" asp-action="CertificateRequest" class="btn btn-sm btn-success">
+                <i class="ri-file-certificate-line me-1"></i>ขอใบรับรอง
+            </a>
+        </div>
+    </div>
+
+    <!-- Alert: งานที่ต้องดำเนินการด่วน -->
+    @if (alertAmendCount > 0)
+    {
+        <div class="alert alert-danger d-flex align-items-center gap-2 mb-4 py-2" style="font-size:0.85rem;">
+            <i class="ri-error-warning-line fs-5"></i>
+            <div>
+                <strong>มีคำขอที่เจ้าหน้าที่แจ้งให้แก้ไข @alertAmendCount รายการ</strong> —
+                กรุณาตรวจสอบและดำเนินการแก้ไขก่อนวันหมดเขต
+                <a asp-controller="PSDeclaration" asp-action="CertificateTrack" class="ms-2 fw-semibold">ดูรายการ →</a>
+            </div>
+        </div>
+    }
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3 col-xl">
+            <a asp-controller="PSDeclaration" asp-action="Rmbs1NoPsRequest" class="text-decoration-none">
+                <div class="card quick-action-card border-0 shadow-none bg-label-primary h-100">
+                    <div class="card-body p-3 text-center">
+                        <i class="ri-archive-line text-primary mb-1" style="font-size:1.6rem;"></i>
+                        <div class="fw-bold" style="font-size:1.8rem;">@pendingRmbs1NoPs</div>
+                        <div class="small text-muted">RMBS1 NoPS รอดำเนินการ</div>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3 col-xl">
+            <a asp-controller="PSDeclaration" asp-action="Rmbs1PsRequest" class="text-decoration-none">
+                <div class="card quick-action-card border-0 shadow-none bg-label-info h-100">
+                    <div class="card-body p-3 text-center">
+                        <i class="ri-file-list-3-line text-info mb-1" style="font-size:1.6rem;"></i>
+                        <div class="fw-bold" style="font-size:1.8rem;">@pendingRmbs1Ps</div>
+                        <div class="small text-muted">RMBS1 PS รอดำเนินการ</div>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3 col-xl">
+            <a asp-controller="PSDeclaration" asp-action="YieldRequest" class="text-decoration-none">
+                <div class="card quick-action-card border-0 shadow-none bg-label-warning h-100">
+                    <div class="card-body p-3 text-center">
+                        <i class="ri-percent-line text-warning mb-1" style="font-size:1.6rem;"></i>
+                        <div class="fw-bold" style="font-size:1.8rem;">@pendingYield</div>
+                        <div class="small text-muted">%Yield รอพิจารณา</div>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3 col-xl">
+            <a asp-controller="PSDeclaration" asp-action="CertificateTrack" class="text-decoration-none">
+                <div class="card quick-action-card border-0 shadow-none bg-label-success h-100">
+                    <div class="card-body p-3 text-center">
+                        <i class="ri-file-certificate-line text-success mb-1" style="font-size:1.6rem;"></i>
+                        <div class="fw-bold" style="font-size:1.8rem;">@pendingCert</div>
+                        <div class="small text-muted">ใบรับรองรอดำเนินการ</div>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3 col-xl">
+            <a asp-controller="PSDeclaration" asp-action="ReturnWeightRequest" class="text-decoration-none">
+                <div class="card quick-action-card border-0 shadow-none bg-label-secondary h-100">
+                    <div class="card-body p-3 text-center">
+                        <i class="ri-arrow-go-back-line text-secondary mb-1" style="font-size:1.6rem;"></i>
+                        <div class="fw-bold" style="font-size:1.8rem;">@pendingReturn</div>
+                        <div class="small text-muted">คำขอคืนน้ำหนักรอดำเนินการ</div>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3 col-xl">
+            <a asp-controller="PSDeclaration" asp-action="CertificateTrack" class="text-decoration-none">
+                <div class="card quick-action-card border-0 shadow-none h-100" style="background:#fff3f3;">
+                    <div class="card-body p-3 text-center">
+                        <i class="ri-calendar-close-line text-danger mb-1" style="font-size:1.6rem;"></i>
+                        <div class="fw-bold text-danger" style="font-size:1.8rem;">@nearExportCount</div>
+                        <div class="small text-muted">ใบรับรองใกล้วันส่งออก</div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Left: งานค้าง + ใบรับรองใกล้หมด -->
+        <div class="col-12 col-xl-7">
+
+            <!-- งานค้างล่าสุด -->
+            <div class="card mb-4">
+                <div class="card-header d-flex align-items-center justify-content-between py-3">
+                    <h6 class="mb-0 fw-semibold"><i class="ri-task-line me-2 text-warning"></i>งานค้างล่าสุด</h6>
+                    <span class="badge bg-warning">@pendingItems.Length รายการ</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover mb-0" style="font-size:0.82rem;">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width:90px;">ประเภท</th>
+                                <th>เลขที่เอกสาร / รายละเอียด</th>
+                                <th class="text-center" style="width:100px;">กำหนด</th>
+                                <th class="text-center" style="width:100px;">สถานะ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in pendingItems)
+                            {
+                                <tr>
+                                    <td><span class="badge bg-label-primary">@item.Type</span></td>
+                                    <td>
+                                        <div class="fw-semibold">@item.DocNo</div>
+                                        <div class="text-muted small">@item.Subject</div>
+                                    </td>
+                                    <td class="text-center small">@item.DueDate</td>
+                                    <td class="text-center"><span class="badge @item.StatusClass">@item.Status</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer text-end py-2">
+                    <a asp-controller="PSDeclaration" asp-action="CertificateTrack" style="font-size:0.82rem;">
+                        ดูทั้งหมด <i class="ri-arrow-right-line ms-1"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- ใบรับรองใกล้วันส่งออก -->
+            <div class="card">
+                <div class="card-header d-flex align-items-center justify-content-between py-3">
+                    <h6 class="mb-0 fw-semibold">
+                        <i class="ri-calendar-close-line me-2 text-danger"></i>ใบรับรองใกล้วันส่งออก (7 วัน)
+                    </h6>
+                    <span class="badge bg-danger">@nearExport.Length รายการ</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover mb-0" style="font-size:0.82rem;">
+                        <thead class="table-light">
+                            <tr>
+                                <th>เลขที่ใบรับรอง</th>
+                                <th class="text-center" style="width:60px;">ปลายทาง</th>
+                                <th>ชนิดสัตว์น้ำ</th>
+                                <th class="text-end" style="width:100px;">น้ำหนัก (กก.)</th>
+                                <th class="text-center" style="width:100px;">วันส่งออก</th>
+                                <th class="text-center" style="width:80px;">เหลืออีก</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var c in nearExport)
+                            {
+                                <tr>
+                                    <td class="fw-semibold text-primary">
+                                        <a asp-controller="PSDeclaration" asp-action="CertificateTrack">@c.CertNo</a>
+                                    </td>
+                                    <td class="text-center"><span class="badge bg-label-info">@c.Country</span></td>
+                                    <td>@c.Species</td>
+                                    <td class="text-end">@c.Weight.ToString("N0")</td>
+                                    <td class="text-center small">@c.ExportDate</td>
+                                    <td class="text-center">
+                                        @{
+                                            var daysClass = c.DaysLeft <= 2 ? "bg-danger" : (c.DaysLeft <= 5 ? "bg-warning text-dark" : "bg-success");
+                                        }
+                                        <span class="badge @daysClass">@c.DaysLeft วัน</span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer text-end py-2">
+                    <a asp-controller="PSDeclaration" asp-action="CertificateTrack" style="font-size:0.82rem;">
+                        ดูทั้งหมด <i class="ri-arrow-right-line ms-1"></i>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Right: Stock Balance + Quick Actions -->
+        <div class="col-12 col-xl-5">
+
+            <!-- Stock Balance -->
+            <div class="card mb-4">
+                <div class="card-header d-flex align-items-center justify-content-between py-3">
+                    <h6 class="mb-0 fw-semibold"><i class="ri-scales-line me-2 text-info"></i>สรุป Stock วัตถุดิบ (RMBS1)</h6>
+                </div>
+                <div class="card-body p-0">
+                    @foreach (var s in stockItems)
+                    {
+                        var usedPct = s.RmTotal > 0 ? (double)s.RmUsed / (double)s.RmTotal * 100.0 : 0;
+                        var usedPctInt = (int)Math.Round(usedPct);
+                        var barClass = usedPct >= 90 ? "bg-danger" : (usedPct >= 70 ? "bg-warning" : "bg-success");
+                        <div class="px-3 py-2 border-bottom">
+                            <div class="d-flex justify-content-between align-items-center mb-1" style="font-size:0.82rem;">
+                                <span class="fw-semibold">@s.Species</span>
+                                <span class="text-muted">คงเหลือ <strong>@s.RmRemain.ToString("N0")</strong> / @s.RmTotal.ToString("N0") กก.</span>
+                            </div>
+                            <div class="progress" style="height:8px;">
+                                <div class="progress-bar @barClass" style="width:@usedPctInt%"></div>
+                            </div>
+                            <div class="d-flex justify-content-between mt-1" style="font-size:0.75rem; color:#888;">
+                                <span>ใช้ไปแล้ว @usedPctInt%</span>
+                                <span>โควตาคงเหลือ @s.QuotaRemain.ToString("N0") กก.</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <div class="card-footer text-end py-2">
+                    <a asp-controller="PSDeclaration" asp-action="Rmbs1NoPsList" style="font-size:0.82rem;">
+                        ดูรายละเอียด RMBS1 <i class="ri-arrow-right-line ms-1"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header py-3">
+                    <h6 class="mb-0 fw-semibold"><i class="ri-flashlight-line me-2 text-warning"></i>ปุ่มลัดกระบวนงาน</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <a asp-controller="PSDeclaration" asp-action="Rmbs1NoPsRequest"
+                               class="card quick-action-card border text-decoration-none p-2 d-flex align-items-center gap-2" style="font-size:0.8rem;">
+                                <i class="ri-archive-line text-primary fs-5"></i>
+                                <span>ยื่น RMBS1 NoPS</span>
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a asp-controller="PSDeclaration" asp-action="Rmbs1PsRequest"
+                               class="card quick-action-card border text-decoration-none p-2 d-flex align-items-center gap-2" style="font-size:0.8rem;">
+                                <i class="ri-file-list-3-line text-info fs-5"></i>
+                                <span>คำขอ RMBS1 PS</span>
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a asp-controller="PSDeclaration" asp-action="Rmbs1PsProduction"
+                               class="card quick-action-card border text-decoration-none p-2 d-flex align-items-center gap-2" style="font-size:0.8rem;">
+                                <i class="ri-flask-line text-success fs-5"></i>
+                                <span>บันทึกการผลิต</span>
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a asp-controller="PSDeclaration" asp-action="P1P2Trade"
+                               class="card quick-action-card border text-decoration-none p-2 d-flex align-items-center gap-2" style="font-size:0.8rem;">
+                                <i class="ri-exchange-line text-warning fs-5"></i>
+                                <span>ซื้อขาย P1/P2</span>
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a asp-controller="PSDeclaration" asp-action="YieldRequest"
+                               class="card quick-action-card border text-decoration-none p-2 d-flex align-items-center gap-2" style="font-size:0.8rem;">
+                                <i class="ri-percent-line text-danger fs-5"></i>
+                                <span>ขออนุมัติ %Yield</span>
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a asp-controller="PSDeclaration" asp-action="CertificateRequest"
+                               class="card quick-action-card border text-decoration-none p-2 d-flex align-items-center gap-2" style="font-size:0.8rem;">
+                                <i class="ri-file-certificate-line text-primary fs-5"></i>
+                                <span>ขอใบรับรอง PS/NMD</span>
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a asp-controller="PSDeclaration" asp-action="CertificateAmend"
+                               class="card quick-action-card border text-decoration-none p-2 d-flex align-items-center gap-2" style="font-size:0.8rem;">
+                                <i class="ri-edit-line text-warning fs-5"></i>
+                                <span>ขอเปลี่ยนแปลงใบรับรอง</span>
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a asp-controller="PSDeclaration" asp-action="ReturnWeightRequest"
+                               class="card quick-action-card border text-decoration-none p-2 d-flex align-items-center gap-2" style="font-size:0.8rem;">
+                                <i class="ri-arrow-go-back-line text-secondary fs-5"></i>
+                                <span>คืนน้ำหนักสินค้า</span>
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a asp-controller="PSDeclaration" asp-action="ScrapTrade"
+                               class="card quick-action-card border text-decoration-none p-2 d-flex align-items-center gap-2" style="font-size:0.8rem;">
+                                <i class="ri-recycle-line text-success fs-5"></i>
+                                <span>ซื้อขายเศษเหลือ</span>
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a asp-controller="PSDeclaration" asp-action="TraceabilityTree"
+                               class="card quick-action-card border text-decoration-none p-2 d-flex align-items-center gap-2" style="font-size:0.8rem;">
+                                <i class="ri-node-tree text-info fs-5"></i>
+                                <span>ตรวจ Traceability</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

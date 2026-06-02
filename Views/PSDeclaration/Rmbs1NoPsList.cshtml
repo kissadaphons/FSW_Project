@@ -1,0 +1,308 @@
+@{
+    ViewData["Title"] = "รายการ RMBS1 (NoPS)";
+
+    var items = new[] {
+        new { DocNo="RMBS1-NOPS-2568-00318", Species="กุ้งขาวแวนนาไม", OriginCountry="เวียดนาม", CcNo="CC-2568-3041",
+              ReqQty=8500m, ApprovedQty=8500m, ReqDate="27/04/2568", ApproveDate="27/04/2568",
+              Status="อนุมัติ", StatusClass="bg-label-success", CanView=true, CanUse=true },
+        new { DocNo="RMBS1-NOPS-2568-00312", Species="กุ้งขาวแวนนาไม", OriginCountry="เวียดนาม", CcNo="CC-2568-3020",
+              ReqQty=10000m, ApprovedQty=10000m, ReqDate="22/04/2568", ApproveDate="22/04/2568",
+              Status="อนุมัติ", StatusClass="bg-label-success", CanView=true, CanUse=true },
+        new { DocNo="RMBS1-NOPS-2568-00310", Species="ปลาทูน่า", OriginCountry="ไทย", CcNo="SCC-2568-1122",
+              ReqQty=12000m, ApprovedQty=12000m, ReqDate="20/04/2568", ApproveDate="20/04/2568",
+              Status="อนุมัติ", StatusClass="bg-label-success", CanView=true, CanUse=true },
+        new { DocNo="RMBS1-NOPS-2568-00305", Species="กุ้งกุลาดำ", OriginCountry="อินเดีย", CcNo="CC-2568-2990",
+              ReqQty=6000m, ApprovedQty=0m,     ReqDate="18/04/2568", ApproveDate="-",
+              Status="รอพิจารณา", StatusClass="bg-label-warning", CanView=true, CanUse=false },
+        new { DocNo="RMBS1-NOPS-2568-00298", Species="ปลาหมึกกล้วย", OriginCountry="เวียดนาม", CcNo="CC-2568-2870",
+              ReqQty=4000m, ApprovedQty=0m,     ReqDate="14/04/2568", ApproveDate="-",
+              Status="ไม่อนุมัติ", StatusClass="bg-label-danger", CanView=true, CanUse=false },
+        new { DocNo="RMBS1-NOPS-2568-00291", Species="กุ้งขาวแวนนาไม", OriginCountry="อินโดนีเซีย", CcNo="CC-2568-2810",
+              ReqQty=9000m, ApprovedQty=9000m,  ReqDate="10/04/2568", ApproveDate="10/04/2568",
+              Status="อนุมัติ", StatusClass="bg-label-success", CanView=true, CanUse=true },
+    };
+
+    var totalApproved  = items.Count(x => x.Status == "อนุมัติ");
+    var totalPending   = items.Count(x => x.Status == "รอพิจารณา");
+    var totalRejected  = items.Count(x => x.Status == "ไม่อนุมัติ");
+    var totalQtyApproved = items.Where(x => x.Status == "อนุมัติ").Sum(x => x.ApprovedQty);
+}
+
+@section VendorStyles {
+    <link rel="stylesheet" href="~/vendor/libs/select2/select2.css" />
+    <link rel="stylesheet" href="~/vendor/libs/flatpickr/flatpickr.css" />
+}
+
+@section VendorScripts {
+    <script src="~/vendor/libs/select2/select2.js"></script>
+    <script src="~/vendor/libs/flatpickr/flatpickr.js"></script>
+}
+
+@section PageStyles {
+<style>
+    .btn-icon { width:1.7rem; height:1.7rem; padding:0; display:inline-flex; align-items:center; justify-content:center; }
+    .filter-row .form-floating { min-width:140px; }
+</style>
+}
+
+<h4 class="mb-1 fw-bold">
+    <i class="ri ri-file-list-3-line me-2 text-primary"></i>รายการ RMBS1 (NoPS)
+</h4>
+<p class="mb-1 text-muted small">รายการเอกสารการควบคุมวัตถุดิบสัตว์น้ำนำเข้าที่ผ่านการอนุมัติตั้งต้นแล้ว</p>
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb breadcrumb-style1" style="--bs-breadcrumb-divider:'>'; font-size:.75rem;">
+        <li class="breadcrumb-item"><a asp-controller="PSDeclaration" asp-action="OperatorDashboard" class="text-primary fw-semibold">Dashboard</a></li>
+        <li class="breadcrumb-item active text-secondary">รายการ RMBS1 NoPS</li>
+    </ol>
+</nav>
+
+<!-- ── Summary Cards ────────────────────────────────────────────────────────── -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="badge bg-label-primary rounded-circle p-3" style="font-size:1.4rem;"><i class="ri ri-file-list-3-line"></i></div>
+                <div>
+                    <div class="text-muted small">ทั้งหมด</div>
+                    <div class="fs-4 fw-bold">@items.Length</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="badge bg-label-success rounded-circle p-3" style="font-size:1.4rem;"><i class="ri ri-checkbox-circle-line"></i></div>
+                <div>
+                    <div class="text-muted small">อนุมัติแล้ว</div>
+                    <div class="fs-4 fw-bold text-success">@totalApproved</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="badge bg-label-warning rounded-circle p-3" style="font-size:1.4rem;"><i class="ri ri-time-line"></i></div>
+                <div>
+                    <div class="text-muted small">รอพิจารณา</div>
+                    <div class="fs-4 fw-bold text-warning">@totalPending</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="badge bg-label-info rounded-circle p-3" style="font-size:1.4rem;"><i class="ri ri-weight-line"></i></div>
+                <div>
+                    <div class="text-muted small">ปริมาณอนุมัติรวม (กก.)</div>
+                    <div class="fs-4 fw-bold text-info">@totalQtyApproved.ToString("N0")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Filter + Action Bar ────────────────────────────────────────────────── -->
+<div class="card mb-3">
+    <div class="card-body py-3">
+        <div class="row g-2 align-items-end filter-row">
+            <div class="col-sm-6 col-md-3">
+                <div class="form-floating form-floating-outline">
+                    <input type="text" id="filterDocNo" class="form-control" placeholder="เลขที่ RMBS1" oninput="filterTable()" />
+                    <label>เลขที่ RMBS1</label>
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-2">
+                <div class="form-floating form-floating-outline">
+                    <select id="filterSpecies" class="select2 form-select" onchange="filterTable()">
+                        <option value="">ทุกชนิด</option>
+                        <option>กุ้งขาวแวนนาไม</option>
+                        <option>ปลาทูน่า</option>
+                        <option>กุ้งกุลาดำ</option>
+                        <option>ปลาหมึกกล้วย</option>
+                    </select>
+                    <label>ชนิดสัตว์น้ำ</label>
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-2">
+                <div class="form-floating form-floating-outline">
+                    <select id="filterStatus" class="select2 form-select" onchange="filterTable()">
+                        <option value="">ทุกสถานะ</option>
+                        <option>อนุมัติ</option>
+                        <option>รอพิจารณา</option>
+                        <option>ไม่อนุมัติ</option>
+                    </select>
+                    <label>สถานะ</label>
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-2">
+                <div class="form-floating form-floating-outline">
+                    <input type="text" id="filterDateFrom" class="form-control flatpickr-date" placeholder="จากวันที่" />
+                    <label>จากวันที่</label>
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-2">
+                <div class="form-floating form-floating-outline">
+                    <input type="text" id="filterDateTo" class="form-control flatpickr-date" placeholder="ถึงวันที่" />
+                    <label>ถึงวันที่</label>
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-1 text-end">
+                <button class="btn btn-outline-secondary w-100" onclick="clearFilter()">
+                    <i class="ri ri-refresh-line me-1"></i>ล้าง
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Table ─────────────────────────────────────────────────────────────── -->
+<div class="card">
+    <div class="card-header d-flex align-items-center justify-content-between py-2">
+        <h6 class="mb-0 fw-bold">รายการ RMBS1 NoPS</h6>
+        <div class="d-flex gap-2">
+            <a asp-controller="PSDeclaration" asp-action="Rmbs1NoPsRequest" class="btn btn-sm btn-primary">
+                <i class="ri ri-add-line me-1"></i>ยื่นคำขอใหม่
+            </a>
+            <button class="btn btn-sm btn-outline-success" onclick="exportExcel()">
+                <i class="ri ri-file-excel-2-line me-1"></i>Excel
+            </button>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0" id="mainTable">
+            <thead class="table-light">
+                <tr>
+                    <th>#</th>
+                    <th>เลขที่ RMBS1 NoPS</th>
+                    <th>ชนิดสัตว์น้ำ</th>
+                    <th>ประเทศต้นทาง</th>
+                    <th>เลข CC/SCC</th>
+                    <th class="text-end">ปริมาณขอ (กก.)</th>
+                    <th class="text-end">ปริมาณอนุมัติ (กก.)</th>
+                    <th>วันที่ยื่น</th>
+                    <th>วันที่อนุมัติ</th>
+                    <th class="text-center">สถานะ</th>
+                    <th class="text-center" style="width:120px;">จัดการ</th>
+                </tr>
+            </thead>
+            <tbody id="mainTbody">
+                @{int rowNum = 0;}
+                @foreach (var item in items)
+                {
+                    rowNum++;
+                    <tr data-docno="@item.DocNo.ToLower()"
+                        data-species="@item.Species"
+                        data-status="@item.Status"
+                        data-reqdate="@item.ReqDate">
+                        <td>@rowNum</td>
+                        <td class="fw-semibold">
+                            <a asp-controller="PSDeclaration" asp-action="Rmbs1NoPsRequest" class="text-primary">@item.DocNo</a>
+                        </td>
+                        <td>@item.Species</td>
+                        <td>@item.OriginCountry</td>
+                        <td><span class="badge bg-label-secondary">@item.CcNo</span></td>
+                        <td class="text-end">@item.ReqQty.ToString("N0")</td>
+                        <td class="text-end fw-semibold">@(item.ApprovedQty > 0 ? item.ApprovedQty.ToString("N0") : "—")</td>
+                        <td>@item.ReqDate</td>
+                        <td>@item.ApproveDate</td>
+                        <td class="text-center"><span class="badge @item.StatusClass">@item.Status</span></td>
+                        <td class="text-center">
+                            <a asp-controller="PSDeclaration" asp-action="Rmbs1NoPsRequest"
+                               class="btn btn-sm btn-icon btn-outline-primary" title="ดูรายละเอียด">
+                                <i class="ri ri-eye-line"></i>
+                            </a>
+                            @if (item.CanUse)
+                            {
+                                <a asp-controller="PSDeclaration" asp-action="Rmbs1PsRequest"
+                                   class="btn btn-sm btn-icon btn-outline-success ms-1" title="สร้าง RMBS1 PS">
+                                    <i class="ri ri-arrow-right-up-line"></i>
+                                </a>
+                            }
+                            <button class="btn btn-sm btn-icon btn-outline-info ms-1" title="PDF" onclick="previewPdf('@item.DocNo')">
+                                <i class="ri ri-file-pdf-line"></i>
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer d-flex justify-content-between align-items-center py-2">
+        <small class="text-muted">แสดง @items.Length รายการ</small>
+        <nav>
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item disabled"><a class="page-link" href="#">ก่อนหน้า</a></li>
+                <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                <li class="page-item disabled"><a class="page-link" href="#">ถัดไป</a></li>
+            </ul>
+        </nav>
+    </div>
+</div>
+
+<!-- ── Modal: พรีวิว PDF ─────────────────────────────────────────────────── -->
+<div class="modal fade" id="modalPdfPreview" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="pdfModalTitle"><i class="ri ri-file-pdf-line me-2 text-danger"></i>พรีวิว PDF</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="bg-light d-flex align-items-center justify-content-center" style="height:500px; border-radius:8px;">
+                    <div class="text-center text-muted">
+                        <i class="ri ri-file-pdf-line" style="font-size:3rem; color:#dc3545;"></i>
+                        <p class="mt-2 mb-0" id="pdfDocLabel"></p>
+                        <small>ตัวอย่าง PDF Preview (Mockup)</small>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal">ปิด</button>
+                <button class="btn btn-danger"><i class="ri ri-printer-line me-1"></i>พิมพ์</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.jQuery && $.fn.select2) $('.select2').select2({ width: '100%' });
+    document.querySelectorAll('.flatpickr-date').forEach(el => flatpickr(el, { dateFormat: 'd/m/Y', allowInput: true }));
+});
+
+function filterTable() {
+    const docNo   = document.getElementById('filterDocNo').value.toLowerCase();
+    const species = document.getElementById('filterSpecies').value;
+    const status  = document.getElementById('filterStatus').value;
+    document.querySelectorAll('#mainTbody tr').forEach(row => {
+        const match = (!docNo   || row.dataset.docno.includes(docNo))
+                   && (!species || row.dataset.species === species)
+                   && (!status  || row.dataset.status === status);
+        row.style.display = match ? '' : 'none';
+    });
+}
+
+function clearFilter() {
+    document.getElementById('filterDocNo').value = '';
+    if (window.jQuery) {
+        $('#filterSpecies').val('').trigger('change');
+        $('#filterStatus').val('').trigger('change');
+    }
+    document.querySelectorAll('#mainTbody tr').forEach(r => r.style.display = '');
+}
+
+function previewPdf(docNo) {
+    document.getElementById('pdfDocLabel').textContent = docNo;
+    new bootstrap.Modal(document.getElementById('modalPdfPreview')).show();
+}
+
+function exportExcel() {
+    alert('Export Excel (Mockup)');
+}
+</script>
+}

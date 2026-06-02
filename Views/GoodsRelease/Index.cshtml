@@ -3,12 +3,14 @@
 
     var items = new[]
     {
-        new { No=1, ReleaseNo="GR-2026-00061", LicenseNo="IMP-2026-00022", OperationType="import", OperationText="นำเข้า",  ProductName="FROZEN SQUID",      Quantity="5,000 กก.", InspectType="facility",  InspectTypeText="ตรวจสถานที่",     ReleaseType="first",  ReleaseTypeText="ปล่อยครั้งแรก",   OGA="ผ่าน",   ReqDate="21/04/2569", Status="released",   StatusText="ปล่อยแล้ว",      StatusClass="bg-label-success",   Signed=true  },
-        new { No=2, ReleaseNo="GR-2026-00060", LicenseNo="EXP-2026-00021", OperationType="export",  OperationText="ส่งออก", ProductName="FROZEN SHRIMP",     Quantity="3,000 กก.", InspectType="port",      InspectTypeText="ตรวจท่าเรือ",      ReleaseType="final",  ReleaseTypeText="ปล่อยขั้นสุดท้าย", OGA="ผ่าน",   ReqDate="20/04/2569", Status="pending",    StatusText="รอดำเนินการ",   StatusClass="bg-label-warning",   Signed=false },
-        new { No=3, ReleaseNo="GR-2026-00059", LicenseNo="TRN-2026-00010", OperationType="transit",  OperationText="นำผ่าน", ProductName="DRIED FISH",        Quantity="1,000 กก.", InspectType="noinspect", InspectTypeText="ไม่ตรวจ",           ReleaseType="first",  ReleaseTypeText="ปล่อยครั้งแรก",   OGA="ไม่มี",  ReqDate="22/04/2569", Status="draft",      StatusText="ร่าง",           StatusClass="bg-label-secondary", Signed=false },
-        new { No=4, ReleaseNo="GR-2026-00058", LicenseNo="IMP-2026-00021", OperationType="import",  OperationText="นำเข้า",  ProductName="CANNED TUNA",       Quantity="8,000 กก.", InspectType="port",      InspectTypeText="ตรวจท่าเรือ",      ReleaseType="first",  ReleaseTypeText="ปล่อยครั้งแรก",   OGA="ไม่ผ่าน", ReqDate="19/04/2569", Status="quarantine", StatusText="กักกัน",         StatusClass="bg-label-danger",    Signed=false },
-        new { No=5, ReleaseNo="GR-2026-00057", LicenseNo="EXP-2026-00020", OperationType="export",  OperationText="ส่งออก", ProductName="FROZEN TUNA LOIN",  Quantity="12,000 กก.", InspectType="facility", InspectTypeText="ตรวจสถานที่",     ReleaseType="final",  ReleaseTypeText="ปล่อยขั้นสุดท้าย", OGA="ผ่าน",   ReqDate="18/04/2569", Status="released",   StatusText="ปล่อยแล้ว",      StatusClass="bg-label-success",   Signed=true  },
-        new { No=6, ReleaseNo="GR-2026-00056", LicenseNo="IMP-2026-00020", OperationType="import",  OperationText="นำเข้า",  ProductName="FROZEN OCTOPUS",    Quantity="2,500 กก.", InspectType="port",      InspectTypeText="ตรวจท่าเรือ",      ReleaseType="first",  ReleaseTypeText="ปล่อยครั้งแรก",   OGA="ผ่าน",   ReqDate="17/04/2569", Status="seized",     StatusText="ยึด/อายัด",      StatusClass="bg-label-dark",      Signed=false },
+        new { No=1, ReleaseNo="GR-2026-00061", LicenseNo="IMP-2026-00022", LicenseType="DOF2",  LicenseTypeText="ใบอนุญาตนำเข้าสัตว์น้ำ (DOF2)",   OperationType="import",  OperationText="นำเข้า",  ProductName="FROZEN SQUID",      Quantity="5,000 กก.",  InspectType="facility",  InspectTypeText="ตรวจสถานที่",     ReleaseType="first",  ReleaseTypeText="ปล่อยครั้งแรก",    OGA="ผ่าน",    ReqDate="21/04/2569", Status="released",   StatusText="ปล่อยแล้ว",    StatusClass="bg-label-success",   Signed=true  },
+        new { No=2, ReleaseNo="GR-2026-00060", LicenseNo="EXP-2026-00021", LicenseType="SO6",   LicenseTypeText="หนังสือรับรองอาหารสัตว์ส่งออก (สอ.6)", OperationType="export",  OperationText="ส่งออก", ProductName="FROZEN SHRIMP",     Quantity="3,000 กก.",  InspectType="port",      InspectTypeText="ตรวจท่าเรือ",      ReleaseType="final",  ReleaseTypeText="ปล่อยขั้นสุดท้าย", OGA="ผ่าน",    ReqDate="20/04/2569", Status="pending",    StatusText="รอดำเนินการ", StatusClass="bg-label-warning",   Signed=false },
+        new { No=3, ReleaseNo="GR-2026-00059", LicenseNo="TRN-2026-00010", LicenseType="DOF14", LicenseTypeText="ใบอนุญาตนำผ่านสัตว์น้ำ (DOF 14)",  OperationType="transit", OperationText="นำผ่าน", ProductName="DRIED FISH",        Quantity="1,000 กก.",  InspectType="noinspect", InspectTypeText="ไม่ตรวจ",           ReleaseType="first",  ReleaseTypeText="ปล่อยครั้งแรก",    OGA="ไม่มี",  ReqDate="22/04/2569", Status="draft",      StatusText="ร่าง",         StatusClass="bg-label-secondary", Signed=false },
+        new { No=4, ReleaseNo="GR-2026-00058", LicenseNo="IMP-2026-00021", LicenseType="DOF4",  LicenseTypeText="ใบอนุญาตนำเข้าสัตว์น้ำ ม.65 (DOF4)", OperationType="import",  OperationText="นำเข้า",  ProductName="CANNED TUNA",       Quantity="8,000 กก.",  InspectType="port",      InspectTypeText="ตรวจท่าเรือ",      ReleaseType="first",  ReleaseTypeText="ปล่อยครั้งแรก",    OGA="ไม่ผ่าน", ReqDate="19/04/2569", Status="quarantine", StatusText="กักกัน",       StatusClass="bg-label-danger",    Signed=false },
+        new { No=5, ReleaseNo="GR-2026-00057", LicenseNo="EXP-2026-00020", LicenseType="SO6",   LicenseTypeText="หนังสือรับรองอาหารสัตว์ส่งออก (สอ.6)", OperationType="export",  OperationText="ส่งออก", ProductName="FROZEN TUNA LOIN",  Quantity="12,000 กก.", InspectType="facility",  InspectTypeText="ตรวจสถานที่",     ReleaseType="final",  ReleaseTypeText="ปล่อยขั้นสุดท้าย", OGA="ผ่าน",    ReqDate="18/04/2569", Status="released",   StatusText="ปล่อยแล้ว",    StatusClass="bg-label-success",   Signed=true  },
+        new { No=6, ReleaseNo="GR-2026-00056", LicenseNo="IMP-2026-00020", LicenseType="IMD",   LicenseTypeText="หนังสือกำกับสัตว์น้ำนำเข้า (IMD)",  OperationType="import",  OperationText="นำเข้า",  ProductName="FROZEN OCTOPUS",    Quantity="2,500 กก.",  InspectType="port",      InspectTypeText="ตรวจท่าเรือ",      ReleaseType="first",  ReleaseTypeText="ปล่อยครั้งแรก",    OGA="ผ่าน",    ReqDate="17/04/2569", Status="seized",     StatusText="ยึด/อายัด",    StatusClass="bg-label-dark",      Signed=false },
+        new { No=7, ReleaseNo="GR-2026-00055", LicenseNo="IMP-2026-00019", LicenseType="R7",    LicenseTypeText="ใบอนุญาตนำสัตว์/ซากสัตว์เข้า (ร.7)",  OperationType="import",  OperationText="นำเข้า",  ProductName="LIVE FISH",         Quantity="500 ตัว",    InspectType="facility",  InspectTypeText="ตรวจสถานที่",     ReleaseType="first",  ReleaseTypeText="ปล่อยครั้งแรก",    OGA="ผ่าน",    ReqDate="16/04/2569", Status="released",   StatusText="ปล่อยแล้ว",    StatusClass="bg-label-success",   Signed=true  },
+        new { No=8, ReleaseNo="GR-2026-00054", LicenseNo="IMP-2026-00018", LicenseType="IMPD",  LicenseTypeText="หนังสือกำกับการซื้อขายสัตว์น้ำนำเข้า (IMPD)", OperationType="import", OperationText="นำเข้า", ProductName="FROZEN CRAB",       Quantity="4,000 กก.",  InspectType="port",      InspectTypeText="ตรวจท่าเรือ",      ReleaseType="final",  ReleaseTypeText="ปล่อยขั้นสุดท้าย", OGA="ผ่าน",    ReqDate="15/04/2569", Status="pending",    StatusText="รอดำเนินการ", StatusClass="bg-label-warning",   Signed=false },
     };
 }
 
@@ -98,6 +100,19 @@
                     </select>
                 </div>
                 <div class="col-md-3">
+                    <label class="form-label">ใบอนุญาตหลังตรวจปล่อยสินค้า</label>
+                    <select id="filterLicenseType" class="form-select">
+                        <option value="">-- ทั้งหมด --</option>
+                        <option value="R7">ใบอนุญาตนำสัตว์/ซากสัตว์เข้า (ร.7)</option>
+                        <option value="DOF2">ใบอนุญาตให้นำเข้าสัตว์น้ำหรือผลิตภัณฑ์สัตว์น้ำ (DOF2)</option>
+                        <option value="DOF4">ใบอนุญาตให้นำเข้าสัตว์น้ำ ม.65 (DOF4)</option>
+                        <option value="DOF14">ใบอนุญาตให้นำผ่านสัตว์น้ำ ม.65 (DOF 14)</option>
+                        <option value="IMD">หนังสือกำกับสัตว์น้ำนำเข้า (IMD)</option>
+                        <option value="IMPD">หนังสือกำกับการซื้อขายสัตว์น้ำนำเข้า (IMPD)</option>
+                        <option value="SO6">หนังสือรับรองการตรวจสอบอาหารสัตว์ส่งออก (สอ.6)</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
                     <label class="form-label">สถานะ</label>
                     <select id="filterStatus" class="form-select">
                         <option value="">-- ทั้งหมด --</option>
@@ -137,6 +152,7 @@
                         <th style="width:40px" class="text-center">ลำดับ</th>
                         <th>เลขที่ตรวจปล่อย</th>
                         <th>เลขที่ใบอนุญาต</th>
+                        <th>ใบอนุญาตหลังตรวจปล่อย</th>
                         <th>ประเภท</th>
                         <th>ชื่อสินค้า / ปริมาณ</th>
                         <th class="text-center">ประเภทการตรวจ</th>
@@ -153,10 +169,27 @@
                     {
                     <tr data-status="@item.Status" data-type="@item.OperationType"
                         data-inspecttype="@item.InspectType"
+                        data-licensetype="@item.LicenseType"
                         data-releaseno="@item.ReleaseNo.ToLower()">
                         <td class="text-center">@item.No</td>
                         <td class="fw-semibold text-primary">@item.ReleaseNo</td>
                         <td>@item.LicenseNo</td>
+                        <td>
+                            @{
+                                var ltClass = item.LicenseType switch {
+                                    "R7"    => "bg-label-danger",
+                                    "DOF2"  => "bg-label-primary",
+                                    "DOF4"  => "bg-label-info",
+                                    "DOF14" => "bg-label-warning",
+                                    "IMD"   => "bg-label-secondary",
+                                    "IMPD"  => "bg-label-dark",
+                                    "SO6"   => "bg-label-success",
+                                    _       => "bg-label-secondary"
+                                };
+                            }
+                            <span class="badge @ltClass">@item.LicenseType</span>
+                            <div class="small text-muted" style="font-size:0.72rem;line-height:1.3">@item.LicenseTypeText</div>
+                        </td>
                         <td>
                             @if (item.OperationType == "import")
                             { <span class="badge bg-label-primary">@item.OperationText</span> }
@@ -414,6 +447,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var releaseNo   = (document.getElementById('filterReleaseNo').value || '').toLowerCase().trim();
         var type        = (document.getElementById('filterType').value || '').trim();
         var inspectType = (document.getElementById('filterInspectType').value || '').trim();
+        var licenseType = (document.getElementById('filterLicenseType').value || '').trim();
         var status      = (document.getElementById('filterStatus').value || '').trim();
         var rows        = document.querySelectorAll('#grTableBody tr');
         var visible     = 0;
@@ -422,6 +456,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (releaseNo   && !(row.dataset.releaseno   || '').includes(releaseNo))   match = false;
             if (type        && row.dataset.type        !== type)        match = false;
             if (inspectType && row.dataset.inspecttype !== inspectType) match = false;
+            if (licenseType && row.dataset.licensetype !== licenseType) match = false;
             if (status      && row.dataset.status      !== status)      match = false;
             row.classList.toggle('d-none', !match);
             if (match) visible++;
@@ -430,12 +465,12 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     document.getElementById('btnSearch').addEventListener('click', applyFilter);
-    ['filterReleaseNo','filterType','filterInspectType','filterStatus'].forEach(function (id) {
+    ['filterReleaseNo','filterType','filterInspectType','filterLicenseType','filterStatus'].forEach(function (id) {
         document.getElementById(id).addEventListener('change', applyFilter);
         document.getElementById(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') applyFilter(); });
     });
     document.getElementById('btnReset').addEventListener('click', function () {
-        ['filterReleaseNo','filterType','filterInspectType','filterStatus'].forEach(function (id) {
+        ['filterReleaseNo','filterType','filterInspectType','filterLicenseType','filterStatus'].forEach(function (id) {
             document.getElementById(id).value = '';
         });
         applyFilter();

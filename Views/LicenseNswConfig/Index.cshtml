@@ -2,116 +2,269 @@
     ViewData["Title"] = "ใบอนุญาตหลักสำหรับเชื่อมโยงกับ THAI NSW";
 }
 
+@section VendorStyles {
+    <link rel="stylesheet" href="~/vendor/libs/select2/select2.css" />
+}
+
+@section PageStyles {
+<style>
+    .badge-mode-imp  { background:#e3f2fd; color:#0d6efd; font-weight:600; }
+    .badge-mode-tra  { background:#fff3cd; color:#856404; font-weight:600; }
+    .badge-mode-exp  { background:#d1f7e7; color:#157347; font-weight:600; }
+    .badge-mode-all  { background:#f0e6ff; color:#6f42c1; font-weight:600; }
+    .main-req-badge  { background:#fff8e1; color:#e65100; border:1px solid #ffcc02; font-weight:700; font-size:0.75rem; }
+    .lpi-auto-badge  { background:#e8f5e9; color:#2e7d32; font-weight:600; }
+    .lpi-manual-badge{ background:#fff3cd; color:#856404; font-weight:600; }
+    .lpi-off-badge   { background:#f5f5f5; color:#999; }
+    .table th        { white-space:nowrap; vertical-align:middle; }
+    .table td        { vertical-align:middle; font-size:0.82rem; }
+    .summary-card    { border-radius:10px; }
+    .summary-card .num { font-size:1.8rem; font-weight:700; line-height:1.1; }
+</style>
+}
+
 <div class="container-xxl flex-grow-1 container-p-y">
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
         <div>
-            <h4 class="fw-bold mb-1">ใบอนุญาตหลักสำหรับเชื่อมโยงกับ THAI NSW</h4>
-            <small class="text-muted">กำหนดประเภทคำขออนุญาตหลัก และการส่งข้อมูล License per Invoice สำหรับ THAI NSW</small>
+            <h4 class="fw-bold mb-1"><i class="ri-git-merge-line me-2 text-primary"></i>ใบอนุญาตหลักสำหรับเชื่อมโยงกับ THAI NSW</h4>
+            <small class="text-muted">กำหนดประเภทคำขออนุญาตหลัก และการส่งข้อมูล License per Invoice เพื่อเชื่อมต่อระบบ THAI NSW</small>
         </div>
-        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addNswModal">
+        <button type="button" class="btn btn-primary" id="btnAddNew" data-bs-toggle="modal" data-bs-target="#modalNsw">
             <i class="ri-add-line me-1"></i> เพิ่มประเภทคำขอ
         </button>
     </div>
 
-    <!-- Card: License per Invoice Config -->
-    <div class="card mb-4">
-        <div class="card-header">
-            <h6 class="mb-0"><i class="ri-links-line me-2 text-primary"></i>กำหนด License per Invoice</h6>
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card summary-card text-center py-3 border-0 shadow-sm">
+                <div class="num text-dark" id="cntAll">0</div>
+                <div class="text-muted small">ทั้งหมด</div>
+            </div>
         </div>
-        <div class="card-body">
-            <div class="row g-3 align-items-center">
-                <div class="col-md-5">
-                    <label class="form-label">ประเภทใบอนุญาต</label>
-                    <select class="form-select" id="licensePerInvoiceType">
-                        <option value="">-- เลือกประเภทใบอนุญาต --</option>
+        <div class="col-6 col-md-3">
+            <div class="card summary-card text-center py-3 border-0 shadow-sm">
+                <div class="num text-success" id="cntActive">0</div>
+                <div class="text-muted small">ใช้งาน</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card summary-card text-center py-3 border-0 shadow-sm">
+                <div class="num text-warning" id="cntMain">0</div>
+                <div class="text-muted small">คำขอหลัก</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card summary-card text-center py-3 border-0 shadow-sm">
+                <div class="num text-primary" id="cntLpi">0</div>
+                <div class="text-muted small">License per Invoice</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Info Alert: กฎ คำขอหลัก -->
+    <div class="alert alert-info d-flex gap-2 align-items-start mb-4 py-2" style="font-size:0.82rem;">
+        <i class="ri-information-line fs-5 mt-1 flex-shrink-0 text-info"></i>
+        <div>
+            <strong>กฎการกำหนดคำขอหลัก (Primary Request):</strong>
+            แต่ละรูปแบบพิธีการ (นำเข้า / นำผ่าน / ส่งออก) สามารถมีคำขอหลักได้เพียง <strong>1 รายการ</strong>
+            เมื่อกำหนดคำขอหลักใหม่ ระบบจะยกเลิกคำขอหลักรายการเดิมในรูปแบบเดียวกันโดยอัตโนมัติ
+            &bull; License per Invoice: ระบบจะส่งข้อมูลใบอนุญาตแบบ 1 License ต่อ 1 Invoice สำหรับประเภทที่กำหนด
+        </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="card mb-3">
+        <div class="card-body py-2">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-2">
+                    <label class="form-label mb-1" style="font-size:0.8rem;">รูปแบบพิธีการ</label>
+                    <select class="form-select form-select-sm" id="fMode">
+                        <option value="">ทั้งหมด</option>
+                        <option value="นำเข้า">นำเข้า</option>
+                        <option value="นำผ่าน">นำผ่าน</option>
+                        <option value="ส่งออก">ส่งออก</option>
                     </select>
                 </div>
-                <div class="col-md-4">
-                    <label class="form-label">การส่งข้อมูล License per Invoice</label>
-                    <select class="form-select" id="licensePerInvoiceSend">
-                        <option value="auto">อัตโนมัติ</option>
-                        <option value="manual">เจ้าหน้าที่ส่งเอง</option>
+                <div class="col-md-2">
+                    <label class="form-label mb-1" style="font-size:0.8rem;">คำขอหลัก</label>
+                    <select class="form-select form-select-sm" id="fMain">
+                        <option value="">ทั้งหมด</option>
+                        <option value="1">เป็นคำขอหลัก</option>
+                        <option value="0">ไม่เป็นคำขอหลัก</option>
                     </select>
                 </div>
-                <div class="col-md-3 d-flex align-items-end">
-                    <button type="button" class="btn btn-outline-primary w-100">
-                        <i class="ri-save-line me-1"></i>บันทึกการตั้งค่า
-                    </button>
+                <div class="col-md-2">
+                    <label class="form-label mb-1" style="font-size:0.8rem;">License per Invoice</label>
+                    <select class="form-select form-select-sm" id="fLpi">
+                        <option value="">ทั้งหมด</option>
+                        <option value="1">เปิดใช้งาน</option>
+                        <option value="0">ปิดใช้งาน</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label mb-1" style="font-size:0.8rem;">สถานะ</label>
+                    <select class="form-select form-select-sm" id="fStatus">
+                        <option value="">ทั้งหมด</option>
+                        <option value="active">ใช้งาน</option>
+                        <option value="cancelled">ยกเลิก</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label mb-1" style="font-size:0.8rem;">ชื่อประเภทคำขอ</label>
+                    <input type="text" class="form-control form-control-sm" id="fName" placeholder="ค้นหาชื่อ..." />
+                </div>
+                <div class="col-md-1 d-flex gap-1">
+                    <button class="btn btn-sm btn-primary" onclick="applyFilter()"><i class="ri-search-line"> ค้นหา</i></button>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="clearFilters()"><i class="ri-refresh-line"> ยกเลิก</i></button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Table: NSW License Types -->
+    <!-- Data Table -->
     <div class="card">
-        <div class="card-header">
+        <div class="card-header d-flex justify-content-between align-items-center py-2">
             <h6 class="mb-0"><i class="ri-file-list-3-line me-2 text-primary"></i>รายการประเภทคำขออนุญาตสำหรับ THAI NSW</h6>
+            <small class="text-muted" id="tblCount"></small>
         </div>
-        <div class="card-datatable table-responsive pt-0">
-            <table class="table table-bordered" style="font-size:0.82rem;">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover mb-0" id="tblNsw" style="font-size:0.82rem;">
                 <thead class="table-light">
                     <tr>
-                        <th style="width:50px;" class="text-center">#</th>
+                        <th class="text-center" style="width:42px;">#</th>
                         <th>ประเภทคำขออนุญาต</th>
-                        <th style="width:120px;" class="text-center">คำขอหลัก</th>
-                        <th style="width:160px;" class="text-center">License per Invoice</th>
-                        <th style="width:120px;" class="text-center">ใบอนุญาตหลัก (ตรวจปล่อย)</th>
-                        <th style="width:90px;" class="text-center">สถานะ</th>
-                        <th style="width:110px;" class="text-center">จัดการ</th>
+                        <th class="text-center" style="width:90px;">รูปแบบพิธีการ</th>
+                        <th class="text-center" style="width:100px;">คำขอหลัก</th>
+                        <th class="text-center" style="width:130px;">License per Invoice</th>
+                        <th class="text-center" style="width:110px;">ใบอนุญาตหลัก<br/>(ตรวจปล่อย)</th>
+                        <th class="text-center" style="width:80px;">สถานะ</th>
+                        <th class="text-center" style="width:105px;">จัดการ</th>
                     </tr>
                 </thead>
-                <tbody>
-                    <tr>
-                        <td class="text-center text-muted" colspan="7">ไม่พบข้อมูล</td>
-                    </tr>
+                <tbody id="tblBody">
+                    <tr><td colspan="8" class="text-center text-muted py-3">ไม่พบข้อมูล</td></tr>
                 </tbody>
             </table>
         </div>
     </div>
 </div>
 
-<!-- Add/Edit Modal -->
-<div class="modal fade" id="addNswModal" tabindex="-1" aria-hidden="true">
+<!-- ====== Modal: Add / Edit ====== -->
+<div class="modal fade" id="modalNsw" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">เพิ่ม/แก้ไขประเภทคำขออนุญาต THAI NSW</h5>
+                <h5 class="modal-title" id="modalNswTitle">เพิ่มประเภทคำขออนุญาต THAI NSW</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
+                <input type="hidden" id="editId" value="" />
                 <div class="row g-3">
+                    <!-- ประเภทคำขออนุญาต -->
                     <div class="col-12">
-                        <label class="form-label">ประเภทคำขออนุญาต <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control" id="nswLicenseType" placeholder="ระบุประเภทคำขออนุญาต" required />
+                        <label class="form-label fw-semibold">ประเภทคำขออนุญาต <span class="text-danger">*</span></label>
+                        <select class="form-select select2" id="fldLicenseType" required>
+                            <option value="">-- เลือกประเภทคำขออนุญาต --</option>
+                            <optgroup label="นำเข้า (Import)">
+                                <option value="IMP-DOF11" data-mode="นำเข้า">ใบแจ้งอนุมัติให้นำเข้าสัตว์น้ำหรือผลิตภัณฑ์สัตว์น้ำ (DOF1/1)</option>
+                                <option value="IMP-DOF81" data-mode="นำเข้า">ใบแจ้งอนุมัติให้นำเข้าสัตว์น้ำ ม.65 แห่ง พ.ร.ก. ประมง พ.ศ.2558 (DOF8/1)</option>
+                                <option value="IMP-R6" data-mode="นำเข้า">ใบแจ้งอนุมัตินำสัตว์เข้าและผ่านราชอาณาจักร (นำเข้า) (ร.6)</option>
+                                <option value="IMP-R6-OUT" data-mode="นำเข้า">ใบแจ้งอนุมัตินำสัตว์เข้าและผ่านราชอาณาจักร (นำเข้า-นอกน่านน้ำ) (ร.6)</option>
+                            </optgroup>
+                            <optgroup label="นำผ่าน (Transit)">
+                                <option value="TRA-DOF6" data-mode="นำผ่าน">ใบแจ้งดำเนินการนำผ่านสัตว์น้ำหรือผลิตภัณฑ์สัตว์น้ำ (DOF6)</option>
+                                <option value="TRA-DOF13" data-mode="นำผ่าน">ใบแจ้งอนุมัตินำผ่านสัตว์น้ำ ม.65 แห่ง พ.ร.ก. ประมง พ.ศ.2558 (DOF13)</option>
+                                <option value="TRA-R6" data-mode="นำผ่าน">ใบแจ้งอนุมัตินำสัตว์เข้าและผ่านราชอาณาจักร (นำผ่าน) (ร.6)</option>
+                                <option value="TRA-R6-OUT" data-mode="นำผ่าน">ใบแจ้งอนุมัตินำสัตว์เข้าและผ่านราชอาณาจักร (นำผ่าน-นอกน่านน้ำ) (ร.6)</option>
+                            </optgroup>
+                            <optgroup label="ส่งออก (Export)">
+                                <option value="EXP-DOF4" data-mode="ส่งออก">ใบแจ้งดำเนินการส่งออกสัตว์น้ำหรือผลิตภัณฑ์สัตว์น้ำ (DOF4)</option>
+                                <option value="EXP-DOF11" data-mode="ส่งออก">ใบอนุญาตให้ส่งออกสัตว์น้ำ ม.65 แห่ง พ.ร.ก. ประมง พ.ศ.2558 (DOF11)</option>
+                                <option value="EXP-R9" data-mode="ส่งออก">ใบอนุญาตนำสัตว์หรือซากสัตว์ออกนอกราชอาณาจักร (ร.9)</option>
+                            </optgroup>
+                        </select>
+                        <div class="invalid-feedback">กรุณาเลือกประเภทคำขออนุญาต</div>
                     </div>
+                    <!-- รูปแบบพิธีการ (auto-filled) -->
                     <div class="col-md-4">
-                        <label class="form-label">คำขอหลัก</label>
+                        <label class="form-label fw-semibold">รูปแบบพิธีการ</label>
+                        <input type="text" class="form-control bg-light" id="fldMode" readonly placeholder="(กำหนดจากประเภทคำขอ)" />
+                    </div>
+                    <!-- คำขอหลัก -->
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold d-block">คำขอหลัก (Primary)</label>
                         <div class="form-check form-switch mt-2">
-                            <input class="form-check-input" type="checkbox" id="isMainRequest" />
-                            <label class="form-check-label" for="isMainRequest">เป็นคำขอหลัก</label>
+                            <input class="form-check-input" type="checkbox" id="fldIsMain" />
+                            <label class="form-check-label" for="fldIsMain">กำหนดเป็นคำขอหลัก</label>
+                        </div>
+                        <small class="text-muted d-block mt-1" style="font-size:0.75rem;">มีได้ 1 รายการต่อรูปแบบพิธีการ</small>
+                    </div>
+                    <!-- ใบอนุญาตหลักตรวจปล่อย -->
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold d-block">ใบอนุญาตหลัก (ตรวจปล่อย)</label>
+                        <div class="form-check form-switch mt-2">
+                            <input class="form-check-input" type="checkbox" id="fldIsMainRelease" />
+                            <label class="form-check-label" for="fldIsMainRelease">ใช้สำหรับตรวจปล่อย</label>
                         </div>
                     </div>
-                    <div class="col-md-4">
-                        <label class="form-label">License per Invoice</label>
-                        <div class="form-check form-switch mt-2">
-                            <input class="form-check-input" type="checkbox" id="isLicensePerInvoice" />
-                            <label class="form-check-label" for="isLicensePerInvoice">เปิดใช้งาน</label>
+                    <!-- License per Invoice section -->
+                    <div class="col-12">
+                        <div class="card border-primary">
+                            <div class="card-header bg-primary bg-opacity-10 py-2">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="fw-semibold text-primary"><i class="ri-links-line me-1"></i>การส่งข้อมูล License per Invoice</span>
+                                    <div class="form-check form-switch mb-0">
+                                        <input class="form-check-input" type="checkbox" id="fldIsLpi" onchange="toggleLpiMode(this)" />
+                                        <label class="form-check-label fw-semibold" for="fldIsLpi">เปิดใช้งาน LPI</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body pt-2 pb-3" id="lpiPanel" style="display:none;">
+                                <div class="row g-2">
+                                    <div class="col-md-6">
+                                        <label class="form-label mb-1">รูปแบบการส่งข้อมูล <span class="text-danger">*</span></label>
+                                        <select class="form-select" id="fldLpiMode">
+                                            <option value="auto">อัตโนมัติ (ระบบส่งให้)</option>
+                                            <option value="manual">เจ้าหน้าที่ส่งเอง</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label mb-1">เงื่อนไขการส่ง</label>
+                                        <select class="form-select" id="fldLpiCondition">
+                                            <option value="approved">เมื่ออนุมัติคำขอ</option>
+                                            <option value="released">เมื่อตรวจปล่อยสินค้า</option>
+                                            <option value="paid">เมื่อชำระค่าธรรมเนียม</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label mb-1">หมายเหตุ / เงื่อนไขพิเศษ</label>
+                                        <input type="text" class="form-control form-control-sm" id="fldLpiRemark" placeholder="ระบุหมายเหตุ (ถ้ามี)" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body py-2 text-muted" id="lpiOffMsg" style="font-size:0.82rem;">
+                                <i class="ri-information-line me-1"></i>ปิดใช้งาน — ระบบจะไม่ส่งข้อมูล License per Invoice สำหรับประเภทคำขอนี้
+                            </div>
                         </div>
                     </div>
+                    <!-- สถานะ + ลำดับ -->
                     <div class="col-md-4">
-                        <label class="form-label">ใบอนุญาตหลักสำหรับตรวจปล่อย</label>
-                        <div class="form-check form-switch mt-2">
-                            <input class="form-check-input" type="checkbox" id="isMainRelease" />
-                            <label class="form-check-label" for="isMainRelease">เปิดใช้งาน</label>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label">สถานะ</label>
-                        <select class="form-select" id="nswStatus">
+                        <label class="form-label fw-semibold">สถานะ</label>
+                        <select class="form-select" id="fldStatus">
                             <option value="active">ใช้งาน</option>
                             <option value="cancelled">ยกเลิก</option>
                         </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">ลำดับการแสดง</label>
+                        <input type="number" class="form-control" id="fldSort" value="1" min="1" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">รหัสอ้างอิง NSW</label>
+                        <input type="text" class="form-control" id="fldNswCode" placeholder="NSW-CODE" />
                     </div>
                 </div>
             </div>
@@ -125,11 +278,415 @@
     </div>
 </div>
 
+<!-- ====== Modal: ประวัติ ====== -->
+<div class="modal fade" id="modalHistory" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-md modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header py-2">
+                <h6 class="modal-title"><i class="ri-history-line me-1"></i>ประวัติการดำเนินการ</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-0">
+                <table class="table table-sm mb-0" style="font-size:0.8rem;">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width:130px;">วันที่/เวลา</th>
+                            <th style="width:80px;" class="text-center">การกระทำ</th>
+                            <th>ผู้ดำเนินการ</th>
+                            <th>หมายเหตุ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyBody"></tbody>
+                </table>
+            </div>
+            <div class="modal-footer py-2">
+                <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">ปิด</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ====== Modal: ยกเลิก ====== -->
+<div class="modal fade" id="modalCancel" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger bg-opacity-10 py-2">
+                <h6 class="modal-title text-danger"><i class="ri-close-circle-line me-1"></i>ยืนยันยกเลิกประเภทคำขอ</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-2" id="cancelTargetName" style="font-size:0.85rem;"></div>
+                <label class="form-label fw-semibold">เหตุผลการยกเลิก <span class="text-danger">*</span></label>
+                <textarea class="form-control" id="cancelReason" rows="3" placeholder="ระบุเหตุผล..." required></textarea>
+                <input type="hidden" id="cancelId" />
+            </div>
+            <div class="modal-footer py-2">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">ยกเลิก</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="confirmCancel()">
+                    <i class="ri-check-line me-1"></i>ยืนยันยกเลิก
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section VendorScripts {
+    <script src="~/vendor/libs/select2/select2.js"></script>
+}
+
 @section PageScripts {
-    <script>
-        function saveNsw() {
-            // TODO: AJAX save
-            bootstrap.Modal.getInstance(document.getElementById('addNswModal')).hide();
-        }
-    </script>
+<script>
+// ===================== Mock Data =====================
+let nswData = [
+    {
+        id: 1, code: 'IMP-DOF11', mode: 'นำเข้า', nswCode: 'TH-FISH-IMP-01',
+        label: 'ใบแจ้งอนุมัติให้นำเข้าสัตว์น้ำหรือผลิตภัณฑ์สัตว์น้ำ (DOF1/1)',
+        isMain: true, lpi: true, lpiMode: 'auto', lpiCondition: 'approved', lpiRemark: '',
+        isMainRelease: true, status: 'active', sort: 1,
+        history: [
+            { dt: '01/04/2569 09:15', action: 'เพิ่ม', user: 'admin', note: 'กำหนดเป็นคำขอหลักนำเข้า' },
+            { dt: '10/04/2569 14:22', action: 'แก้ไข', user: 'admin', note: 'เพิ่ม LPI mode: auto' }
+        ]
+    },
+    {
+        id: 2, code: 'IMP-DOF81', mode: 'นำเข้า', nswCode: 'TH-FISH-IMP-02',
+        label: 'ใบแจ้งอนุมัติให้นำเข้าสัตว์น้ำ ม.65 แห่ง พ.ร.ก. ประมง พ.ศ.2558 (DOF8/1)',
+        isMain: false, lpi: true, lpiMode: 'auto', lpiCondition: 'approved', lpiRemark: 'เฉพาะกรณีสัตว์น้ำมีชีวิต',
+        isMainRelease: false, status: 'active', sort: 2,
+        history: [
+            { dt: '01/04/2569 09:20', action: 'เพิ่ม', user: 'admin', note: '-' }
+        ]
+    },
+    {
+        id: 3, code: 'IMP-R6', mode: 'นำเข้า', nswCode: 'TH-FISH-IMP-03',
+        label: 'ใบแจ้งอนุมัตินำสัตว์เข้าและผ่านราชอาณาจักร (นำเข้า) (ร.6)',
+        isMain: false, lpi: false, lpiMode: '', lpiCondition: '', lpiRemark: '',
+        isMainRelease: false, status: 'active', sort: 3,
+        history: [
+            { dt: '01/04/2569 09:25', action: 'เพิ่ม', user: 'admin', note: '-' }
+        ]
+    },
+    {
+        id: 4, code: 'IMP-R6-OUT', mode: 'นำเข้า', nswCode: 'TH-FISH-IMP-04',
+        label: 'ใบแจ้งอนุมัตินำสัตว์เข้าและผ่านราชอาณาจักร (นำเข้า-นอกน่านน้ำ) (ร.6)',
+        isMain: false, lpi: true, lpiMode: 'manual', lpiCondition: 'released', lpiRemark: 'เฉพาะเรือประมงต่างประเทศ',
+        isMainRelease: false, status: 'active', sort: 4,
+        history: [
+            { dt: '02/04/2569 10:05', action: 'เพิ่ม', user: 'admin', note: '-' }
+        ]
+    },
+    {
+        id: 5, code: 'TRA-DOF6', mode: 'นำผ่าน', nswCode: 'TH-FISH-TRA-01',
+        label: 'ใบแจ้งดำเนินการนำผ่านสัตว์น้ำหรือผลิตภัณฑ์สัตว์น้ำ (DOF6)',
+        isMain: true, lpi: true, lpiMode: 'auto', lpiCondition: 'approved', lpiRemark: '',
+        isMainRelease: true, status: 'active', sort: 5,
+        history: [
+            { dt: '01/04/2569 09:30', action: 'เพิ่ม', user: 'admin', note: 'กำหนดเป็นคำขอหลักนำผ่าน' }
+        ]
+    },
+    {
+        id: 6, code: 'TRA-DOF13', mode: 'นำผ่าน', nswCode: 'TH-FISH-TRA-02',
+        label: 'ใบแจ้งอนุมัตินำผ่านสัตว์น้ำ ม.65 แห่ง พ.ร.ก. ประมง พ.ศ.2558 (DOF13)',
+        isMain: false, lpi: false, lpiMode: '', lpiCondition: '', lpiRemark: '',
+        isMainRelease: false, status: 'active', sort: 6,
+        history: [
+            { dt: '01/04/2569 09:32', action: 'เพิ่ม', user: 'admin', note: '-' }
+        ]
+    },
+    {
+        id: 7, code: 'TRA-R6', mode: 'นำผ่าน', nswCode: 'TH-FISH-TRA-03',
+        label: 'ใบแจ้งอนุมัตินำสัตว์เข้าและผ่านราชอาณาจักร (นำผ่าน) (ร.6)',
+        isMain: false, lpi: true, lpiMode: 'manual', lpiCondition: 'paid', lpiRemark: '',
+        isMainRelease: false, status: 'active', sort: 7,
+        history: [
+            { dt: '03/04/2569 11:10', action: 'เพิ่ม', user: 'admin', note: '-' }
+        ]
+    },
+    {
+        id: 8, code: 'EXP-DOF4', mode: 'ส่งออก', nswCode: 'TH-FISH-EXP-01',
+        label: 'ใบแจ้งดำเนินการส่งออกสัตว์น้ำหรือผลิตภัณฑ์สัตว์น้ำ (DOF4)',
+        isMain: true, lpi: true, lpiMode: 'auto', lpiCondition: 'approved', lpiRemark: '',
+        isMainRelease: true, status: 'active', sort: 8,
+        history: [
+            { dt: '01/04/2569 09:35', action: 'เพิ่ม', user: 'admin', note: 'กำหนดเป็นคำขอหลักส่งออก' },
+            { dt: '15/04/2569 16:00', action: 'แก้ไข', user: 'supervisor', note: 'แก้ไข NSW Code' }
+        ]
+    },
+    {
+        id: 9, code: 'EXP-DOF11', mode: 'ส่งออก', nswCode: 'TH-FISH-EXP-02',
+        label: 'ใบอนุญาตให้ส่งออกสัตว์น้ำ ม.65 แห่ง พ.ร.ก. ประมง พ.ศ.2558 (DOF11)',
+        isMain: false, lpi: true, lpiMode: 'auto', lpiCondition: 'approved', lpiRemark: '',
+        isMainRelease: false, status: 'active', sort: 9,
+        history: [
+            { dt: '01/04/2569 09:38', action: 'เพิ่ม', user: 'admin', note: '-' }
+        ]
+    },
+    {
+        id: 10, code: 'EXP-R9', mode: 'ส่งออก', nswCode: 'TH-FISH-EXP-03',
+        label: 'ใบอนุญาตนำสัตว์หรือซากสัตว์ออกนอกราชอาณาจักร (ร.9)',
+        isMain: false, lpi: false, lpiMode: '', lpiCondition: '', lpiRemark: '',
+        isMainRelease: false, status: 'cancelled', sort: 10,
+        history: [
+            { dt: '01/04/2569 09:40', action: 'เพิ่ม', user: 'admin', note: '-' },
+            { dt: '20/04/2569 10:00', action: 'ยกเลิก', user: 'supervisor', note: 'ไม่ได้ใช้งานแล้ว ยุบรวมกับ EXP-DOF4' }
+        ]
+    }
+];
+
+let nextId = 11;
+
+// ===================== Render Table =====================
+function modeBadge(m) {
+    const map = { 'นำเข้า': 'badge-mode-imp', 'นำผ่าน': 'badge-mode-tra', 'ส่งออก': 'badge-mode-exp' };
+    return `<span class="badge ${map[m] || 'badge-mode-all'} rounded-pill px-2">${m}</span>`;
+}
+
+function lpiBadge(r) {
+    if (!r.lpi) return '<span class="badge lpi-off-badge rounded-pill px-2">ปิด</span>';
+    const modeLabel = r.lpiMode === 'auto' ? 'อัตโนมัติ' : 'ส่งเอง';
+    const cls = r.lpiMode === 'auto' ? 'lpi-auto-badge' : 'lpi-manual-badge';
+    return `<span class="badge ${cls} rounded-pill px-2">${modeLabel}</span>`;
+}
+
+function renderTable(data) {
+    const tbody = document.getElementById('tblBody');
+    if (!data.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-3">ไม่พบข้อมูล</td></tr>';
+        document.getElementById('tblCount').textContent = '';
+        return;
+    }
+    document.getElementById('tblCount').textContent = `แสดง ${data.length} รายการ`;
+    tbody.innerHTML = data.map((r, i) => {
+        const cancelled = r.status === 'cancelled';
+        const rowCls = cancelled ? 'table-secondary text-muted' : '';
+        const statusBadge = cancelled
+            ? '<span class="badge bg-secondary">ยกเลิก</span>'
+            : '<span class="badge bg-success">ใช้งาน</span>';
+        const mainBadge = r.isMain
+            ? '<span class="badge main-req-badge rounded-pill px-2"><i class="ri-star-fill me-1"></i>หลัก</span>'
+            : '<span class="text-muted small">-</span>';
+        const releaseBadge = r.isMainRelease
+            ? '<span class="badge bg-info text-dark rounded-pill px-2"><i class="ri-checkbox-circle-line me-1"></i>ใช้</span>'
+            : '<span class="text-muted small">-</span>';
+        const actions = cancelled
+            ? `<button class="btn btn-sm btn-outline-secondary" title="ประวัติ" onclick="openHistory(${r.id})"><i class="ri ri-history-line"> </i></button>`
+            : `<button class="btn btn-sm btn-outline-primary " title="แก้ไข" onclick="openEdit(${r.id})"><i class="ri ri-edit-line"> </i></button>
+               <button class="btn btn-sm btn-outline-secondary " title="ประวัติ" onclick="openHistory(${r.id})"><i class="ri ri-history-line"> </i></button>
+               <button class="btn btn-sm btn-outline-danger" title="ยกเลิก" onclick="openCancel(${r.id})"><i class="ri ri-close-line"> </i></button>`;
+        return `<tr class="${rowCls}">
+            <td class="text-center text-muted">${i + 1}</td>
+            <td>
+                <div class="fw-semibold" style="font-size:0.82rem;">${r.label}</div>
+                <small class="text-muted">${r.code} ${r.nswCode ? '| NSW: ' + r.nswCode : ''}</small>
+            </td>
+            <td class="text-center">${modeBadge(r.mode)}</td>
+            <td class="text-center">${mainBadge}</td>
+            <td class="text-center">${lpiBadge(r)}</td>
+            <td class="text-center">${releaseBadge}</td>
+            <td class="text-center">${statusBadge}</td>
+            <td class="text-center">${actions}</td>
+        </tr>`;
+    }).join('');
+}
+
+// ===================== Summary =====================
+function updateSummary() {
+    document.getElementById('cntAll').textContent = nswData.length;
+    document.getElementById('cntActive').textContent = nswData.filter(r => r.status === 'active').length;
+    document.getElementById('cntMain').textContent = nswData.filter(r => r.isMain).length;
+    document.getElementById('cntLpi').textContent = nswData.filter(r => r.lpi).length;
+}
+
+// ===================== Filter =====================
+function applyFilter() {
+    const fMode   = document.getElementById('fMode').value;
+    const fMain   = document.getElementById('fMain').value;
+    const fLpi    = document.getElementById('fLpi').value;
+    const fStatus = document.getElementById('fStatus').value;
+    const fName   = document.getElementById('fName').value.trim().toLowerCase();
+    const filtered = nswData.filter(r => {
+        if (fMode   && r.mode !== fMode) return false;
+        if (fMain   === '1' && !r.isMain) return false;
+        if (fMain   === '0' && r.isMain) return false;
+        if (fLpi    === '1' && !r.lpi)  return false;
+        if (fLpi    === '0' && r.lpi)   return false;
+        if (fStatus && r.status !== fStatus) return false;
+        if (fName   && !r.label.toLowerCase().includes(fName) && !r.code.toLowerCase().includes(fName)) return false;
+        return true;
+    });
+    renderTable(filtered);
+}
+
+function clearFilters() {
+    ['fMode','fMain','fLpi','fStatus'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('fName').value = '';
+    renderTable(nswData);
+}
+
+// ===================== Add / Edit =====================
+function toggleLpiMode(cb) {
+    document.getElementById('lpiPanel').style.display = cb.checked ? '' : 'none';
+    document.getElementById('lpiOffMsg').style.display = cb.checked ? 'none' : '';
+}
+
+document.getElementById('fldLicenseType').addEventListener('change', function () {
+    const sel = this.options[this.selectedIndex];
+    const mode = sel.getAttribute('data-mode') || '';
+    document.getElementById('fldMode').value = mode;
+});
+
+document.getElementById('btnAddNew').addEventListener('click', function () {
+    resetForm();
+    document.getElementById('modalNswTitle').textContent = 'เพิ่มประเภทคำขออนุญาต THAI NSW';
+});
+
+function resetForm() {
+    document.getElementById('editId').value = '';
+    document.getElementById('fldLicenseType').value = '';
+    document.getElementById('fldMode').value = '';
+    document.getElementById('fldIsMain').checked = false;
+    document.getElementById('fldIsMainRelease').checked = false;
+    document.getElementById('fldIsLpi').checked = false;
+    document.getElementById('fldLpiMode').value = 'auto';
+    document.getElementById('fldLpiCondition').value = 'approved';
+    document.getElementById('fldLpiRemark').value = '';
+    document.getElementById('fldStatus').value = 'active';
+    document.getElementById('fldSort').value = nswData.length + 1;
+    document.getElementById('fldNswCode').value = '';
+    document.getElementById('lpiPanel').style.display = 'none';
+    document.getElementById('lpiOffMsg').style.display = '';
+}
+
+function openEdit(id) {
+    const r = nswData.find(x => x.id === id);
+    if (!r) return;
+    document.getElementById('editId').value = id;
+    document.getElementById('modalNswTitle').textContent = 'แก้ไขประเภทคำขออนุญาต THAI NSW';
+    document.getElementById('fldLicenseType').value = r.code;
+    document.getElementById('fldMode').value = r.mode;
+    document.getElementById('fldIsMain').checked = r.isMain;
+    document.getElementById('fldIsMainRelease').checked = r.isMainRelease;
+    document.getElementById('fldIsLpi').checked = r.lpi;
+    document.getElementById('fldLpiMode').value = r.lpiMode || 'auto';
+    document.getElementById('fldLpiCondition').value = r.lpiCondition || 'approved';
+    document.getElementById('fldLpiRemark').value = r.lpiRemark || '';
+    document.getElementById('fldStatus').value = r.status;
+    document.getElementById('fldSort').value = r.sort;
+    document.getElementById('fldNswCode').value = r.nswCode || '';
+    document.getElementById('lpiPanel').style.display = r.lpi ? '' : 'none';
+    document.getElementById('lpiOffMsg').style.display = r.lpi ? 'none' : '';
+    const modal = new bootstrap.Modal(document.getElementById('modalNsw'));
+    modal.show();
+}
+
+function saveNsw() {
+    const licType = document.getElementById('fldLicenseType').value;
+    if (!licType) {
+        document.getElementById('fldLicenseType').classList.add('is-invalid');
+        return;
+    }
+    document.getElementById('fldLicenseType').classList.remove('is-invalid');
+
+    const editId  = parseInt(document.getElementById('editId').value) || 0;
+    const isMain  = document.getElementById('fldIsMain').checked;
+    const isLpi   = document.getElementById('fldIsLpi').checked;
+    const mode    = document.getElementById('fldMode').value;
+
+    // Enforce one primary per mode
+    if (isMain) {
+        nswData.forEach(r => { if (r.mode === mode && r.id !== editId) r.isMain = false; });
+    }
+
+    const sel   = document.getElementById('fldLicenseType').options[document.getElementById('fldLicenseType').selectedIndex];
+    const label = sel.text;
+
+    const record = {
+        code: licType, mode, label,
+        isMain,
+        isMainRelease: document.getElementById('fldIsMainRelease').checked,
+        lpi: isLpi,
+        lpiMode:      isLpi ? document.getElementById('fldLpiMode').value : '',
+        lpiCondition: isLpi ? document.getElementById('fldLpiCondition').value : '',
+        lpiRemark:    document.getElementById('fldLpiRemark').value,
+        status:       document.getElementById('fldStatus').value,
+        sort:         parseInt(document.getElementById('fldSort').value) || 99,
+        nswCode:      document.getElementById('fldNswCode').value
+    };
+
+    if (editId) {
+        const idx = nswData.findIndex(r => r.id === editId);
+        record.id = editId;
+        record.history = nswData[idx].history.concat([{ dt: nowStr(), action: 'แก้ไข', user: 'admin', note: '-' }]);
+        nswData[idx] = record;
+    } else {
+        record.id = nextId++;
+        record.history = [{ dt: nowStr(), action: 'เพิ่ม', user: 'admin', note: '-' }];
+        nswData.push(record);
+    }
+
+    bootstrap.Modal.getInstance(document.getElementById('modalNsw')).hide();
+    applyFilter();
+    updateSummary();
+}
+
+// ===================== Cancel =====================
+function openCancel(id) {
+    const r = nswData.find(x => x.id === id);
+    if (!r) return;
+    document.getElementById('cancelId').value = id;
+    document.getElementById('cancelTargetName').innerHTML =
+        `<strong>รายการ:</strong> ${r.label}<br/><small class="text-muted">${r.code}</small>`;
+    document.getElementById('cancelReason').value = '';
+    new bootstrap.Modal(document.getElementById('modalCancel')).show();
+}
+
+function confirmCancel() {
+    const reason = document.getElementById('cancelReason').value.trim();
+    if (!reason) { document.getElementById('cancelReason').classList.add('is-invalid'); return; }
+    document.getElementById('cancelReason').classList.remove('is-invalid');
+    const id  = parseInt(document.getElementById('cancelId').value);
+    const idx = nswData.findIndex(r => r.id === id);
+    if (idx >= 0) {
+        nswData[idx].status = 'cancelled';
+        nswData[idx].isMain = false;
+        nswData[idx].history.push({ dt: nowStr(), action: 'ยกเลิก', user: 'admin', note: reason });
+    }
+    bootstrap.Modal.getInstance(document.getElementById('modalCancel')).hide();
+    applyFilter();
+    updateSummary();
+}
+
+// ===================== History =====================
+const actionColors = { 'เพิ่ม': 'bg-success', 'แก้ไข': 'bg-primary', 'ยกเลิก': 'bg-danger' };
+
+function openHistory(id) {
+    const r = nswData.find(x => x.id === id);
+    if (!r) return;
+    const tbody = document.getElementById('historyBody');
+    tbody.innerHTML = (r.history || []).slice().reverse().map(h =>
+        `<tr>
+            <td class="text-nowrap">${h.dt}</td>
+            <td class="text-center"><span class="badge ${actionColors[h.action] || 'bg-secondary'}">${h.action}</span></td>
+            <td>${h.user}</td>
+            <td>${h.note}</td>
+        </tr>`
+    ).join('') || '<tr><td colspan="4" class="text-muted text-center">ไม่มีประวัติ</td></tr>';
+    new bootstrap.Modal(document.getElementById('modalHistory')).show();
+}
+
+// ===================== Util =====================
+function nowStr() {
+    const d = new Date();
+    const day = String(d.getDate()).padStart(2, '0');
+    const mon = String(d.getMonth() + 1).padStart(2, '0');
+    const yr  = d.getFullYear() + 543;
+    const hh  = String(d.getHours()).padStart(2, '0');
+    const mm  = String(d.getMinutes()).padStart(2, '0');
+    return `${day}/${mon}/${yr} ${hh}:${mm}`;
+}
+
+// ===================== Init =====================
+renderTable(nswData);
+updateSummary();
+</script>
 }
